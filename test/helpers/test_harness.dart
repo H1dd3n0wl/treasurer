@@ -75,6 +75,7 @@ TestHarness buildTestHarness({
     List<TxOperation> operations = const [],
     int? rateMinor,
     int snapshotLocalMinor = 0,
+    int thresholdMinor = 0,
 }) {
     final today = DateTime.now();
 
@@ -139,6 +140,8 @@ TestHarness buildTestHarness({
                     localMidnightMs(DateTime(today.year, today.month, 1)),
             ),
         ]);
+    final settings = FakeSettingsRepository()
+      ..negativeThresholdMinor = thresholdMinor;
 
     // Фиксированный срез для BalanceRepository: локальный баланс задаётся
     // synthetic-операцией, независимой от реального календаря.
@@ -167,6 +170,7 @@ TestHarness buildTestHarness({
                 ),
                 transactionsRepositoryProvider.overrideWithValue(transactions),
                 dailyRateRepositoryProvider.overrideWithValue(rates),
+                settingsRepositoryProvider.overrideWithValue(settings),
                 balanceRepositoryProvider.overrideWithValue(
                     FakeBalanceRepository(snapshot),
                 ),
