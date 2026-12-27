@@ -26,6 +26,7 @@ class TestHarness {
         required this.accounts,
         required this.transactions,
         required this.categories,
+        required this.settings,
     });
 
     final Widget Function(Widget child) _wrap;
@@ -36,6 +37,7 @@ class TestHarness {
     final FakeAccountsRepository accounts;
     final FakeTransactionsRepository transactions;
     final FakeCategoriesRepository categories;
+    final FakeSettingsRepository settings;
 }
 
 const List<Category> _testCategories = [
@@ -180,6 +182,7 @@ TestHarness buildTestHarness({
         accounts: accounts,
         transactions: transactions,
         categories: FakeCategoriesRepository(_testCategories),
+        settings: settings,
     );
 }
 
