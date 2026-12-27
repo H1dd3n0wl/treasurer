@@ -1,0 +1,302 @@
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:treasurer/core/errors/domain_exception.dart';
+import 'package:treasurer/core/utils/dates.dart';
+import 'package:treasurer/data/database/app_database.dart';
+import 'package:treasurer/data/repositories/drift_accounts_repository.dart';
+import 'package:treasurer/data/repositories/drift_balance_repository.dart';
+import 'package:treasurer/data/repositories/drift_categories_repository.dart';
+import 'package:treasurer/data/repositories/drift_daily_rate_repository.dart';
+import 'package:treasurer/data/repositories/drift_settings_repository.dart';
+import 'package:treasurer/data/repositories/drift_transactions_repository.dart';
+import 'package:treasurer/domain/entities/account.dart';
+import 'package:treasurer/domain/entities/category.dart';
+import 'package:treasurer/domain/entities/operation.dart';
+
+/// Интеграционные тесты drift-репозиториев на in-memory БД (SPEC 11):
+/// маппинг строк ↔ домен, CRUD, мягкое удаление, настройки и балансы.
+void main() {
+    late AppDatabase db;
+    late DriftAccountsRepository accounts;
+    late DriftCategoriesRepository categories;
+    late DriftTransactionsRepository transactions;
+    late DriftDailyRateRepository rates;
+    late DriftSettingsRepository settings;
+    late DriftBalanceRepository balance;
+
+    setUp(() {
+        db = AppDatabase(executor: NativeDatabase.memory());
+        accounts = DriftAccountsRepository(db);
+        categories = DriftCategoriesRepository(db);
+        transactions = DriftTransactionsRepository(db);
+        rates = DriftDailyRateRepository(db);
+        settings = DriftSettingsRepository(db);
+        balance = DriftBalanceRepository(accounts, transactions);
+    });
+
+    tearDown(() async {
+        await db.close();
+    });
+
+    Account newAccount({
+        String id = 'acc-test',
+        AccountKind kind = AccountKind.regular,
+        int initialMinor = 0,
+        String name = 'Тестовый счёт',
+    }) =>
+        Account(
+            id: id,
+            name: name,
+            kind: kind,
+            icon: 'payments',
+            color: 0xFF90A4AE,
+            initialBalanceMinor: initialMinor,
+            isArchived: false,
+            sortOrder: 10,
+            createdAtMs: DateTime(2026, 1, 1).millisecondsSinceEpoch,
+        );
+
+    group('счета (доменный репозиторий)', () {
+        test('сид-данные видны через доменные сущности', () async {
+            final all = await accounts.getAllLive();
+            expect(all, hasLength(3));
+
+            final main = await accounts.getMain();
+            expect(main.kind, AccountKind.main);
+            expect((await accounts.getBuffer()).kind, AccountKind.buffer);
+        });
+
+        test('add → getById → update → softDelete', () async {
+            await accounts.add(
+                newAccount(id: 'card', name: 'Карта', initialMinor: 50000),
+            );
+
+            final loaded = await accounts.getById('card');
+            expect(loaded, isNotNull);
+            expect(loaded!.name, 'Карта');
+            expect(loaded.initialBalanceMinor, 50000);
+            expect(loaded.kind, AccountKind.regular);
+
+            await accounts.update(newAccount(
+                id: 'card',
+                name: 'Карта обновлённая',
+                initialMinor: 60000,
+            ));
+            final updated = await accounts.getById('card');
+            expect(updated!.name, 'Карта обновлённая');
+            expect(updated.initialBalanceMinor, 60000);
+
+            await accounts.softDelete('card', at: DateTime(2026, 1, 2));
+            // Мягкое удаление: из живого списка пропал, но по id доступен.
+            expect(
+                (await accounts.getAllLive()).where((a) => a.id == 'card'),
+                isEmpty,
+            );
+            expect(await accounts.getById('card'), isNotNull);
+        });
+
+        test('getMain бросает DomainException, если основной счёт удалён', () async {
+            final main = await accounts.getMain();
+            await accounts.softDelete(main.id, at: DateTime.now());
+
+            expect(
+                () => accounts.getMain(),
+                throwsA(isA<DomainException>()),
+            );
+        });
+    });
+
+    group('категории (доменный репозиторий)', () {
+        test('сид-категории по типам, enum маппится', () async {
+            final expense = await categories.getByKind(CategoryKind.expense);
+            final income = await categories.getByKind(CategoryKind.income);
+
+            expect(expense, hasLength(15));
+            expect(income, hasLength(4));
+            expect(expense.every((c) => c.kind == CategoryKind.expense), isTrue);
+            expect(expense.every((c) => c.isBuiltIn), isTrue);
+        });
+    });
+
+    group('операции (доменный репозиторий)', () {
+        test('add и getById сохраняют все поля', () async {
+            final main = await accounts.getMain();
+            final category = (await categories.getByKind(CategoryKind.expense)).first;
+
+            final operation = TxOperation(
+                id: 'op-1',
+                type: OperationType.expense,
+                amountMinor: 12345,
+                accountId: main.id,
+                categoryId: category.id,
+                dateMs: DateTime(2026, 12, 10, 12, 30).millisecondsSinceEpoch,
+                note: 'кофе с пирожным',
+            );
+            await transactions.add(operation);
+
+            final loaded = await transactions.getById('op-1');
+            expect(loaded!.type, OperationType.expense);
+            expect(loaded.amountMinor, 12345);
+            expect(loaded.categoryId, category.id);
+            expect(loaded.note, 'кофе с пирожным');
+            expect(loaded.accountToId, isNull);
+        });
+
+        test('update может очистить nullable-поле', () async {
+            final main = await accounts.getMain();
+            await transactions.add(TxOperation(
+                id: 'op-2',
+                type: OperationType.expense,
+                amountMinor: 1000,
+                accountId: main.id,
+                dateMs: DateTime(2026, 12, 10).millisecondsSinceEpoch,
+                note: 'был комментарий',
+            ));
+
+            await transactions.update(TxOperation(
+                id: 'op-2',
+                type: OperationType.expense,
+                amountMinor: 1000,
+                accountId: main.id,
+                dateMs: DateTime(2026, 12, 10).millisecondsSinceEpoch,
+                note: null,
+            ));
+
+            final loaded = await transactions.getById('op-2');
+            expect(loaded!.note, isNull);
+        });
+
+        test('начисления: lastAccrual, hasAccrualForDay и освобождение дня', () async {
+            final main = await accounts.getMain();
+            final day = DateTime(2026, 12, 5);
+            final dayMs = localMidnightMs(day);
+
+            final accrual = TxOperation(
+                id: 'acc-1',
+                type: OperationType.accrual,
+                amountMinor: 70000,
+                accountId: main.id,
+                dateMs: dayMs,
+                accrualDateMs: dayMs,
+            );
+            await transactions.add(accrual);
+
+            expect(await transactions.getLastAccrualDateMs(), dayMs);
+            expect(await transactions.hasAccrualForDay(day), isTrue);
+
+            await transactions.softDelete('acc-1', at: DateTime(2026, 12, 6));
+            expect(await transactions.hasAccrualForDay(day), isFalse);
+            expect(await transactions.getLastAccrualDateMs(), isNull);
+
+            // День освободился: алгоритм создаёт начисление с НОВЫМ id
+            // (мягко удалённая строка остаётся в БД с тем же id навсегда).
+            await transactions.add(TxOperation(
+                id: 'acc-1-b',
+                type: OperationType.accrual,
+                amountMinor: 70000,
+                accountId: main.id,
+                dateMs: dayMs,
+                accrualDateMs: dayMs,
+            ));
+            expect(await transactions.hasAccrualForDay(day), isTrue);
+        });
+    });
+
+    group('дневная норма', () {
+        test('addRate, getEffectiveAt, getHistory', () async {
+            await rates.addRate(
+                rateMinor: 50000,
+                effectiveFrom: DateTime(2026, 12, 1),
+            );
+            await rates.addRate(
+                rateMinor: 70000,
+                effectiveFrom: DateTime(2026, 12, 15),
+            );
+
+            expect(
+                (await rates.getEffectiveAt(DateTime(2026, 12, 10)))!.rateMinor,
+                50000,
+            );
+            expect(
+                (await rates.getEffectiveAt(DateTime(2026, 12, 20)))!.rateMinor,
+                70000,
+            );
+            expect(await rates.getEffectiveAt(DateTime(2026, 11, 1)), isNull);
+            expect(await rates.getHistory(), hasLength(2));
+        });
+    });
+
+    group('настройки', () {
+        test('значения по умолчанию и перезапись', () async {
+            expect(await settings.getNegativeThresholdMinor(), 0);
+            expect(await settings.getNotificationsEnabled(), isTrue);
+            expect(await settings.getLastNegativeAlertDay(), isNull);
+
+            await settings.setNegativeThresholdMinor(300000);
+            await settings.setNotificationsEnabled(false);
+            await settings.setLastNegativeAlertDay(DateTime(2026, 12, 10, 18, 0));
+
+            expect(await settings.getNegativeThresholdMinor(), 300000);
+            expect(await settings.getNotificationsEnabled(), isFalse);
+            // День нормализуется к полуночи.
+            expect(await settings.getLastNegativeAlertDay(), DateTime(2026, 12, 10));
+        });
+    });
+
+    group('балансы (DriftBalanceRepository)', () {
+        test('snapshot соответствует формуле на живых данных', () async {
+            final main = await accounts.getMain();
+            final buffer = await accounts.getBuffer();
+            final expenseCategory =
+                (await categories.getByKind(CategoryKind.expense)).first;
+            final incomeCategory =
+                (await categories.getByKind(CategoryKind.income)).first;
+            final t = DateTime(2026, 12, 10).millisecondsSinceEpoch;
+
+            // +700 начисление, −300 расход с буфера, +1000 доход в основной,
+            // +200 перевод буфер→основной (суммы в копейках ×100).
+            await transactions.add(TxOperation(
+                id: 'a1',
+                type: OperationType.accrual,
+                amountMinor: 70000,
+                accountId: main.id,
+                dateMs: t,
+                accrualDateMs: t,
+            ));
+            await transactions.add(TxOperation(
+                id: 'e1',
+                type: OperationType.expense,
+                amountMinor: 30000,
+                accountId: buffer.id,
+                categoryId: expenseCategory.id,
+                dateMs: t,
+            ));
+            await transactions.add(TxOperation(
+                id: 'i1',
+                type: OperationType.income,
+                amountMinor: 100000,
+                accountId: main.id,
+                categoryId: incomeCategory.id,
+                dateMs: t,
+            ));
+            await transactions.add(TxOperation(
+                id: 'tr1',
+                type: OperationType.transfer,
+                amountMinor: 20000,
+                accountId: buffer.id,
+                accountToId: main.id,
+                amountToMinor: 20000,
+                dateMs: t,
+            ));
+
+            final snapshot = await balance.snapshot();
+
+            // Локальный: 700 − 300 + 1000 + 200 = 1600.
+            expect(snapshot.localBalanceMinor, 160000);
+            // Основной: 700 + 1000 + 200.
+            expect(snapshot.balanceOf(main.id), 190000);
+            // Буфер: −300 − 200.
+            expect(snapshot.balanceOf(buffer.id), -50000);
+        });
+    });
+}
