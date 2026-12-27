@@ -22,6 +22,10 @@ class AccountsDao {
             .get();
     }
 
+    /// Все счета, ВКЛЮЧАЯ мягко удалённые — для полного бэкапа (SPEC 8.2).
+    Future<List<AccountRow>> getAllIncludingDeleted() =>
+        _db.select(_db.accounts).get();
+
     /// Счёт по id (в том числе «удалённый»).
     Future<AccountRow?> getById(String id) {
         return (_db.select(_db.accounts)..where((tbl) => tbl.id.equals(id)))

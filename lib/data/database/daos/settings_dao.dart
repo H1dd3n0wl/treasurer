@@ -17,6 +17,9 @@ class SettingsDao {
         return row?.value;
     }
 
+    /// Все настройки (для бэкапа, SPEC 8.2).
+    Future<List<AppSettingRow>> getAll() => _db.select(_db.appSettings).get();
+
     /// Записывает значение, перезаписывая существующее.
     Future<void> setValue(String key, String value) {
         return _db.into(_db.appSettings).insertOnConflictUpdate(

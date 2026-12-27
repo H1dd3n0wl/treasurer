@@ -22,6 +22,10 @@ class TransactionsDao {
             .getSingleOrNull();
     }
 
+    /// Все операции, ВКЛЮЧАЯ мягко удалённые — для полного бэкапа (SPEC 8.2).
+    Future<List<TransactionRow>> getAllIncludingDeleted() =>
+        _db.select(_db.transactions).get();
+
     /// Дата позднейшего живого начисления (epoch ms) или null,
     /// если начислений ещё не было. Используется алгоритмом догоняния
     /// дневной нормы (SPEC 4.2).

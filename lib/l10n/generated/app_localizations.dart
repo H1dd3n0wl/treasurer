@@ -637,6 +637,90 @@ abstract class AppLocalizations {
   /// **'Настройки приложения'**
   String get settingsAppSection;
 
+  /// No description provided for @exportBackupSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Экспорт и бэкап'**
+  String get exportBackupSection;
+
+  /// No description provided for @exportHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файлы сохраняются в папку приложения (exports).'**
+  String get exportHint;
+
+  /// No description provided for @exportCsvTile.
+  ///
+  /// In ru, this message translates to:
+  /// **'Экспорт CSV (таблица)'**
+  String get exportCsvTile;
+
+  /// No description provided for @createBackupTile.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать бэкап (JSON)'**
+  String get createBackupTile;
+
+  /// No description provided for @restoreBackupTile.
+  ///
+  /// In ru, this message translates to:
+  /// **'Восстановить из бэкапа'**
+  String get restoreBackupTile;
+
+  /// No description provided for @restoreConfirmTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Восстановить из бэкапа?'**
+  String get restoreConfirmTitle;
+
+  /// No description provided for @restoreConfirmInfo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все текущие данные будут заменены данными из файла. Продолжить?'**
+  String get restoreConfirmInfo;
+
+  /// No description provided for @exportReadyTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Экспорт готов'**
+  String get exportReadyTitle;
+
+  /// No description provided for @backupReadyTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бэкап создан'**
+  String get backupReadyTitle;
+
+  /// No description provided for @copyPath.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скопировать путь'**
+  String get copyPath;
+
+  /// No description provided for @pathCopied.
+  ///
+  /// In ru, this message translates to:
+  /// **'Путь скопирован'**
+  String get pathCopied;
+
+  /// No description provided for @restoreDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные восстановлены'**
+  String get restoreDone;
+
+  /// No description provided for @restoreError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось восстановить: файл повреждён'**
+  String get restoreError;
+
+  /// No description provided for @done.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово'**
+  String get done;
+
   /// No description provided for @settingsDailyNorm.
   ///
   /// In ru, this message translates to:

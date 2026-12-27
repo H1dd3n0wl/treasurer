@@ -285,6 +285,49 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsAppSection => 'Настройки приложения';
 
   @override
+  String get exportBackupSection => 'Экспорт и бэкап';
+
+  @override
+  String get exportHint => 'Файлы сохраняются в папку приложения (exports).';
+
+  @override
+  String get exportCsvTile => 'Экспорт CSV (таблица)';
+
+  @override
+  String get createBackupTile => 'Создать бэкап (JSON)';
+
+  @override
+  String get restoreBackupTile => 'Восстановить из бэкапа';
+
+  @override
+  String get restoreConfirmTitle => 'Восстановить из бэкапа?';
+
+  @override
+  String get restoreConfirmInfo =>
+      'Все текущие данные будут заменены данными из файла. Продолжить?';
+
+  @override
+  String get exportReadyTitle => 'Экспорт готов';
+
+  @override
+  String get backupReadyTitle => 'Бэкап создан';
+
+  @override
+  String get copyPath => 'Скопировать путь';
+
+  @override
+  String get pathCopied => 'Путь скопирован';
+
+  @override
+  String get restoreDone => 'Данные восстановлены';
+
+  @override
+  String get restoreError => 'Не удалось восстановить: файл повреждён';
+
+  @override
+  String get done => 'Готово';
+
+  @override
   String get settingsDailyNorm => 'Дневная норма';
 
   @override
