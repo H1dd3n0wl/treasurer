@@ -15,6 +15,10 @@ abstract interface class TransactionsRepository {
     /// Есть ли живое начисление за указанный локальный день.
     Future<bool> hasAccrualForDay(DateTime localDay);
 
+    /// Есть ли ЛЮБЫЕ операции по счёту (включая удалённые) — запрет
+    /// удаления счёта с операциями (PRD 6.2).
+    Future<bool> hasAnyForAccount(String accountId);
+
     /// Добавление операции; createdAt/updatedAt проставляет реализация.
     Future<void> add(TxOperation operation);
 

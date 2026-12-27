@@ -730,7 +730,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountsDeleteHint.
   ///
   /// In ru, this message translates to:
-  /// **'Нажмите на счёт, чтобы изменить его или удалить. Основной и буферный счёт удалить нельзя.'**
+  /// **'Нажмите на счёт, чтобы изменить его или удалить. Удалить можно только счёт, по которому нет операций; основной и буферный счёт удалить нельзя.'**
   String get accountsDeleteHint;
 
   /// No description provided for @categoriesDeleteHint.
@@ -774,6 +774,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Введите название'**
   String get errorNameEmpty;
+
+  /// No description provided for @errorAccountHasOperations.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нельзя удалить: по этому счёту есть операции'**
+  String get errorAccountHasOperations;
 
   /// No description provided for @thresholdDialogTitle.
   ///

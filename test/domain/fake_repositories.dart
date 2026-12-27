@@ -135,6 +135,13 @@ class FakeTransactionsRepository implements TransactionsRepository {
     }
 
     @override
+    Future<bool> hasAnyForAccount(String accountId) async => operations.any(
+        (operation) =>
+            operation.accountId == accountId ||
+            operation.accountToId == accountId,
+    );
+
+    @override
     Future<void> add(TxOperation operation) async => operations.add(operation);
 
     @override

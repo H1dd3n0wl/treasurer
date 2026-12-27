@@ -166,6 +166,27 @@ void main() {
             expect(loaded!.note, isNull);
         });
 
+        test('hasAnyForAccount учитывает даже удалённые операции', () async {
+            final main = await accounts.getMain();
+            final category =
+                (await categories.getByKind(CategoryKind.expense)).first;
+            expect(await transactions.hasAnyForAccount(main.id), isFalse);
+
+            await transactions.add(TxOperation(
+                id: 'op-x',
+                type: OperationType.expense,
+                amountMinor: 1000,
+                accountId: main.id,
+                categoryId: category.id,
+                dateMs: DateTime.now().millisecondsSinceEpoch,
+            ));
+            expect(await transactions.hasAnyForAccount(main.id), isTrue);
+
+            // Мягко удалённая операция всё равно «привязана» к счёту.
+            await transactions.softDelete('op-x', at: DateTime.now());
+            expect(await transactions.hasAnyForAccount(main.id), isTrue);
+        });
+
         test('начисления: lastAccrual, hasAccrualForDay и освобождение дня', () async {
             final main = await accounts.getMain();
             final day = DateTime(2026, 12, 5);

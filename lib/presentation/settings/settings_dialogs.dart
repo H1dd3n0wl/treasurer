@@ -88,7 +88,8 @@ Future<void> showThresholdDialog(BuildContext context, WidgetRef ref) async {
 }
 
 /// Диалог счёта: создание обычного счёта с выбором цвета, правка имени/цвета
-/// и УДАЛЕНИЕ (мягкое; основные/буферные удалить нельзя) — PRD 6.2.
+/// и удаление — ТОЛЬКО если по счёту нет ни одной операции (PRD 6.2,
+/// уточнение владельца от 28.12). Основной/буферный удалить нельзя.
 Future<void> showAccountDialog(
     BuildContext context,
     WidgetRef ref, {
@@ -97,7 +98,18 @@ Future<void> showAccountDialog(
     final l10n = AppLocalizations.of(context)!;
     final savedMessage = l10n.snackbarSaved;
     final nameErrorMessage = l10n.errorNameEmpty;
+    final hasOperationsErrorMessage = l10n.errorAccountHasOperations;
     final isCreating = account == null;
+
+    // Счёт с операциями (даже удалёнными) не показывает кнопку удаления:
+    // удаление сломало бы внешние ключи и историю.
+    var hasOperations = false;
+    if (!isCreating) {
+        hasOperations = await ref
+            .read(transactionsRepositoryProvider)
+            .hasAnyForAccount(account.id);
+        if (!context.mounted) return;
+    }
 
     final controller = TextEditingController(text: account?.name ?? '');
     var color = account?.color ?? appPaletteColors.first;
@@ -132,18 +144,29 @@ Future<void> showAccountDialog(
                         ],
                     ),
                     actions: [
-                        if (!isCreating && account.kind == AccountKind.regular)
+                        if (!isCreating &&
+                            account.kind == AccountKind.regular &&
+                            !hasOperations)
                             TextButton(
                                 onPressed: () =>
                                     Navigator.of(dialogContext).pop('delete'),
-                                child: Text(dialogL10n.delete),
+                                child: Text(
+                                    dialogL10n.delete,
+                                    style: TextStyle(
+                                        color: Theme.of(dialogContext)
+                                            .colorScheme
+                                            .error,
+                                    ),
+                                ),
                             ),
                         TextButton(
-                            onPressed: () => Navigator.of(dialogContext).pop(null),
+                            onPressed: () =>
+                                Navigator.of(dialogContext).pop(null),
                             child: Text(dialogL10n.cancel),
                         ),
                         FilledButton(
-                            onPressed: () => Navigator.of(dialogContext).pop('save'),
+                            onPressed: () =>
+                                Navigator.of(dialogContext).pop('save'),
                             child: Text(dialogL10n.save),
                         ),
                     ],
@@ -185,12 +208,14 @@ Future<void> showAccountDialog(
                 createdAtMs: account.createdAtMs,
             ));
         } else {
-            // Удаление: мягкое — операции сохраняются, счёт исчезает
-            // из всех списков (PRD 6.2).
-            await repository.softDelete(
-                account.id,
-                at: DateTime.now(),
-            );
+            // Страховка: операция могла появиться, пока открыт диалог.
+            if (await ref
+                .read(transactionsRepositoryProvider)
+                .hasAnyForAccount(account.id)) {
+                AppToast.show(hasOperationsErrorMessage, error: true);
+                return;
+            }
+            await repository.softDelete(account.id, at: DateTime.now());
         }
         refreshAfterSettingsChange(ref);
         AppToast.show(savedMessage);

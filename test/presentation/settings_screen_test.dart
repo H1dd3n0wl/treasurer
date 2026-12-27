@@ -25,6 +25,35 @@ void main() {
         expect(find.text('Категории'), findsOneWidget);
     });
 
+    testWidgets('счёт с операциями: кнопки «Удалить» нет, пустой — есть',
+        (tester) async {
+        final harness = buildTestHarness(
+            operations: [
+                todayExpense(amountMinor: 500, id: 'e-card', accountId: 'r1'),
+            ],
+        );
+
+        await tester.pumpWidget(harness.wrap(const TreasurerApp()));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byIcon(Icons.settings_outlined));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Счета'));
+        await tester.pumpAndSettle();
+
+        // «Карта» (r1) — есть операция: кнопки «Удалить» в диалоге нет.
+        await tester.tap(find.text('Карта'));
+        await tester.pumpAndSettle();
+        expect(find.text('Удалить'), findsNothing);
+        await tester.tap(find.text('Отмена'));
+        await tester.pumpAndSettle();
+
+        // «Наличные» (r2) — операций нет: кнопка «Удалить» доступна.
+        await tester.tap(find.text('Наличные'));
+        await tester.pumpAndSettle();
+        expect(find.text('Удалить'), findsOneWidget);
+    });
+
     testWidgets('подэкран приложения: норма, порог; порог сохраняется',
         (tester) async {
         final harness = buildTestHarness(rateMinor: 70000, thresholdMinor: 0);

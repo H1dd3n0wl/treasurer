@@ -331,7 +331,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get accountsDeleteHint =>
-      'Нажмите на счёт, чтобы изменить его или удалить. Основной и буферный счёт удалить нельзя.';
+      'Нажмите на счёт, чтобы изменить его или удалить. Удалить можно только счёт, по которому нет операций; основной и буферный счёт удалить нельзя.';
 
   @override
   String get categoriesDeleteHint =>
@@ -354,6 +354,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get errorNameEmpty => 'Введите название';
+
+  @override
+  String get errorAccountHasOperations =>
+      'Нельзя удалить: по этому счёту есть операции';
 
   @override
   String get thresholdDialogTitle => 'Допустимый минус';

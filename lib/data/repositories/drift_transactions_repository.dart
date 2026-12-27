@@ -29,6 +29,10 @@ class DriftTransactionsRepository implements TransactionsRepository {
         _db.transactionsDao.hasLiveAccrualForDay(localMidnightMs(localDay));
 
     @override
+    Future<bool> hasAnyForAccount(String accountId) =>
+        _db.transactionsDao.hasAnyForAccount(accountId);
+
+    @override
     Future<void> add(TxOperation operation) {
         final now = DateTime.now().millisecondsSinceEpoch;
         return _db.transactionsDao.insert(TransactionsCompanion.insert(

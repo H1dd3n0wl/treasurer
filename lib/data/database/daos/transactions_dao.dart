@@ -51,6 +51,21 @@ class TransactionsDao {
         return rows.isNotEmpty;
     }
 
+    /// Есть ли ЛЮБЫЕ операции по счёту (включая мягко удалённые) —
+    /// проверка перед удалением счёта: счёт с операциями удалить нельзя
+    /// (замечание владельца от 28.12).
+    Future<bool> hasAnyForAccount(String accountId) async {
+        final rows = await (_db.select(_db.transactions)
+              ..where(
+                  (tbl) =>
+                      tbl.accountId.equals(accountId) |
+                      tbl.accountToId.equals(accountId),
+              )
+              ..limit(1))
+            .get();
+        return rows.isNotEmpty;
+    }
+
     /// Добавление операции.
     Future<void> insert(TransactionsCompanion entry) =>
         _db.into(_db.transactions).insert(entry);
