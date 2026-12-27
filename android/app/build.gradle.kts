@@ -6,12 +6,15 @@ plugins {
 
 android {
     namespace = "com.example.treasurer"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications требует compileSdk >= 37 (SPEC 9).
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // Требование flutter_local_notifications (SPEC 9).
+        isCoreLibraryDesugaringEnabled = true
     }
 
     defaultConfig {
@@ -46,4 +49,9 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // Десугаринг Java API для flutter_local_notifications (SPEC 9).
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
