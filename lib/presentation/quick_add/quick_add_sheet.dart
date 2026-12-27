@@ -1,33 +1,355 @@
+import 'package:flutter/services.dart';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:treasurer/core/errors/domain_exception.dart';
+import 'package:treasurer/core/utils/dates.dart';
+import 'package:treasurer/core/utils/money.dart';
+import 'package:treasurer/domain/entities/account.dart';
+import 'package:treasurer/domain/entities/category.dart';
+import 'package:treasurer/domain/entities/operation.dart';
 import 'package:treasurer/l10n/generated/app_localizations.dart';
 
-/// Показывает нижнюю панель быстрого ввода операции (PRD 7.3).
-///
-/// На этапе «Каркас» содержит только заглушку; реальная форма ввода
-/// появится на этапе 5 (SPEC).
-Future<void> showQuickAddSheet(BuildContext context) {
-    return showModalBottomSheet<void>(
-        context: context,
-        builder: (BuildContext sheetContext) {
-            final AppLocalizations l10n = AppLocalizations.of(sheetContext)!;
-            return SafeArea(
-                child: Padding(
-                    padding: const EdgeInsets.all(24),
+import '../providers/catalog_providers.dart';
+import '../providers/dashboard_provider.dart';
+import '../providers/usecases_providers.dart';
+
+/// Форма быстрого ввода операции (PRD 7.3): расход / доход / перевод
+/// за 2–3 касания. Валюта на форме не отображается (PRD 6.2).
+class QuickAddSheet extends ConsumerStatefulWidget {
+    const QuickAddSheet({super.key});
+
+    @override
+    ConsumerState<QuickAddSheet> createState() => _QuickAddSheetState();
+}
+
+class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
+    OperationType _type = OperationType.expense;
+    final _amountController = TextEditingController();
+    final _noteController = TextEditingController();
+    String? _categoryId;
+    String? _fromAccountId;
+    String? _toAccountId;
+    DateTime _date = DateTime.now();
+    bool _saving = false;
+
+    @override
+    void dispose() {
+        _amountController.dispose();
+        _noteController.dispose();
+        super.dispose();
+    }
+
+    void _switchType(OperationType type) {
+        setState(() {
+            _type = type;
+            _categoryId = null;
+        });
+    }
+
+    void _ensureDefaultAccounts(List<Account> accounts) {
+        if (accounts.isEmpty) return;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted) return;
+            if (_fromAccountId != null && _toAccountId != null) return;
+            setState(() {
+                _fromAccountId ??= accounts.first.id;
+                _toAccountId ??= accounts.length > 1
+                    ? accounts.last.id
+                    : accounts.first.id;
+            });
+        });
+    }
+
+    Future<void> _pickDate() async {
+        final picked = await showDatePicker(
+            context: context,
+            initialDate: _date,
+            firstDate: DateTime(2020),
+            lastDate: DateTime.now().add(const Duration(days: 365)),
+        );
+        if (picked != null) {
+            setState(() => _date = picked);
+        }
+    }
+
+    void _showSnack(String message) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(message)));
+    }
+
+    Future<void> _save() async {
+        if (_saving) return;
+        final l10n = AppLocalizations.of(context)!;
+
+        int amountMinor;
+        try {
+            amountMinor = parseMinor(_amountController.text);
+        } on FormatException {
+            _showSnack(l10n.errorAmountInvalid);
+            return;
+        }
+
+        if (_type != OperationType.transfer && _categoryId == null) {
+            _showSnack(l10n.quickAddCategoryRequired);
+            return;
+        }
+        if (_fromAccountId == null) {
+            _showSnack(l10n.quickAddSelectAccounts);
+            return;
+        }
+        if (_type == OperationType.transfer && _toAccountId == null) {
+            _showSnack(l10n.quickAddSelectAccounts);
+            return;
+        }
+
+        setState(() => _saving = true);
+        final messenger = ScaffoldMessenger.of(context);
+        final navigator = Navigator.of(context);
+        try {
+            switch (_type) {
+                case OperationType.expense:
+                    await ref.read(saveExpenseProvider)(
+                        amountMinor: amountMinor,
+                        accountId: _fromAccountId!,
+                        categoryId: _categoryId!,
+                        date: _date,
+                        note: _noteOrNull(),
+                    );
+                case OperationType.income:
+                    await ref.read(saveIncomeProvider)(
+                        amountMinor: amountMinor,
+                        accountId: _fromAccountId!,
+                        categoryId: _categoryId!,
+                        date: _date,
+                        note: _noteOrNull(),
+                    );
+                case OperationType.transfer:
+                    await ref.read(saveTransferProvider)(
+                        amountMinor: amountMinor,
+                        fromAccountId: _fromAccountId!,
+                        toAccountId: _toAccountId!,
+                        date: _date,
+                        note: _noteOrNull(),
+                    );
+                case OperationType.accrual:
+                    throw StateError('Начисление нельзя создать вручную');
+            }
+            ref.invalidate(dashboardProvider);
+            messenger.showSnackBar(
+                SnackBar(content: Text(l10n.snackbarSaved)),
+            );
+            navigator.pop();
+        } on DomainException catch (error) {
+            _showSnack(error.message);
+        } finally {
+            if (mounted) setState(() => _saving = false);
+        }
+    }
+
+    String? _noteOrNull() {
+        final text = _noteController.text.trim();
+        return text.isEmpty ? null : text;
+    }
+
+    @override
+    Widget build(BuildContext context) {
+        final l10n = AppLocalizations.of(context)!;
+        // Riverpod 3: .value возвращает данные или null во время загрузки.
+        final expenseCategories =
+            ref.watch(expenseCategoriesProvider).value ?? const <Category>[];
+        final incomeCategories =
+            ref.watch(incomeCategoriesProvider).value ?? const <Category>[];
+        final accounts = ref.watch(liveAccountsProvider).value ?? const <Account>[];
+
+        _ensureDefaultAccounts(accounts);
+
+        final categories = _type == OperationType.expense
+            ? expenseCategories
+            : incomeCategories;
+
+        return SafeArea(
+            child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                    16,
+                    16,
+                    16,
+                    16 + MediaQuery.viewInsetsOf(context).bottom,
+                ),
+                child: SingleChildScrollView(
                     child: Column(
                         mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                             Text(
                                 l10n.quickAddTitle,
-                                style:
-                                    Theme.of(sheetContext).textTheme.titleLarge,
+                                style: Theme.of(context).textTheme.titleLarge,
+                                textAlign: TextAlign.center,
                             ),
-                            const SizedBox(height: 12),
-                            Text(l10n.screenPlaceholder),
+                            const SizedBox(height: 16),
+                            SegmentedButton<OperationType>(
+                                segments: [
+                                    ButtonSegment(
+                                        value: OperationType.expense,
+                                        label: Text(l10n.quickAddTypeExpense),
+                                        icon: const Icon(Icons.south),
+                                    ),
+                                    ButtonSegment(
+                                        value: OperationType.income,
+                                        label: Text(l10n.quickAddTypeIncome),
+                                        icon: const Icon(Icons.north),
+                                    ),
+                                    ButtonSegment(
+                                        value: OperationType.transfer,
+                                        label: Text(l10n.quickAddTypeTransfer),
+                                        icon: const Icon(Icons.swap_horiz),
+                                    ),
+                                ],
+                                selected: {_type},
+                                onSelectionChanged: (selection) =>
+                                    _switchType(selection.first),
+                            ),
+                            const SizedBox(height: 16),
+                            TextField(
+                                key: const Key('quick-add-amount'),
+                                controller: _amountController,
+                                autofocus: true,
+                                keyboardType: const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                ),
+                                inputFormatters: [
+                                    FilteringTextInputFormatter.allow(
+                                        RegExp(r'[0-9.,]'),
+                                    ),
+                                ],
+                                decoration: InputDecoration(
+                                    labelText: l10n.quickAddAmountLabel,
+                                    border: const OutlineInputBorder(),
+                                ),
+                            ),
+                            const SizedBox(height: 16),
+
+                            if (_type == OperationType.transfer) ...[
+                                DropdownButtonFormField<String>(
+                                    key: ValueKey('from-${_fromAccountId ?? 'none'}'),
+                                    initialValue: _fromAccountId,
+                                    decoration: InputDecoration(
+                                        labelText: l10n.quickAddTransferFrom,
+                                        border: const OutlineInputBorder(),
+                                    ),
+                                    items: accounts
+                                        .map(
+                                            (account) => DropdownMenuItem(
+                                                value: account.id,
+                                                child: Text(account.name),
+                                            ),
+                                        )
+                                        .toList(),
+                                    onChanged: (value) =>
+                                        setState(() => _fromAccountId = value),
+                                ),
+                                const SizedBox(height: 12),
+                                DropdownButtonFormField<String>(
+                                    key: ValueKey('to-${_toAccountId ?? 'none'}'),
+                                    initialValue: _toAccountId,
+                                    decoration: InputDecoration(
+                                        labelText: l10n.quickAddTransferTo,
+                                        border: const OutlineInputBorder(),
+                                    ),
+                                    items: accounts
+                                        .map(
+                                            (account) => DropdownMenuItem(
+                                                value: account.id,
+                                                child: Text(account.name),
+                                            ),
+                                        )
+                                        .toList(),
+                                    onChanged: (value) =>
+                                        setState(() => _toAccountId = value),
+                                ),
+                            ] else ...[
+                                DropdownButtonFormField<String>(
+                                    key: ValueKey('acc-${_fromAccountId ?? 'none'}'),
+                                    initialValue: _fromAccountId,
+                                    decoration: InputDecoration(
+                                        labelText: l10n.quickAddAccountLabel,
+                                        border: const OutlineInputBorder(),
+                                    ),
+                                    items: accounts
+                                        .map(
+                                            (account) => DropdownMenuItem(
+                                                value: account.id,
+                                                child: Text(account.name),
+                                            ),
+                                        )
+                                        .toList(),
+                                    onChanged: (value) =>
+                                        setState(() => _fromAccountId = value),
+                                ),
+                            ],
+                            const SizedBox(height: 16),
+
+                            if (_type != OperationType.transfer) ...[
+                                Text(
+                                    l10n.quickAddCategoryLabel,
+                                    style: Theme.of(context).textTheme.labelLarge,
+                                ),
+                                const SizedBox(height: 8),
+                                Wrap(
+                                    spacing: 8,
+                                    runSpacing: 8,
+                                    children: [
+                                        for (final category in categories)
+                                            ChoiceChip(
+                                                label: Text(category.name),
+                                                selected: _categoryId == category.id,
+                                                onSelected: (_) => setState(
+                                                    () => _categoryId = category.id,
+                                                ),
+                                            ),
+                                    ],
+                                ),
+                                const SizedBox(height: 16),
+                            ],
+
+                            Row(
+                                children: [
+                                    OutlinedButton.icon(
+                                        onPressed: _pickDate,
+                                        icon: const Icon(Icons.calendar_today),
+                                        label: Text(formatDate(_date)),
+                                    ),
+                                ],
+                            ),
+                            const SizedBox(height: 16),
+                            TextField(
+                                controller: _noteController,
+                                decoration: InputDecoration(
+                                    labelText: l10n.quickAddNoteLabel,
+                                    hintText: l10n.quickAddNoteHint,
+                                    border: const OutlineInputBorder(),
+                                ),
+                            ),
+                            const SizedBox(height: 20),
+                            FilledButton(
+                                onPressed: _saving ? null : _save,
+                                child: Text(l10n.quickAddSave),
+                            ),
                         ],
                     ),
                 ),
-            );
-        },
+            ),
+        );
+    }
+}
+
+/// Открывает панель быстрого ввода.
+Future<void> showQuickAddSheet(BuildContext context) {
+    return showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        builder: (_) => const QuickAddSheet(),
     );
 }

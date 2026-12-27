@@ -8,5 +8,58 @@
     "tabSettings": "Настройки",
     "quickAddTitle": "Быстрый ввод",
     "fabTooltipAdd": "Добавить операцию",
-    "screenPlaceholder": "Экран в разработке"
+    "screenPlaceholder": "Экран в разработке",
+
+    "dashboardLocalBalance": "Локальный баланс",
+    "dashboardNormPerDay": "Норма в день",
+    "dashboardTodayExpense": "Расходы сегодня",
+    "dashboardMonthExpense": "Расходы за месяц",
+    "dashboardBufferBalance": "Баланс буфера",
+    "dashboardCloseMinus": "Закрыть минус из буфера",
+    "dashboardLastOperations": "Последние операции",
+    "dashboardEmptyOperations": "Операций пока нет",
+    "dashboardSetRateHint": "Норма не задана — начисления не идут",
+    "dashboardSetRateAction": "Установить норму",
+    "dashboardLoadError": "Не удалось загрузить данные",
+    "retry": "Повторить",
+
+    "closeMinusTitle": "Закрыть минус",
+    "closeMinusInfo": "Перевести {amount} из буфера в основной счёт?",
+    "@closeMinusInfo": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "closeMinusConfirm": "Перевести",
+    "cancel": "Отмена",
+
+    "setRateTitle": "Дневная норма",
+    "setRateHint": "Сколько начисляется на основной счёт каждый день",
+    "setRateSave": "Сохранить",
+
+    "snackbarSaved": "Сохранено",
+    "errorAmountInvalid": "Введите корректную сумму",
+    "errorRateInvalid": "Норма должна быть больше нуля",
+
+    "quickAddTypeExpense": "Расход",
+    "quickAddTypeIncome": "Доход",
+    "quickAddTypeTransfer": "Перевод",
+    "quickAddAmountLabel": "Сумма",
+    "quickAddCategoryLabel": "Категория",
+    "quickAddCategoryRequired": "Выберите категорию",
+    "quickAddAccountLabel": "Счёт",
+    "quickAddTransferFrom": "Из счёта",
+    "quickAddTransferTo": "На счёт",
+    "quickAddSelectAccounts": "Выберите оба счёта",
+    "quickAddDateLabel": "Дата",
+    "quickAddNoteLabel": "Комментарий",
+    "quickAddNoteHint": "Необязательно",
+    "quickAddSave": "Сохранить",
+
+    "opTypeExpense": "Расход",
+    "opTypeIncome": "Доход",
+    "opTypeTransfer": "Перевод",
+    "opTypeAccrual": "Начисление"
 }

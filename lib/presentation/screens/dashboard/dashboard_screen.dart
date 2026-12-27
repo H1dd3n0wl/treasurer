@@ -1,17 +1,342 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:treasurer/core/errors/domain_exception.dart';
+import 'package:treasurer/core/utils/dates.dart';
+import 'package:treasurer/core/utils/money.dart';
+import 'package:treasurer/domain/entities/operation.dart';
 import 'package:treasurer/l10n/generated/app_localizations.dart';
 
-import '../../widgets/screen_placeholder.dart';
+import '../../providers/dashboard_provider.dart';
+import '../../providers/usecases_providers.dart';
+import '../../quick_add/set_rate_dialog.dart';
 
-/// Главный экран: локальный баланс, норма, буфер и последние операции (PRD 7.1).
-/// Сейчас — заглушка этапа «Каркас»; реальная реализация на этапе 5 (SPEC).
-class DashboardScreen extends StatelessWidget {
+/// Главный экран (PRD 7.1): локальный баланс, норма, буфер, итоги
+/// и последние операции.
+class DashboardScreen extends ConsumerWidget {
     const DashboardScreen({super.key});
 
     @override
+    Widget build(BuildContext context, WidgetRef ref) {
+        final l10n = AppLocalizations.of(context)!;
+        final dashboard = ref.watch(dashboardProvider);
+
+        return dashboard.when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (error, _) => Center(
+                child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                        Text(l10n.dashboardLoadError),
+                        const SizedBox(height: 8),
+                        FilledButton(
+                            onPressed: () => ref.invalidate(dashboardProvider),
+                            child: Text(l10n.retry),
+                        ),
+                    ],
+                ),
+            ),
+            data: (data) => RefreshIndicator(
+                onRefresh: () => ref.read(dashboardProvider.notifier).refresh(),
+                child: ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+                    children: [
+                        _BalanceCard(data: data),
+                        const SizedBox(height: 12),
+                        _TotalsCard(data: data),
+                        const SizedBox(height: 12),
+                        _BufferCard(data: data),
+                        const SizedBox(height: 20),
+                        Text(
+                            l10n.dashboardLastOperations,
+                            style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 8),
+                        if (data.lastOperations.isEmpty)
+                            Text(l10n.dashboardEmptyOperations)
+                        else
+                            ...data.lastOperations.map(
+                                (operation) => _OperationTile(operation: operation),
+                            ),
+                    ],
+                ),
+            ),
+        );
+    }
+}
+
+class _BalanceCard extends ConsumerWidget {
+    const _BalanceCard({required this.data});
+
+    final DashboardData data;
+
+    @override
+    Widget build(BuildContext context, WidgetRef ref) {
+        final l10n = AppLocalizations.of(context)!;
+        final theme = Theme.of(context);
+        final balance = data.snapshot.localBalanceMinor;
+
+        return Card(
+            child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                        Text(
+                            l10n.dashboardLocalBalance,
+                            style: theme.textTheme.labelLarge?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                            formatMinor(balance),
+                            style: theme.textTheme.displaySmall?.copyWith(
+                                color: balance < 0
+                                    ? theme.colorScheme.error
+                                    : theme.colorScheme.onSurface,
+                                fontWeight: FontWeight.bold,
+                            ),
+                        ),
+                        const SizedBox(height: 12),
+                        if (data.rateMissing)
+                            Row(
+                                children: [
+                                    Expanded(
+                                        child: Text(
+                                            l10n.dashboardSetRateHint,
+                                            style: theme.textTheme.bodyMedium?.copyWith(
+                                                color: theme.colorScheme.error,
+                                            ),
+                                        ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    FilledButton.tonal(
+                                        key: const Key('dashboard-set-rate'),
+                                        onPressed: () => showSetRateDialog(context, ref),
+                                        child: Text(l10n.dashboardSetRateAction),
+                                    ),
+                                ],
+                            )
+                        else
+                            Row(
+                                children: [
+                                    Text(
+                                        '${l10n.dashboardNormPerDay}:',
+                                        style: theme.textTheme.bodyMedium?.copyWith(
+                                            color: theme.colorScheme.onSurfaceVariant,
+                                        ),
+                                    ),
+                                    const Spacer(),
+                                    Text(
+                                        '+${formatMinor(data.currentRate!.rateMinor)}',
+                                        style: theme.textTheme.bodyLarge,
+                                    ),
+                                ],
+                            ),
+                    ],
+                ),
+            ),
+        );
+    }
+}
+
+class _TotalsCard extends StatelessWidget {
+    const _TotalsCard({required this.data});
+
+    final DashboardData data;
+
+    @override
     Widget build(BuildContext context) {
-        final AppLocalizations l10n = AppLocalizations.of(context)!;
-        return ScreenPlaceholder(title: l10n.tabDashboard);
+        final l10n = AppLocalizations.of(context)!;
+        final theme = Theme.of(context);
+
+        return Card(
+            child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                    children: [
+                        Expanded(
+                            child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                    Text(
+                                        l10n.dashboardTodayExpense,
+                                        style: theme.textTheme.labelMedium?.copyWith(
+                                            color: theme.colorScheme.onSurfaceVariant,
+                                        ),
+                                    ),
+                                    Text(
+                                        '-${formatMinor(data.todayExpenseMinor)}',
+                                        style: theme.textTheme.titleLarge,
+                                    ),
+                                ],
+                            ),
+                        ),
+                        Expanded(
+                            child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                    Text(
+                                        l10n.dashboardMonthExpense,
+                                        style: theme.textTheme.labelMedium?.copyWith(
+                                            color: theme.colorScheme.onSurfaceVariant,
+                                        ),
+                                    ),
+                                    Text(
+                                        '-${formatMinor(data.monthExpenseMinor)}',
+                                        style: theme.textTheme.titleLarge,
+                                    ),
+                                ],
+                            ),
+                        ),
+                    ],
+                ),
+            ),
+        );
+    }
+}
+
+class _BufferCard extends ConsumerWidget {
+    const _BufferCard({required this.data});
+
+    final DashboardData data;
+
+    Future<void> _confirmCloseMinus(BuildContext context, WidgetRef ref) async {
+        final bufferBalance =
+            data.snapshot.balanceOf(data.snapshot.bufferAccountId);
+        if (bufferBalance <= 0) return;
+
+        final confirmed = await showDialog<bool>(
+            context: context,
+            builder: (dialogContext) {
+                final dialogL10n = AppLocalizations.of(dialogContext)!;
+                return AlertDialog(
+                    title: Text(dialogL10n.closeMinusTitle),
+                    content: Text(
+                        dialogL10n.closeMinusInfo(formatMinor(bufferBalance)),
+                    ),
+                    actions: [
+                        TextButton(
+                            onPressed: () => Navigator.of(dialogContext).pop(false),
+                            child: Text(dialogL10n.cancel),
+                        ),
+                        FilledButton(
+                            onPressed: () => Navigator.of(dialogContext).pop(true),
+                            child: Text(dialogL10n.closeMinusConfirm),
+                        ),
+                    ],
+                );
+            },
+        );
+        if (confirmed != true || !context.mounted) return;
+
+        final messenger = ScaffoldMessenger.of(context);
+        try {
+            await ref.read(saveTransferProvider)(
+                amountMinor: bufferBalance,
+                fromAccountId: data.snapshot.bufferAccountId,
+                toAccountId: data.snapshot.mainAccountId,
+            );
+            ref.invalidate(dashboardProvider);
+        } on DomainException catch (error) {
+            messenger.showSnackBar(SnackBar(content: Text(error.message)));
+        }
+    }
+
+    @override
+    Widget build(BuildContext context, WidgetRef ref) {
+        final l10n = AppLocalizations.of(context)!;
+        final theme = Theme.of(context);
+        final bufferBalance = data.snapshot.balanceOf(data.snapshot.bufferAccountId);
+
+        return Card(
+            child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                    children: [
+                        Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                                Text(
+                                    l10n.dashboardBufferBalance,
+                                    style: theme.textTheme.labelLarge?.copyWith(
+                                        color: theme.colorScheme.onSurfaceVariant,
+                                    ),
+                                ),
+                                Text(
+                                    formatMinor(bufferBalance),
+                                    style: theme.textTheme.titleLarge,
+                                ),
+                            ],
+                        ),
+                        const Spacer(),
+                        FilledButton.tonal(
+                            onPressed: bufferBalance > 0
+                                ? () => _confirmCloseMinus(context, ref)
+                                : null,
+                            child: Text(l10n.dashboardCloseMinus),
+                        ),
+                    ],
+                ),
+            ),
+        );
+    }
+}
+
+class _OperationTile extends StatelessWidget {
+    const _OperationTile({required this.operation});
+
+    final TxOperation operation;
+
+    IconData get _icon => switch (operation.type) {
+        OperationType.expense => Icons.arrow_downward,
+        OperationType.income => Icons.arrow_upward,
+        OperationType.transfer => Icons.swap_horiz,
+        OperationType.accrual => Icons.autorenew,
+    };
+
+    Color _amountColor(ColorScheme colors) => switch (operation.type) {
+        OperationType.expense => colors.error,
+        OperationType.income || OperationType.accrual => colors.primary,
+        OperationType.transfer => colors.onSurfaceVariant,
+    };
+
+    @override
+    Widget build(BuildContext context) {
+        final l10n = AppLocalizations.of(context)!;
+        final theme = Theme.of(context);
+
+        final title = switch (operation.type) {
+            OperationType.expense => l10n.opTypeExpense,
+            OperationType.income => l10n.opTypeIncome,
+            OperationType.transfer => l10n.opTypeTransfer,
+            OperationType.accrual => l10n.opTypeAccrual,
+        };
+        final amountLabel = switch (operation.type) {
+            OperationType.expense => '-${formatMinor(operation.amountMinor)}',
+            OperationType.income ||
+            OperationType.accrual => '+${formatMinor(operation.amountMinor)}',
+            OperationType.transfer => '~${formatMinor(operation.amountMinor)}',
+        };
+        final subtitle = operation.note == null
+            ? formatDayMonth(
+                DateTime.fromMillisecondsSinceEpoch(operation.dateMs),
+            )
+            : '${formatDayMonth(DateTime.fromMillisecondsSinceEpoch(operation.dateMs))} · ${operation.note}';
+
+        return ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(_icon, color: _amountColor(theme.colorScheme)),
+            title: Text(title),
+            subtitle: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
+            trailing: Text(
+                amountLabel,
+                style: theme.textTheme.titleMedium?.copyWith(
+                    color: _amountColor(theme.colorScheme),
+                ),
+            ),
+        );
     }
 }

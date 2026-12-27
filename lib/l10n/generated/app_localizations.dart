@@ -144,6 +144,246 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Экран в разработке'**
   String get screenPlaceholder;
+
+  /// No description provided for @dashboardLocalBalance.
+  ///
+  /// In ru, this message translates to:
+  /// **'Локальный баланс'**
+  String get dashboardLocalBalance;
+
+  /// No description provided for @dashboardNormPerDay.
+  ///
+  /// In ru, this message translates to:
+  /// **'Норма в день'**
+  String get dashboardNormPerDay;
+
+  /// No description provided for @dashboardTodayExpense.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расходы сегодня'**
+  String get dashboardTodayExpense;
+
+  /// No description provided for @dashboardMonthExpense.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расходы за месяц'**
+  String get dashboardMonthExpense;
+
+  /// No description provided for @dashboardBufferBalance.
+  ///
+  /// In ru, this message translates to:
+  /// **'Баланс буфера'**
+  String get dashboardBufferBalance;
+
+  /// No description provided for @dashboardCloseMinus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыть минус из буфера'**
+  String get dashboardCloseMinus;
+
+  /// No description provided for @dashboardLastOperations.
+  ///
+  /// In ru, this message translates to:
+  /// **'Последние операции'**
+  String get dashboardLastOperations;
+
+  /// No description provided for @dashboardEmptyOperations.
+  ///
+  /// In ru, this message translates to:
+  /// **'Операций пока нет'**
+  String get dashboardEmptyOperations;
+
+  /// No description provided for @dashboardSetRateHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Норма не задана — начисления не идут'**
+  String get dashboardSetRateHint;
+
+  /// No description provided for @dashboardSetRateAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Установить норму'**
+  String get dashboardSetRateAction;
+
+  /// No description provided for @dashboardLoadError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить данные'**
+  String get dashboardLoadError;
+
+  /// No description provided for @retry.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторить'**
+  String get retry;
+
+  /// No description provided for @closeMinusTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыть минус'**
+  String get closeMinusTitle;
+
+  /// No description provided for @closeMinusInfo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перевести {amount} из буфера в основной счёт?'**
+  String closeMinusInfo(String amount);
+
+  /// No description provided for @closeMinusConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перевести'**
+  String get closeMinusConfirm;
+
+  /// No description provided for @cancel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмена'**
+  String get cancel;
+
+  /// No description provided for @setRateTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дневная норма'**
+  String get setRateTitle;
+
+  /// No description provided for @setRateHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сколько начисляется на основной счёт каждый день'**
+  String get setRateHint;
+
+  /// No description provided for @setRateSave.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить'**
+  String get setRateSave;
+
+  /// No description provided for @snackbarSaved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранено'**
+  String get snackbarSaved;
+
+  /// No description provided for @errorAmountInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите корректную сумму'**
+  String get errorAmountInvalid;
+
+  /// No description provided for @errorRateInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Норма должна быть больше нуля'**
+  String get errorRateInvalid;
+
+  /// No description provided for @quickAddTypeExpense.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расход'**
+  String get quickAddTypeExpense;
+
+  /// No description provided for @quickAddTypeIncome.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доход'**
+  String get quickAddTypeIncome;
+
+  /// No description provided for @quickAddTypeTransfer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перевод'**
+  String get quickAddTypeTransfer;
+
+  /// No description provided for @quickAddAmountLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма'**
+  String get quickAddAmountLabel;
+
+  /// No description provided for @quickAddCategoryLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Категория'**
+  String get quickAddCategoryLabel;
+
+  /// No description provided for @quickAddCategoryRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите категорию'**
+  String get quickAddCategoryRequired;
+
+  /// No description provided for @quickAddAccountLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Счёт'**
+  String get quickAddAccountLabel;
+
+  /// No description provided for @quickAddTransferFrom.
+  ///
+  /// In ru, this message translates to:
+  /// **'Из счёта'**
+  String get quickAddTransferFrom;
+
+  /// No description provided for @quickAddTransferTo.
+  ///
+  /// In ru, this message translates to:
+  /// **'На счёт'**
+  String get quickAddTransferTo;
+
+  /// No description provided for @quickAddSelectAccounts.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите оба счёта'**
+  String get quickAddSelectAccounts;
+
+  /// No description provided for @quickAddDateLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата'**
+  String get quickAddDateLabel;
+
+  /// No description provided for @quickAddNoteLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Комментарий'**
+  String get quickAddNoteLabel;
+
+  /// No description provided for @quickAddNoteHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Необязательно'**
+  String get quickAddNoteHint;
+
+  /// No description provided for @quickAddSave.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить'**
+  String get quickAddSave;
+
+  /// No description provided for @opTypeExpense.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расход'**
+  String get opTypeExpense;
+
+  /// No description provided for @opTypeIncome.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доход'**
+  String get opTypeIncome;
+
+  /// No description provided for @opTypeTransfer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перевод'**
+  String get opTypeTransfer;
+
+  /// No description provided for @opTypeAccrual.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начисление'**
+  String get opTypeAccrual;
 }
 
 class _AppLocalizationsDelegate
