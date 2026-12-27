@@ -144,11 +144,26 @@ AnalyticsData buildAnalytics({
         byCategory[id] = (byCategory[id] ?? 0) + op.amountMinor;
     }
     final categoryById = {for (final c in categories) c.id: c};
-    final shares = byCategory.entries.map((entry) {
+
+    // Группировка по ИМЕНИ (решение владельца от 28.12): пересозданная
+    // категория с тем же именем — один сектор с суммой. Цвет берётся
+    // у крупнейшей категории имени (entries отсортированы по убыванию).
+    final nameAmount = <String, int>{};
+    final nameColor = <String, int>{};
+    final categoryEntries = byCategory.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    for (final entry in categoryEntries) {
         final category = categoryById[entry.key];
+        final name = category?.name ?? 'Прочее';
+        final color = category?.color ?? 0xFF90A4AE;
+        nameAmount[name] = (nameAmount[name] ?? 0) + entry.value;
+        nameColor.putIfAbsent(name, () => color);
+    }
+
+    final shares = nameAmount.entries.map((entry) {
         return CategoryShare(
-            name: category?.name ?? 'Прочее',
-            color: category?.color ?? 0xFF90A4AE,
+            name: entry.key,
+            color: nameColor[entry.key] ?? 0xFF90A4AE,
             amountMinor: entry.value,
             share: total == 0 ? 0 : entry.value / total,
         );

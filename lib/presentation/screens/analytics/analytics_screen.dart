@@ -129,7 +129,12 @@ class _PieCard extends StatelessWidget {
                                     children: [
                                         PieChart(
                                             PieChartData(
-                                                sectionsSpace: 2,
+                                                // Зазор между секторами и
+                                                // скруглённые углы — сектора
+                                                // с одним цветом остаются
+                                                // различимы (решение
+                                                // владельца от 28.12).
+                                                sectionsSpace: 4,
                                                 centerSpaceRadius: 44,
                                                 sections: [
                                                     for (final share
@@ -143,6 +148,7 @@ class _PieCard extends StatelessWidget {
                                                             ),
                                                             radius: 42,
                                                             showTitle: false,
+                                                            cornerRadius: 8,
                                                         ),
                                                 ],
                                             ),

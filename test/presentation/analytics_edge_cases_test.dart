@@ -44,10 +44,12 @@ void main() {
             dateMs: date.millisecondsSinceEpoch,
         );
 
-    test('сценарий 1: пересоздание категории с тем же именем — два сектора',
-        () async {
+    test('сценарий 1: пересоздание категории с тем же именем — один сектор '
+        'с суммой (объединение по имени)', () async {
         // «Игры» (красная): операция 100, затем удаление.
         // «Игры» (синяя, новый id): операции 200 + 50.
+        // Решение владельца: на диаграмме ОДИН сектор «Игры» = 350,
+        // цвет — у более крупной из двух (синяя).
         final categories = [
             category('games-old', 'Игры', 0xFFEF5350),
             category('games-new', 'Игры', 0xFF42A5F5),
@@ -81,20 +83,12 @@ void main() {
             now: now,
         );
 
-        // Два разных сектора с одним именем и разными цветами.
-        expect(data.categoryShares, hasLength(2));
-        expect(data.categoryShares.every((s) => s.name == 'Игры'), isTrue);
-
-        final oldShare = data.categoryShares.firstWhere(
-            (s) => s.color == 0xFFEF5350,
-        );
-        final newShare = data.categoryShares.firstWhere(
-            (s) => s.color == 0xFF42A5F5,
-        );
-        expect(oldShare.amountMinor, 10000);
-        expect(newShare.amountMinor, 25000);
-        // Сортировка по убыванию: новая категория первая.
-        expect(data.categoryShares.first.color, 0xFF42A5F5);
+        expect(data.categoryShares, hasLength(1));
+        final merged = data.categoryShares.single;
+        expect(merged.name, 'Игры');
+        expect(merged.amountMinor, 35000);
+        expect(merged.color, 0xFF42A5F5); // цвет более крупной
+        expect(merged.share, closeTo(1.0, 0.01));
         expect(data.totalExpenseMinor, 35000);
     });
 
