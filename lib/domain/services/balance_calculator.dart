@@ -1,4 +1,5 @@
 import '../../core/errors/domain_exception.dart';
+import '../../core/utils/dates.dart';
 import '../entities/account.dart';
 import '../entities/balance_snapshot.dart';
 import '../entities/operation.dart';
@@ -97,5 +98,71 @@ class BalanceCalculator {
             accountBalancesMinor:
                 allAccountBalances(accounts: accounts, operations: operations),
         );
+    }
+
+    /// Локальный баланс на КОНЕЦ каждого из последних [days] дней
+    /// (включая [today]) — точки для графика на экране «Бюджет» (PRD 7.4).
+    /// Возвращает ровно [days] значений, от старого дня к новому.
+    static List<int> localBalanceByDay({
+        required Map<String, AccountKind> accountKinds,
+        required List<TxOperation> operations,
+        required DateTime today,
+        required int days,
+    }) {
+        final todayMidnight = localMidnight(today);
+        final dayStarts = List.generate(
+            days,
+            (index) => DateTime(
+                todayMidnight.year,
+                todayMidnight.month,
+                todayMidnight.day - (days - 1 - index),
+            ),
+        );
+
+        final sorted = [...operations]
+          ..sort((a, b) => a.dateMs.compareTo(b.dateMs));
+
+        final result = <int>[];
+        var total = 0;
+        var cursor = 0;
+        for (final dayStart in dayStarts) {
+            final dayEndMs = nextDay(dayStart).millisecondsSinceEpoch;
+            // Применяем все операции, случившиеся до конца этого дня
+            // (включая всё, что было до начала окна — они задают «базу»).
+            while (cursor < sorted.length && sorted[cursor].dateMs < dayEndMs) {
+                total += _localDelta(sorted[cursor], accountKinds);
+                cursor++;
+            }
+            result.add(total);
+        }
+        return result;
+    }
+
+    /// Вклад одной операции в локальный баланс.
+    static int _localDelta(
+        TxOperation op,
+        Map<String, AccountKind> accountKinds,
+    ) {
+        switch (op.type) {
+            case OperationType.accrual:
+                return op.amountMinor;
+            case OperationType.expense:
+                return -op.amountMinor;
+            case OperationType.income:
+                return accountKinds[op.accountId] == AccountKind.main
+                    ? op.amountMinor
+                    : 0;
+            case OperationType.transfer:
+                final from = accountKinds[op.accountId];
+                final to =
+                    op.accountToId == null ? null : accountKinds[op.accountToId!];
+                if (from == AccountKind.buffer && to == AccountKind.main) {
+                    return op.amountMinor;
+                }
+                if (from == AccountKind.main && to == AccountKind.buffer) {
+                    return -op.amountMinor;
+                }
+                return 0;
+        }
     }
 }

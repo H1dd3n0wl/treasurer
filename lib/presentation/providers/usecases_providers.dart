@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:treasurer/domain/usecases/modify_operations.dart';
 import 'package:treasurer/domain/usecases/run_daily_accruals.dart';
 import 'package:treasurer/domain/usecases/save_expense.dart';
 import 'package:treasurer/domain/usecases/save_income.dart';
@@ -48,5 +49,19 @@ final setDailyRateProvider = Provider<SetDailyRate>(
 final setNegativeThresholdProvider = Provider<SetNegativeThreshold>(
     (ref) => SetNegativeThreshold(
         settingsRepository: ref.watch(settingsRepositoryProvider),
+    ),
+);
+
+final updateOperationProvider = Provider<UpdateOperation>(
+    (ref) => UpdateOperation(
+        transactionsRepository: ref.watch(transactionsRepositoryProvider),
+        categoriesRepository: ref.watch(categoriesRepositoryProvider),
+        accountsRepository: ref.watch(accountsRepositoryProvider),
+    ),
+);
+
+final deleteOperationProvider = Provider<DeleteOperation>(
+    (ref) => DeleteOperation(
+        transactionsRepository: ref.watch(transactionsRepositoryProvider),
     ),
 );

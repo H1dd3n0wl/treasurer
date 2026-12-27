@@ -1,0 +1,94 @@
+import '../../core/errors/domain_exception.dart';
+import '../entities/category.dart';
+import '../entities/operation.dart';
+import '../repositories/accounts_repository.dart';
+import '../repositories/categories_repository.dart';
+import '../repositories/transactions_repository.dart';
+import '../rules/transfer_rules.dart';
+
+/// Обновление существующей операции (PRD 6.1). Начисления изменять нельзя.
+/// Валидация — те же правила, что и при создании (SPEC 3.4).
+class UpdateOperation {
+    UpdateOperation({
+        required TransactionsRepository transactionsRepository,
+        required CategoriesRepository categoriesRepository,
+        required AccountsRepository accountsRepository,
+    })  : _transactions = transactionsRepository,
+          _categories = categoriesRepository,
+          _accounts = accountsRepository;
+
+    final TransactionsRepository _transactions;
+    final CategoriesRepository _categories;
+    final AccountsRepository _accounts;
+
+    Future<void> call(TxOperation operation) async {
+        if (operation.type == OperationType.accrual) {
+            throw const DomainException('Начисления нельзя изменять');
+        }
+        if (operation.amountMinor <= 0) {
+            throw const DomainException('Сумма должна быть больше нуля');
+        }
+        final existing = await _transactions.getById(operation.id);
+        if (existing == null) {
+            throw const DomainException('Операция не найдена');
+        }
+        final account = await _accounts.getById(operation.accountId);
+        if (account == null) {
+            throw const DomainException('Счёт не найден');
+        }
+
+        switch (operation.type) {
+            case OperationType.expense:
+            case OperationType.income:
+                final category =
+                    await _categories.getById(operation.categoryId ?? '');
+                final expectedKind = operation.type == OperationType.expense
+                    ? CategoryKind.expense
+                    : CategoryKind.income;
+                if (category == null || category.kind != expectedKind) {
+                    throw const DomainException(
+                        'Категория не соответствует типу операции',
+                    );
+                }
+            case OperationType.transfer:
+                final to = await _accounts.getById(operation.accountToId ?? '');
+                if (to == null) {
+                    throw const DomainException('Счёт зачисления не найден');
+                }
+                if (!isTransferAllowed(
+                    fromKind: account.kind,
+                    toKind: to.kind,
+                    fromId: account.id,
+                    toId: to.id,
+                )) {
+                    throw const DomainException(
+                        'Такой перевод запрещён (основной ↔ обычный счёт)',
+                    );
+                }
+            case OperationType.accrual:
+                throw const DomainException('Начисления нельзя изменять');
+        }
+
+        await _transactions.update(operation);
+    }
+}
+
+/// Мягкое удаление операции (PRD 6.1). Начисления удалять нельзя —
+/// корректируется сама норма.
+class DeleteOperation {
+    DeleteOperation({required TransactionsRepository transactionsRepository})
+        : _transactions = transactionsRepository;
+
+    final TransactionsRepository _transactions;
+
+    Future<void> call(String id, {DateTime? at}) async {
+        final existing = await _transactions.getById(id);
+        if (existing == null) {
+            throw const DomainException('Операция не найдена');
+        }
+        if (existing.type == OperationType.accrual) {
+            throw const DomainException('Начисления нельзя удалять');
+        }
+        await _transactions.softDelete(id, at: at ?? DateTime.now());
+    }
+}
