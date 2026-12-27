@@ -1,0 +1,82 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:treasurer/l10n/generated/app_localizations.dart';
+
+import '../../providers/catalog_providers.dart';
+import '../../settings/settings_dialogs.dart';
+
+/// Подэкран «Категории»: список, добавление с выбором типа и цвета,
+/// правка и удаление своих; встроенные — правка/скрытие (PRD 6.3).
+class CategoriesScreen extends ConsumerWidget {
+    const CategoriesScreen({super.key});
+
+    @override
+    Widget build(BuildContext context, WidgetRef ref) {
+        final l10n = AppLocalizations.of(context)!;
+        final theme = Theme.of(context);
+        final categories = ref.watch(allCategoriesProvider);
+
+        return Scaffold(
+            appBar: AppBar(title: Text(l10n.settingsCategoriesSection)),
+            body: categories.when(
+                loading: () =>
+                    const Center(child: CircularProgressIndicator()),
+                error: (error, _) => Center(
+                    child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                            Text(l10n.dashboardLoadError),
+                            const SizedBox(height: 8),
+                            FilledButton(
+                                onPressed: () =>
+                                    ref.invalidate(allCategoriesProvider),
+                                child: Text(l10n.retry),
+                            ),
+                        ],
+                    ),
+                ),
+                data: (list) => ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+                    children: [
+                        for (final category in list)
+                            ListTile(
+                                leading: Container(
+                                    width: 22,
+                                    height: 22,
+                                    decoration: BoxDecoration(
+                                        color: Color(category.color),
+                                        shape: BoxShape.circle,
+                                    ),
+                                ),
+                                title: Text(
+                                    category.isHidden
+                                        ? '${category.name} (${l10n.categoryHiddenMark})'
+                                        : category.name,
+                                ),
+                                onTap: () => showCategoryDialog(
+                                    context,
+                                    ref,
+                                    category: category,
+                                ),
+                            ),
+                        ListTile(
+                            leading: const Icon(Icons.add),
+                            title: Text(l10n.settingsAddCategory),
+                            onTap: () => showCategoryDialog(context, ref),
+                        ),
+                        Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Text(
+                                l10n.categoriesDeleteHint,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                            ),
+                        ),
+                    ],
+                ),
+            ),
+        );
+    }
+}

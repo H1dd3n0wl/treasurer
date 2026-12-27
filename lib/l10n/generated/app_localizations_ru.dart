@@ -282,6 +282,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsNormSection => 'Норма и порог';
 
   @override
+  String get settingsAppSection => 'Настройки приложения';
+
+  @override
   String get settingsDailyNorm => 'Дневная норма';
 
   @override
@@ -325,6 +328,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get categoryColorLabel => 'Цвет';
+
+  @override
+  String get accountsDeleteHint =>
+      'Нажмите на счёт, чтобы изменить его или удалить. Основной и буферный счёт удалить нельзя.';
+
+  @override
+  String get categoriesDeleteHint =>
+      'Нажмите на категорию, чтобы изменить её или удалить. Удалённая категория продолжит отображаться в старых операциях.';
 
   @override
   String get categoryKindExpense => 'Расходная';

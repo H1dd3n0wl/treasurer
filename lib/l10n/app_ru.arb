@@ -108,6 +108,7 @@
     "analyticsDecline": "меньше, чем в прошлом месяце",
 
     "settingsNormSection": "Норма и порог",
+    "settingsAppSection": "Настройки приложения",
     "settingsDailyNorm": "Дневная норма",
     "settingsThreshold": "Допустимый минус",
     "settingsNotifications": "Уведомления",
@@ -123,6 +124,8 @@
     "accountNameLabel": "Название счёта",
     "categoryNameLabel": "Название категории",
     "categoryColorLabel": "Цвет",
+    "accountsDeleteHint": "Нажмите на счёт, чтобы изменить его или удалить. Основной и буферный счёт удалить нельзя.",
+    "categoriesDeleteHint": "Нажмите на категорию, чтобы изменить её или удалить. Удалённая категория продолжит отображаться в старых операциях.",
     "categoryKindExpense": "Расходная",
     "categoryKindIncome": "Доходная",
     "accountTitle": "Счёт",

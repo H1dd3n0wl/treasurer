@@ -631,6 +631,12 @@ abstract class AppLocalizations {
   /// **'Норма и порог'**
   String get settingsNormSection;
 
+  /// No description provided for @settingsAppSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Настройки приложения'**
+  String get settingsAppSection;
+
   /// No description provided for @settingsDailyNorm.
   ///
   /// In ru, this message translates to:
@@ -720,6 +726,18 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Цвет'**
   String get categoryColorLabel;
+
+  /// No description provided for @accountsDeleteHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нажмите на счёт, чтобы изменить его или удалить. Основной и буферный счёт удалить нельзя.'**
+  String get accountsDeleteHint;
+
+  /// No description provided for @categoriesDeleteHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нажмите на категорию, чтобы изменить её или удалить. Удалённая категория продолжит отображаться в старых операциях.'**
+  String get categoriesDeleteHint;
 
   /// No description provided for @categoryKindExpense.
   ///

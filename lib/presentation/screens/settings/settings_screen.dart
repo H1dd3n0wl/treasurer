@@ -1,206 +1,55 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:treasurer/core/utils/money.dart';
-import 'package:treasurer/domain/entities/account.dart';
 import 'package:treasurer/l10n/generated/app_localizations.dart';
 
-import '../../providers/repositories_providers.dart';
-import '../../providers/settings_provider.dart';
-import '../../settings/settings_dialogs.dart';
-import '../../quick_add/set_rate_dialog.dart';
-import '../../widgets/toast.dart';
+import 'accounts_screen.dart';
+import 'application_settings_screen.dart';
+import 'categories_screen.dart';
 
-/// Экран «Настройки» (PRD 7.6): норма, порог, уведомления, счета,
-/// категории. Экспорт CSV/JSON добавляется на этапе 6 (SPEC).
+/// Экран «Настройки» — меню из трёх подэкранов (PRD 7.6; разграничение
+/// по решению владельца от 28.12): приложение / счета / категории.
 class SettingsScreen extends ConsumerWidget {
     const SettingsScreen({super.key});
-
-    String _kindLabel(AppLocalizations l10n, AccountKind kind) =>
-        switch (kind) {
-            AccountKind.main => l10n.accountKindMain,
-            AccountKind.buffer => l10n.accountKindBuffer,
-            AccountKind.regular => l10n.accountKindRegular,
-        };
 
     @override
     Widget build(BuildContext context, WidgetRef ref) {
         final l10n = AppLocalizations.of(context)!;
-        final theme = Theme.of(context);
-        final settings = ref.watch(settingsDataProvider);
 
-        return settings.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, _) => Center(
-                child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                        Text(l10n.dashboardLoadError),
-                        const SizedBox(height: 8),
-                        FilledButton(
-                            onPressed: () =>
-                                ref.invalidate(settingsDataProvider),
-                            child: Text(l10n.retry),
+        return ListView(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+            children: [
+                ListTile(
+                    leading: const Icon(Icons.tune),
+                    title: Text(l10n.settingsAppSection),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                            builder: (_) => const ApplicationSettingsScreen(),
                         ),
-                    ],
+                    ),
                 ),
-            ),
-            data: (data) => ListView(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-                children: [
-                    Card(
-                        child: Column(
-                            children: [
-                                Padding(
-                                    padding: const EdgeInsets.fromLTRB(
-                                        16,
-                                        12,
-                                        16,
-                                        0,
-                                    ),
-                                    child: Align(
-                                        alignment: Alignment.centerLeft,
-                                        child: Text(
-                                            l10n.settingsNormSection,
-                                            style: theme.textTheme.titleMedium,
-                                        ),
-                                    ),
-                                ),
-                                ListTile(
-                                    title: Text(l10n.settingsDailyNorm),
-                                    trailing: data.currentRate == null
-                                        ? null
-                                        : Text(
-                                            '+${formatMinor(data.currentRate!.rateMinor)}',
-                                        ),
-                                    onTap: () => showSetRateDialog(
-                                        context,
-                                        ref,
-                                        currentRateMinor:
-                                            data.currentRate?.rateMinor,
-                                    ),
-                                ),
-                                ListTile(
-                                    title: Text(l10n.settingsThreshold),
-                                    trailing: Text(
-                                        data.thresholdMinor == 0
-                                            ? l10n.budgetNoMinusAllowed
-                                            : formatMinor(
-                                                -data.thresholdMinor,
-                                            ),
-                                    ),
-                                    onTap: () =>
-                                        showThresholdDialog(context, ref),
-                                ),
-                                SwitchListTile(
-                                    title: Text(l10n.settingsNotifications),
-                                    value: data.notificationsEnabled,
-                                    onChanged: (value) async {
-                                        await ref
-                                            .read(settingsRepositoryProvider)
-                                            .setNotificationsEnabled(value);
-                                        refreshAfterSettingsChange(ref);
-                                        AppToast.show(l10n.snackbarSaved);
-                                    },
-                                ),
-                            ],
+                ListTile(
+                    leading: const Icon(Icons.account_balance_wallet),
+                    title: Text(l10n.settingsAccountsSection),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                            builder: (_) => const AccountsScreen(),
                         ),
                     ),
-                    const SizedBox(height: 8),
-                    Card(
-                        child: Column(
-                            children: [
-                                Padding(
-                                    padding: const EdgeInsets.fromLTRB(
-                                        16,
-                                        12,
-                                        16,
-                                        0,
-                                    ),
-                                    child: Align(
-                                        alignment: Alignment.centerLeft,
-                                        child: Text(
-                                            l10n.settingsAccountsSection,
-                                            style: theme.textTheme.titleMedium,
-                                        ),
-                                    ),
-                                ),
-                                for (final account in data.accounts)
-                                    ListTile(
-                                        leading: Container(
-                                            width: 22,
-                                            height: 22,
-                                            decoration: BoxDecoration(
-                                                color: Color(account.color),
-                                                shape: BoxShape.circle,
-                                            ),
-                                        ),
-                                        title: Text(account.name),
-                                        subtitle: Text(
-                                            _kindLabel(l10n, account.kind),
-                                        ),
-                                        onTap: () =>
-                                            showAccountDialog(context, ref, account: account),
-                                    ),
-                                ListTile(
-                                    leading: const Icon(Icons.add),
-                                    title: Text(l10n.settingsAddAccount),
-                                    onTap: () =>
-                                        showAccountDialog(context, ref),
-                                ),
-                            ],
+                ),
+                ListTile(
+                    leading: const Icon(Icons.category),
+                    title: Text(l10n.settingsCategoriesSection),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                            builder: (_) => const CategoriesScreen(),
                         ),
                     ),
-                    const SizedBox(height: 8),
-                    Card(
-                        child: Column(
-                            children: [
-                                Padding(
-                                    padding: const EdgeInsets.fromLTRB(
-                                        16,
-                                        12,
-                                        16,
-                                        0,
-                                    ),
-                                    child: Align(
-                                        alignment: Alignment.centerLeft,
-                                        child: Text(
-                                            l10n.settingsCategoriesSection,
-                                            style: theme.textTheme.titleMedium,
-                                        ),
-                                    ),
-                                ),
-                                for (final category in data.categories)
-                                    ListTile(
-                                        leading: Container(
-                                            width: 14,
-                                            height: 14,
-                                            decoration: BoxDecoration(
-                                                color: Color(category.color),
-                                                shape: BoxShape.circle,
-                                            ),
-                                        ),
-                                        title: Text(
-                                            category.isHidden
-                                                ? '${category.name} (${l10n.categoryHiddenMark})'
-                                                : category.name,
-                                        ),
-                                        onTap: () => showCategoryDialog(
-                                            context,
-                                            ref,
-                                            category: category,
-                                        ),
-                                    ),
-                                ListTile(
-                                    leading: const Icon(Icons.add),
-                                    title: Text(l10n.settingsAddCategory),
-                                    onTap: () =>
-                                        showCategoryDialog(context, ref),
-                                ),
-                            ],
-                        ),
-                    ),
-                ],
-            ),
+                ),
+            ],
         );
-    }}
+    }
+}
