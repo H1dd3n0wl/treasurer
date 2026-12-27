@@ -1,0 +1,60 @@
+import 'package:drift/drift.dart';
+
+import '../app_database.dart';
+
+/// DAO для таблицы операций (журнал ledger, SPEC 3.2).
+class TransactionsDao {
+    TransactionsDao(this._db);
+
+    final AppDatabase _db;
+
+    /// Все живые операции, от новых к старым.
+    Future<List<TransactionRow>> getAllLive() {
+        return (_db.select(_db.transactions)
+              ..where((tbl) => tbl.deletedAt.isNull())
+              ..orderBy([(tbl) => OrderingTerm.desc(tbl.date)]))
+            .get();
+    }
+
+    /// Операция по id (в том числе «удалённая»).
+    Future<TransactionRow?> getById(String id) {
+        return (_db.select(_db.transactions)..where((tbl) => tbl.id.equals(id)))
+            .getSingleOrNull();
+    }
+
+    /// Дата позднейшего живого начисления (epoch ms) или null,
+    /// если начислений ещё не было. Используется алгоритмом догоняния
+    /// дневной нормы (SPEC 4.2).
+    Future<int?> getLastAccrualDate() {
+        return (_db.select(_db.transactions)
+              ..where(
+                  (tbl) =>
+                      tbl.deletedAt.isNull() & tbl.type.equals('accrual'),
+              )
+              ..orderBy([(tbl) => OrderingTerm.desc(tbl.accrualDate)])
+              ..limit(1))
+            .get()
+            .then((rows) => rows.isEmpty ? null : rows.first.accrualDate);
+    }
+
+    /// Добавление операции.
+    Future<void> insert(TransactionsCompanion entry) =>
+        _db.into(_db.transactions).insert(entry);
+
+    /// Обновление полей операции.
+    Future<void> update(TransactionsCompanion entry) {
+        return (_db.update(_db.transactions)
+              ..where((tbl) => tbl.id.equals(entry.id.value)))
+            .write(entry);
+    }
+
+    /// Мягкое удаление: проставить deletedAt и updatedAt.
+    Future<void> softDelete(String id, {required int timestampMs}) {
+        return (_db.update(_db.transactions)..where((tbl) => tbl.id.equals(id))).write(
+            TransactionsCompanion(
+                deletedAt: Value(timestampMs),
+                updatedAt: Value(timestampMs),
+            ),
+        );
+    }
+}
