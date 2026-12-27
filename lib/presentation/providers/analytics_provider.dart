@@ -205,8 +205,10 @@ AnalyticsData buildAnalytics({
 final analyticsProvider = Provider<AnalyticsData>((ref) {
     final operations =
         ref.watch(operationsProvider).value ?? const <TxOperation>[];
-    final categories =
-        ref.watch(allCategoriesProvider).value ?? const <Category>[];
+    // Включая удалённые: старые операции удалённой категории должны
+    // показывать её имя и цвет (замечание владельца от 28.12).
+    final categories = ref.watch(allCategoriesIncludingDeletedProvider).value ??
+        const <Category>[];
     final accounts = ref.watch(liveAccountsProvider).value ?? const <Account>[];
     final filters = ref.watch(analyticsFiltersProvider);
     return buildAnalytics(

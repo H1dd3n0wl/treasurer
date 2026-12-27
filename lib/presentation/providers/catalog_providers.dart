@@ -25,6 +25,12 @@ final allCategoriesProvider = FutureProvider<List<Category>>(
     (ref) => ref.watch(categoriesRepositoryProvider).getAllLive(),
 );
 
+/// ВСЕ категории, включая мягко удалённые: аналитика по старым операциям
+/// удалённой категории должна показывать её имя и цвет, а не «Прочее».
+final allCategoriesIncludingDeletedProvider = FutureProvider<List<Category>>(
+    (ref) => ref.watch(categoriesRepositoryProvider).getAllIncludingDeleted(),
+);
+
 /// Имена ВСЕХ категорий, включая мягко удалённые: операции, созданные
 /// до удаления категории, продолжают показывать её название.
 final categoryNamesProvider = FutureProvider<Map<String, String>>(
