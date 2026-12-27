@@ -11,10 +11,13 @@ class AccountsDao {
 
     final AppDatabase _db;
 
-    /// Все живые счета, отсортированные по sortOrder.
+    /// Все живые счета (не удалённые и не в архиве), по sortOrder.
     Future<List<AccountRow>> getAllLive() {
         return (_db.select(_db.accounts)
-              ..where((tbl) => tbl.deletedAt.isNull())
+              ..where(
+                  (tbl) =>
+                      tbl.deletedAt.isNull() & tbl.isArchived.equals(false),
+              )
               ..orderBy([(tbl) => OrderingTerm.asc(tbl.sortOrder)]))
             .get();
     }

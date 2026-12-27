@@ -12,7 +12,7 @@ import '../entities/operation.dart';
 ///     + доходы, зачисленные на основной счёт
 ///     + переводы буфер → основной
 ///     − все расходы (с любого счёта)
-///     − переводы основной → буфер
+///     (переводы из основного запрещены — PRD 5.4)
 class BalanceCalculator {
     BalanceCalculator._();
 
@@ -39,8 +39,6 @@ class BalanceCalculator {
                         op.accountToId == null ? null : accountKinds[op.accountToId!];
                     if (from == AccountKind.buffer && to == AccountKind.main) {
                         total += op.amountMinor;
-                    } else if (from == AccountKind.main && to == AccountKind.buffer) {
-                        total -= op.amountMinor;
                     }
             }
         }
@@ -158,9 +156,6 @@ class BalanceCalculator {
                     op.accountToId == null ? null : accountKinds[op.accountToId!];
                 if (from == AccountKind.buffer && to == AccountKind.main) {
                     return op.amountMinor;
-                }
-                if (from == AccountKind.main && to == AccountKind.buffer) {
-                    return -op.amountMinor;
                 }
                 return 0;
         }

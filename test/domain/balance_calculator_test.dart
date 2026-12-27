@@ -119,12 +119,13 @@ void main() {
             expect(result, 20000);
         });
 
-        test('перевод основной→буфер уменьшает', () {
+        test('перевод основной→буфер не влияет на локальный баланс '
+            '(переводы из основного запрещены — PRD 5.4)', () {
             final result = BalanceCalculator.localBalance(
                 accountKinds: kinds,
                 operations: [op(OperationType.transfer, 20000, 'm', to: 'b')],
             );
-            expect(result, -20000);
+            expect(result, 0);
         });
 
         test('переводы между обычными счетами не влияют', () {

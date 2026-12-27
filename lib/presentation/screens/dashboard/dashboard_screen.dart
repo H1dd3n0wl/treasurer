@@ -4,12 +4,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:treasurer/core/errors/domain_exception.dart';
 import 'package:treasurer/core/utils/dates.dart';
 import 'package:treasurer/core/utils/money.dart';
+import 'package:treasurer/domain/entities/account.dart';
 import 'package:treasurer/domain/entities/operation.dart';
 import 'package:treasurer/l10n/generated/app_localizations.dart';
 
+import '../../providers/catalog_providers.dart';
 import '../../providers/dashboard_provider.dart';
+import '../../providers/history_provider.dart';
 import '../../providers/usecases_providers.dart';
 import '../../quick_add/set_rate_dialog.dart';
+import '../../widgets/toast.dart';
 
 /// Главный экран (PRD 7.1): локальный баланс, норма, буфер, итоги
 /// и последние операции.
@@ -36,32 +40,43 @@ class DashboardScreen extends ConsumerWidget {
                     ],
                 ),
             ),
-            data: (data) => RefreshIndicator(
-                onRefresh: () => ref.read(dashboardProvider.notifier).refresh(),
-                child: ListView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-                    children: [
-                        _BalanceCard(data: data),
-                        const SizedBox(height: 12),
-                        _TotalsCard(data: data),
-                        const SizedBox(height: 12),
-                        _BufferCard(data: data),
-                        const SizedBox(height: 20),
-                        Text(
-                            l10n.dashboardLastOperations,
-                            style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 8),
-                        if (data.lastOperations.isEmpty)
-                            Text(l10n.dashboardEmptyOperations)
-                        else
-                            ...data.lastOperations.map(
-                                (operation) => _OperationTile(operation: operation),
+            data: (data) {
+                final accountNames = {
+                    for (final account
+                        in ref.watch(liveAccountsProvider).value ??
+                            const <Account>[])
+                      account.id: account.name,
+                };
+                return RefreshIndicator(
+                    onRefresh: () =>
+                        ref.read(dashboardProvider.notifier).refresh(),
+                    child: ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+                        children: [
+                            _BalanceCard(data: data),
+                            const SizedBox(height: 12),
+                            _TotalsCard(data: data),
+                            const SizedBox(height: 12),
+                            _BufferCard(data: data),
+                            const SizedBox(height: 20),
+                            Text(
+                                l10n.dashboardLastOperations,
+                                style: Theme.of(context).textTheme.titleMedium,
                             ),
-                    ],
-                ),
-            ),
+                            const SizedBox(height: 8),
+                            if (data.lastOperations.isEmpty)
+                                Text(l10n.dashboardEmptyOperations)
+                            else
+                                for (final operation in data.lastOperations)
+                                    _OperationTile(
+                                        operation: operation,
+                                        accountNames: accountNames,
+                                    ),
+                        ],
+                    ),
+                );
+            },
         );
     }
 }
@@ -134,6 +149,55 @@ class _BalanceCard extends ConsumerWidget {
                                         style: theme.textTheme.bodyLarge,
                                     ),
                                 ],
+                            ),
+                        const Divider(),
+                        Row(
+                            children: [
+                                Text(
+                                    l10n.budgetThreshold,
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                        color: theme.colorScheme.onSurfaceVariant,
+                                    ),
+                                ),
+                                const Spacer(),
+                                Text(
+                                    data.thresholdMinor == 0
+                                        ? l10n.budgetNoMinusAllowed
+                                        : formatMinor(-data.thresholdMinor),
+                                    style: theme.textTheme.bodyLarge,
+                                ),
+                            ],
+                        ),
+                        Row(
+                            children: [
+                                Text(
+                                    l10n.budgetRemaining,
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                        color: theme.colorScheme.onSurfaceVariant,
+                                    ),
+                                ),
+                                const Spacer(),
+                                Text(
+                                    formatMinor(data.remainingToThresholdMinor),
+                                    style: theme.textTheme.bodyLarge?.copyWith(
+                                        fontWeight: FontWeight.bold,
+                                        color: data.isBelowThreshold
+                                            ? theme.colorScheme.error
+                                            : null,
+                                    ),
+                                ),
+                            ],
+                        ),
+                        if (data.isBelowThreshold)
+                            Padding(
+                                padding: const EdgeInsets.only(top: 8),
+                                child: Text(
+                                    l10n.budgetBelowThreshold,
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                        color: theme.colorScheme.error,
+                                        fontWeight: FontWeight.bold,
+                                    ),
+                                ),
                             ),
                     ],
                 ),
@@ -232,16 +296,18 @@ class _BufferCard extends ConsumerWidget {
         );
         if (confirmed != true || !context.mounted) return;
 
-        final messenger = ScaffoldMessenger.of(context);
         try {
             await ref.read(saveTransferProvider)(
                 amountMinor: bufferBalance,
                 fromAccountId: data.snapshot.bufferAccountId,
                 toAccountId: data.snapshot.mainAccountId,
             );
+            // Инвалидация ЖУРНАЛА тоже — иначе история показывает старое
+            // (корень бага из замечания владельца от 28.12).
             ref.invalidate(dashboardProvider);
+            ref.invalidate(operationsProvider);
         } on DomainException catch (error) {
-            messenger.showSnackBar(SnackBar(content: Text(error.message)));
+            AppToast.show(error.message, error: true);
         }
     }
 
@@ -287,9 +353,13 @@ class _BufferCard extends ConsumerWidget {
 }
 
 class _OperationTile extends StatelessWidget {
-    const _OperationTile({required this.operation});
+    const _OperationTile({
+        required this.operation,
+        required this.accountNames,
+    });
 
     final TxOperation operation;
+    final Map<String, String> accountNames;
 
     IconData get _icon => switch (operation.type) {
         OperationType.expense => Icons.arrow_downward,
@@ -309,10 +379,13 @@ class _OperationTile extends StatelessWidget {
         final l10n = AppLocalizations.of(context)!;
         final theme = Theme.of(context);
 
+        // Перевод показывает ОБА счёта (замечание владельца от 28.12).
         final title = switch (operation.type) {
             OperationType.expense => l10n.opTypeExpense,
             OperationType.income => l10n.opTypeIncome,
-            OperationType.transfer => l10n.opTypeTransfer,
+            OperationType.transfer =>
+                '${accountNames[operation.accountId] ?? '?'} → '
+                    '${accountNames[operation.accountToId] ?? '?'}',
             OperationType.accrual => l10n.opTypeAccrual,
         };
         final amountLabel = switch (operation.type) {

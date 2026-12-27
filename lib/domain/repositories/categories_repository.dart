@@ -5,6 +5,10 @@ abstract interface class CategoriesRepository {
     /// Все живые категории, отсортированные по sortOrder.
     Future<List<Category>> getAllLive();
 
+    /// Все категории, ВКЛЮЧАЯ мягко удалённые — для отображения имён
+    /// в старых операциях.
+    Future<List<Category>> getAllIncludingDeleted();
+
     /// Живые категории одного типа ('expense' | 'income').
     Future<List<Category>> getByKind(CategoryKind kind);
 

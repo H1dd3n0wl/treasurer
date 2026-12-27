@@ -9,6 +9,7 @@ import '../../providers/repositories_providers.dart';
 import '../../providers/settings_provider.dart';
 import '../../settings/settings_dialogs.dart';
 import '../../quick_add/set_rate_dialog.dart';
+import '../../widgets/toast.dart';
 
 /// Экран «Настройки» (PRD 7.6): норма, порог, уведомления, счета,
 /// категории. Экспорт CSV/JSON добавляется на этапе 6 (SPEC).
@@ -95,18 +96,11 @@ class SettingsScreen extends ConsumerWidget {
                                     title: Text(l10n.settingsNotifications),
                                     value: data.notificationsEnabled,
                                     onChanged: (value) async {
-                                        final messenger =
-                                            ScaffoldMessenger.of(context);
                                         await ref
                                             .read(settingsRepositoryProvider)
                                             .setNotificationsEnabled(value);
                                         refreshAfterSettingsChange(ref);
-                                        messenger.showSnackBar(
-                                            SnackBar(
-                                                content:
-                                                    Text(l10n.snackbarSaved),
-                                            ),
-                                        );
+                                        AppToast.show(l10n.snackbarSaved);
                                     },
                                 ),
                             ],
@@ -133,13 +127,15 @@ class SettingsScreen extends ConsumerWidget {
                                 ),
                                 for (final account in data.accounts)
                                     ListTile(
-                                        leading:
-                                            Icon(_kindIcon(account.kind)),
-                                        title: Text(
-                                            account.isArchived
-                                                ? '${account.name} (${l10n.archivedMark})'
-                                                : account.name,
+                                        leading: Container(
+                                            width: 22,
+                                            height: 22,
+                                            decoration: BoxDecoration(
+                                                color: Color(account.color),
+                                                shape: BoxShape.circle,
+                                            ),
                                         ),
+                                        title: Text(account.name),
                                         subtitle: Text(
                                             _kindLabel(l10n, account.kind),
                                         ),
@@ -207,11 +203,4 @@ class SettingsScreen extends ConsumerWidget {
                 ],
             ),
         );
-    }
-
-    IconData _kindIcon(AccountKind kind) => switch (kind) {
-        AccountKind.main => Icons.account_balance_wallet,
-        AccountKind.buffer => Icons.savings,
-        AccountKind.regular => Icons.credit_card,
-    };
-}
+    }}

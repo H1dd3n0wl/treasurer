@@ -9,6 +9,7 @@ import 'package:treasurer/l10n/generated/app_localizations.dart';
 
 import '../providers/dashboard_provider.dart';
 import '../providers/usecases_providers.dart';
+import '../widgets/toast.dart';
 
 /// Диалог установки дневной нормы (PRD 7.4, 7.6).
 /// Новая норма действует с сегодняшнего дня, история сохраняется.
@@ -18,11 +19,9 @@ Future<void> showSetRateDialog(
     int? currentRateMinor,
 }) async {
     final l10n = AppLocalizations.of(context)!;
-    final messenger = ScaffoldMessenger.of(context);
     final controller = TextEditingController(
         text: currentRateMinor == null ? '' : plainAmount(currentRateMinor),
     );
-    // Захватываем строки до асинхронных разрывов (use_build_context_synchronously).
     final savedMessage = l10n.snackbarSaved;
     final amountErrorMessage = l10n.errorAmountInvalid;
 
@@ -75,10 +74,10 @@ Future<void> showSetRateDialog(
         final rateMinor = parseMinor(controller.text);
         await ref.read(setDailyRateProvider)(rateMinor: rateMinor);
         ref.invalidate(dashboardProvider);
-        messenger.showSnackBar(SnackBar(content: Text(savedMessage)));
+        AppToast.show(savedMessage);
     } on FormatException {
-        messenger.showSnackBar(SnackBar(content: Text(amountErrorMessage)));
+        AppToast.show(amountErrorMessage, error: true);
     } on DomainException catch (error) {
-        messenger.showSnackBar(SnackBar(content: Text(error.message)));
+        AppToast.show(error.message, error: true);
     }
 }

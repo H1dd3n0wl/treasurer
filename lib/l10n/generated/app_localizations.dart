@@ -715,6 +715,12 @@ abstract class AppLocalizations {
   /// **'Название категории'**
   String get categoryNameLabel;
 
+  /// No description provided for @categoryColorLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цвет'**
+  String get categoryColorLabel;
+
   /// No description provided for @categoryKindExpense.
   ///
   /// In ru, this message translates to:

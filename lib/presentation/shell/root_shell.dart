@@ -4,13 +4,14 @@ import 'package:treasurer/l10n/generated/app_localizations.dart';
 
 import '../quick_add/quick_add_sheet.dart';
 import '../screens/analytics/analytics_screen.dart';
-import '../screens/budget/budget_screen.dart';
 import '../screens/dashboard/dashboard_screen.dart';
 import '../screens/history/history_screen.dart';
 import '../screens/settings/settings_screen.dart';
+import '../widgets/toast.dart';
 
-/// Корневой «каркас» приложения (PRD раздел 7): пять экранов переключаются
+/// Корневой «каркас» приложения (PRD раздел 7): экраны переключаются
 /// нижней панелью навигации, плавающая кнопка «+» открывает быстрый ввод.
+/// Экран «Бюджет» удалён: порог — на дашборде, график — в аналитике.
 class RootShell extends StatefulWidget {
     const RootShell({super.key});
 
@@ -26,12 +27,13 @@ class _RootShellState extends State<RootShell> {
         DashboardScreen(),
         HistoryScreen(),
         AnalyticsScreen(),
-        BudgetScreen(),
         SettingsScreen(),
     ];
 
     @override
     Widget build(BuildContext context) {
+        // Связываем глобальные тосты с оверлеем и темой приложения.
+        AppToast.bind(context);
         final AppLocalizations l10n = AppLocalizations.of(context)!;
         return Scaffold(
             // SafeArea: контент не заходит под строку состояния (замечание
@@ -69,11 +71,6 @@ class _RootShellState extends State<RootShell> {
                         icon: const Icon(Icons.pie_chart_outline),
                         selectedIcon: const Icon(Icons.pie_chart),
                         label: l10n.tabAnalytics,
-                    ),
-                    NavigationDestination(
-                        icon: const Icon(Icons.savings_outlined),
-                        selectedIcon: const Icon(Icons.savings),
-                        label: l10n.tabBudget,
                     ),
                     NavigationDestination(
                         icon: const Icon(Icons.settings_outlined),

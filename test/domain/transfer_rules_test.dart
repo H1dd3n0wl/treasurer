@@ -3,8 +3,9 @@ import 'package:treasurer/domain/entities/account.dart';
 import 'package:treasurer/domain/rules/transfer_rules.dart';
 
 /// Тесты матрицы разрешённых переводов (PRD 5.4, SPEC 3.4).
+/// Правило владельца от 28.12: переводы ИЗ основного запрещены полностью.
 void main() {
-    test('буфер↔основной разрешён в обе стороны', () {
+    test('буфер → основной разрешён', () {
         expect(
             isTransferAllowed(
                 fromKind: AccountKind.buffer,
@@ -14,18 +15,9 @@ void main() {
             ),
             isTrue,
         );
-        expect(
-            isTransferAllowed(
-                fromKind: AccountKind.main,
-                toKind: AccountKind.buffer,
-                fromId: 'm',
-                toId: 'b',
-            ),
-            isTrue,
-        );
     });
 
-    test('буфер↔обычный разрешён', () {
+    test('буфер ↔ обычный разрешён в обе стороны', () {
         expect(
             isTransferAllowed(
                 fromKind: AccountKind.buffer,
@@ -46,7 +38,7 @@ void main() {
         );
     });
 
-    test('обычный↔обычный разрешён (разные счета)', () {
+    test('обычный ↔ обычный разрешён (разные счета)', () {
         expect(
             isTransferAllowed(
                 fromKind: AccountKind.regular,
@@ -58,7 +50,7 @@ void main() {
         );
     });
 
-    test('основной↔обычный запрещён в обе стороны', () {
+    test('переводы ИЗ основного запрещены (в любую цель)', () {
         expect(
             isTransferAllowed(
                 fromKind: AccountKind.main,
@@ -70,12 +62,24 @@ void main() {
         );
         expect(
             isTransferAllowed(
+                fromKind: AccountKind.main,
+                toKind: AccountKind.buffer,
+                fromId: 'm',
+                toId: 'b',
+            ),
+            isFalse,
+        );
+    });
+
+    test('перевод на основной разрешён (закрытие минуса)', () {
+        expect(
+            isTransferAllowed(
                 fromKind: AccountKind.regular,
                 toKind: AccountKind.main,
                 fromId: 'r1',
                 toId: 'm',
             ),
-            isFalse,
+            isTrue,
         );
     });
 
@@ -91,10 +95,10 @@ void main() {
         );
         expect(
             isTransferAllowed(
-                fromKind: AccountKind.main,
-                toKind: AccountKind.main,
-                fromId: 'm',
-                toId: 'm',
+                fromKind: AccountKind.buffer,
+                toKind: AccountKind.buffer,
+                fromId: 'b',
+                toId: 'b',
             ),
             isFalse,
         );

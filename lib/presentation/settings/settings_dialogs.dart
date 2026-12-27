@@ -10,16 +10,17 @@ import 'package:treasurer/domain/entities/account.dart';
 import 'package:treasurer/domain/entities/category.dart';
 import 'package:treasurer/l10n/generated/app_localizations.dart';
 
+import '../providers/repositories_providers.dart';
 import '../providers/settings_provider.dart';
 import '../providers/usecases_providers.dart';
-import '../providers/repositories_providers.dart';
+import '../widgets/color_palette.dart';
+import '../widgets/toast.dart';
 
 const _uuid = Uuid();
 
 /// Диалог допустимого минуса (PRD 5.5): 0 — минус недопустим.
 Future<void> showThresholdDialog(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context)!;
-    final messenger = ScaffoldMessenger.of(context);
     final savedMessage = l10n.snackbarSaved;
     final amountErrorMessage = l10n.errorAmountInvalid;
     final current =
@@ -78,133 +79,144 @@ Future<void> showThresholdDialog(BuildContext context, WidgetRef ref) async {
             thresholdMinor: parseMinor(controller.text),
         );
         refreshAfterSettingsChange(ref);
-        messenger.showSnackBar(SnackBar(content: Text(savedMessage)));
+        AppToast.show(savedMessage);
     } on FormatException {
-        messenger.showSnackBar(SnackBar(content: Text(amountErrorMessage)));
+        AppToast.show(amountErrorMessage, error: true);
     } on DomainException catch (error) {
-        messenger.showSnackBar(SnackBar(content: Text(error.message)));
+        AppToast.show(error.message, error: true);
     }
 }
 
-/// Диалог счёта: создание обычного счёта либо переименование/архивация.
+/// Диалог счёта: создание обычного счёта с выбором цвета, правка имени/цвета
+/// и УДАЛЕНИЕ (мягкое; основные/буферные удалить нельзя) — PRD 6.2.
 Future<void> showAccountDialog(
     BuildContext context,
     WidgetRef ref, {
     Account? account,
 }) async {
     final l10n = AppLocalizations.of(context)!;
-    final messenger = ScaffoldMessenger.of(context);
     final savedMessage = l10n.snackbarSaved;
     final nameErrorMessage = l10n.errorNameEmpty;
     final isCreating = account == null;
 
     final controller = TextEditingController(text: account?.name ?? '');
-    final confirmed = await showDialog<bool>(
+    var color = account?.color ?? appPaletteColors.first;
+
+    final action = await showDialog<String>(
         context: context,
         builder: (dialogContext) {
             final dialogL10n = AppLocalizations.of(dialogContext)!;
-            return AlertDialog(
-                title: Text(dialogL10n.accountTitle),
-                content: TextField(
-                    controller: controller,
-                    autofocus: true,
-                    decoration: InputDecoration(
-                        labelText: dialogL10n.accountNameLabel,
-                        border: const OutlineInputBorder(),
+            return StatefulBuilder(
+                builder: (dialogContext, setDialogState) => AlertDialog(
+                    title: Text(dialogL10n.accountTitle),
+                    content: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                            TextField(
+                                controller: controller,
+                                autofocus: true,
+                                decoration: InputDecoration(
+                                    labelText: dialogL10n.accountNameLabel,
+                                    border: const OutlineInputBorder(),
+                                ),
+                            ),
+                            const SizedBox(height: 12),
+                            Text(dialogL10n.categoryColorLabel),
+                            const SizedBox(height: 8),
+                            ColorPalettePicker(
+                                selectedColor: color,
+                                onChanged: (value) =>
+                                    setDialogState(() => color = value),
+                            ),
+                        ],
                     ),
-                ),
-                actions: [
-                    if (!isCreating && account.kind == AccountKind.regular)
+                    actions: [
+                        if (!isCreating && account.kind == AccountKind.regular)
+                            TextButton(
+                                onPressed: () =>
+                                    Navigator.of(dialogContext).pop('delete'),
+                                child: Text(dialogL10n.delete),
+                            ),
                         TextButton(
-                            onPressed: () =>
-                                Navigator.of(dialogContext).pop(false),
-                            child: Text(dialogL10n.delete),
+                            onPressed: () => Navigator.of(dialogContext).pop(null),
+                            child: Text(dialogL10n.cancel),
                         ),
-                    TextButton(
-                        onPressed: () => Navigator.of(dialogContext).pop(null),
-                        child: Text(dialogL10n.cancel),
-                    ),
-                    FilledButton(
-                        onPressed: () => Navigator.of(dialogContext).pop(true),
-                        child: Text(dialogL10n.save),
-                    ),
-                ],
+                        FilledButton(
+                            onPressed: () => Navigator.of(dialogContext).pop('save'),
+                            child: Text(dialogL10n.save),
+                        ),
+                    ],
+                ),
             );
         },
     );
 
-    if (confirmed == null) return;
+    if (action == null) return;
     final name = controller.text.trim();
     if (name.isEmpty) {
-        messenger.showSnackBar(SnackBar(content: Text(nameErrorMessage)));
+        AppToast.show(nameErrorMessage, error: true);
         return;
     }
 
     try {
+        final repository = ref.read(accountsRepositoryProvider);
         if (isCreating) {
-            await ref.read(accountsRepositoryProvider).add(Account(
+            await repository.add(Account(
                 id: _uuid.v4(),
                 name: name,
                 kind: AccountKind.regular,
                 icon: 'payments',
-                color: 0xFF90A4AE,
+                color: color,
                 isArchived: false,
                 sortOrder: 100,
                 createdAtMs: DateTime.now().millisecondsSinceEpoch,
             ));
-        } else if (confirmed) {
-            // Переименование (только поля имени, остальное сохраняем).
-            await ref.read(accountsRepositoryProvider).update(Account(
+        } else if (action == 'save') {
+            await repository.update(Account(
                 id: account.id,
                 name: name,
                 kind: account.kind,
                 icon: account.icon,
-                color: account.color,
+                color: color,
                 initialBalanceMinor: account.initialBalanceMinor,
                 isArchived: account.isArchived,
                 sortOrder: account.sortOrder,
                 createdAtMs: account.createdAtMs,
             ));
         } else {
-            // Архивация обычного счёта (кнопка «Удалить» в диалоге).
-            await ref
-                .read(accountsRepositoryProvider)
-                .update(Account(
-                    id: account.id,
-                    name: account.name,
-                    kind: account.kind,
-                    icon: account.icon,
-                    color: account.color,
-                    initialBalanceMinor: account.initialBalanceMinor,
-                    isArchived: true,
-                    sortOrder: account.sortOrder,
-                    createdAtMs: account.createdAtMs,
-                ));
+            // Удаление: мягкое — операции сохраняются, счёт исчезает
+            // из всех списков (PRD 6.2).
+            await repository.softDelete(
+                account.id,
+                at: DateTime.now(),
+            );
         }
         refreshAfterSettingsChange(ref);
-        messenger.showSnackBar(SnackBar(content: Text(savedMessage)));
+        AppToast.show(savedMessage);
     } on DomainException catch (error) {
-        messenger.showSnackBar(SnackBar(content: Text(error.message)));
+        AppToast.show(error.message, error: true);
     }
 }
 
-/// Диалог категории: добавление (с выбором типа) либо правка/скрытие.
+/// Диалог категории: добавление с выбором типа И ЦВЕТА, правка и УДАЛЕНИЕ
+/// (мягкое; встроенные — только скрытие) — PRD 6.3.
 Future<void> showCategoryDialog(
     BuildContext context,
     WidgetRef ref, {
     Category? category,
 }) async {
     final l10n = AppLocalizations.of(context)!;
-    final messenger = ScaffoldMessenger.of(context);
     final savedMessage = l10n.snackbarSaved;
     final nameErrorMessage = l10n.errorNameEmpty;
     final isCreating = category == null;
 
     final controller = TextEditingController(text: category?.name ?? '');
     CategoryKind kind = category?.kind ?? CategoryKind.expense;
+    var color = category?.color ?? appPaletteColors.first;
     var hidden = category?.isHidden ?? false;
 
-    final confirmed = await showDialog<bool>(
+    final action = await showDialog<String>(
         context: context,
         builder: (dialogContext) {
             final dialogL10n = AppLocalizations.of(dialogContext)!;
@@ -242,6 +254,19 @@ Future<void> showCategoryDialog(
                                     onSelectionChanged: (selection) =>
                                         setDialogState(() => kind = selection.first),
                                 )
+                            else if (!category.isBuiltIn)
+                                TextButton(
+                                    onPressed: () =>
+                                        Navigator.of(dialogContext).pop('delete'),
+                                    child: Text(
+                                        dialogL10n.delete,
+                                        style: TextStyle(
+                                            color: Theme.of(dialogContext)
+                                                .colorScheme
+                                                .error,
+                                        ),
+                                    ),
+                                )
                             else
                                 SwitchListTile(
                                     contentPadding: EdgeInsets.zero,
@@ -250,16 +275,25 @@ Future<void> showCategoryDialog(
                                     onChanged: (value) =>
                                         setDialogState(() => hidden = value),
                                 ),
+                            const SizedBox(height: 12),
+                            Text(dialogL10n.categoryColorLabel),
+                            const SizedBox(height: 8),
+                            ColorPalettePicker(
+                                selectedColor: color,
+                                onChanged: (value) =>
+                                    setDialogState(() => color = value),
+                            ),
                         ],
                     ),
                     actions: [
                         TextButton(
                             onPressed: () =>
-                                Navigator.of(dialogContext).pop(false),
+                                Navigator.of(dialogContext).pop(null),
                             child: Text(dialogL10n.cancel),
                         ),
                         FilledButton(
-                            onPressed: () => Navigator.of(dialogContext).pop(true),
+                            onPressed: () =>
+                                Navigator.of(dialogContext).pop('save'),
                             child: Text(dialogL10n.save),
                         ),
                     ],
@@ -268,10 +302,10 @@ Future<void> showCategoryDialog(
         },
     );
 
-    if (confirmed != true) return;
+    if (action == null) return;
     final name = controller.text.trim();
     if (name.isEmpty) {
-        messenger.showSnackBar(SnackBar(content: Text(nameErrorMessage)));
+        AppToast.show(nameErrorMessage, error: true);
         return;
     }
 
@@ -283,26 +317,32 @@ Future<void> showCategoryDialog(
                 name: name,
                 kind: kind,
                 icon: 'label',
-                color: 0xFF90A4AE,
+                color: color,
                 isBuiltIn: false,
                 isHidden: false,
                 sortOrder: 100,
             ));
-        } else {
+        } else if (action == 'save') {
             await repository.update(Category(
                 id: category.id,
                 name: name,
                 kind: category.kind,
                 icon: category.icon,
-                color: category.color,
+                color: color,
                 isBuiltIn: category.isBuiltIn,
                 isHidden: hidden,
                 sortOrder: category.sortOrder,
             ));
+        } else {
+            // Удаление: мягкое — имя остаётся в старых операциях (PRD 6.3).
+            await repository.softDelete(
+                category.id,
+                at: DateTime.now(),
+            );
         }
         refreshAfterSettingsChange(ref);
-        messenger.showSnackBar(SnackBar(content: Text(savedMessage)));
+        AppToast.show(savedMessage);
     } on DomainException catch (error) {
-        messenger.showSnackBar(SnackBar(content: Text(error.message)));
+        AppToast.show(error.message, error: true);
     }
 }

@@ -5,16 +5,15 @@ import 'package:treasurer/core/errors/domain_exception.dart';
 import 'package:treasurer/core/utils/dates.dart';
 import 'package:treasurer/core/utils/money.dart';
 import 'package:treasurer/domain/entities/account.dart';
-import 'package:treasurer/domain/entities/category.dart';
 import 'package:treasurer/domain/entities/operation.dart';
 import 'package:treasurer/l10n/generated/app_localizations.dart';
 
-import '../../providers/budget_provider.dart';
 import '../../providers/catalog_providers.dart';
 import '../../providers/dashboard_provider.dart';
 import '../../providers/history_provider.dart';
 import '../../providers/usecases_providers.dart';
 import '../../quick_add/quick_add_sheet.dart';
+import '../../widgets/toast.dart';
 
 /// История операций (PRD 7.2): группы по дням с итогом расходов,
 /// начисления — отдельной свёрнутой секцией; фильтры и поиск.
@@ -28,12 +27,11 @@ class HistoryScreen extends ConsumerWidget {
         final view = ref.watch(historyViewProvider);
         final accounts =
             ref.watch(liveAccountsProvider).value ?? const <Account>[];
-        final categories =
-            ref.watch(allCategoriesProvider).value ?? const <Category>[];
+        final categoryNames =
+            ref.watch(categoryNamesProvider).value ?? const <String, String>{};
         final filters = ref.watch(historyFiltersProvider);
 
         final accountNames = {for (final a in accounts) a.id: a.name};
-        final categoryNames = {for (final c in categories) c.id: c.name};
 
         return Column(
             children: [
@@ -164,7 +162,7 @@ class HistoryScreen extends ConsumerWidget {
                                             ),
                                         ),
                                         const SizedBox(height: 12),
-                                        DropdownButtonFormField<String?>(
+                        DropdownButtonFormField<String?>(
                                             initialValue:
                                                 filters.categoryId,
                                             decoration: InputDecoration(
@@ -180,12 +178,11 @@ class HistoryScreen extends ConsumerWidget {
                                                     child: Text(l10n
                                                         .historyTypeAll),
                                                 ),
-                                                for (final category
-                                                    in categories)
+                                                for (final entry
+                                                    in categoryNames.entries)
                                                     DropdownMenuItem<String?>(
-                                                        value: category.id,
-                                                        child: Text(category
-                                                            .name),
+                                                        value: entry.key,
+                                                        child: Text(entry.value),
                                                     ),
                                             ],
                                             onChanged: (value) => ref
@@ -375,6 +372,16 @@ class _HistoryTile extends ConsumerWidget {
 
     String get _accountName => accountNames[operation.accountId] ?? '';
 
+    /// Перевод показывает ОБА счёта (замечание владельца от 28.12).
+    String _title(AppLocalizations l10n) => switch (operation.type) {
+        OperationType.expense => l10n.opTypeExpense,
+        OperationType.income => l10n.opTypeIncome,
+        OperationType.transfer =>
+            '${accountNames[operation.accountId] ?? '?'} → '
+                '${accountNames[operation.accountToId] ?? '?'}',
+        OperationType.accrual => l10n.opTypeAccrual,
+    };
+
     IconData get _icon => switch (operation.type) {
         OperationType.expense => Icons.arrow_downward,
         OperationType.income => Icons.arrow_upward,
@@ -387,17 +394,11 @@ class _HistoryTile extends ConsumerWidget {
         final l10n = AppLocalizations.of(context)!;
         final theme = Theme.of(context);
 
-        final title = switch (operation.type) {
-            OperationType.expense => l10n.opTypeExpense,
-            OperationType.income => l10n.opTypeIncome,
-            OperationType.transfer => l10n.opTypeTransfer,
-            OperationType.accrual => l10n.opTypeAccrual,
-        };
         final subtitleParts = <String>[
             formatDayMonth(
                 DateTime.fromMillisecondsSinceEpoch(operation.dateMs),
             ),
-            _accountName,
+            if (operation.type != OperationType.transfer) _accountName,
             if (operation.categoryId != null)
                 categoryNames[operation.categoryId] ?? '',
             if (operation.note != null && operation.note!.isNotEmpty)
@@ -414,7 +415,7 @@ class _HistoryTile extends ConsumerWidget {
             contentPadding: EdgeInsets.zero,
             dense: true,
             leading: Icon(_icon),
-            title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+            title: Text(_title(l10n), maxLines: 1, overflow: TextOverflow.ellipsis),
             subtitle: Text(
                 subtitleParts.where((part) => part.isNotEmpty).join(' · '),
                 maxLines: 1,
@@ -528,11 +529,8 @@ class _HistoryTile extends ConsumerWidget {
                                                         .colorScheme.error,
                                                 ),
                                                 onPressed: () async {
-                                                    // Захват до async-разрыва.
-                                                    final messenger =
-                                                        ScaffoldMessenger.of(
-                                                            sheetContext,
-                                                        );
+                                                    final deletedMessage =
+                                                        sheetL10n.snackbarDeleted;
                                                     final confirmed =
                                                         await showDialog<bool>(
                                                         context: sheetContext,
@@ -576,26 +574,16 @@ class _HistoryTile extends ConsumerWidget {
                                                         ref.invalidate(
                                                             dashboardProvider,
                                                         );
-                                                        ref.invalidate(
-                                                            budgetProvider,
-                                                        );
+                                                        AppToast.show(deletedMessage);
                                                         if (sheetContext.mounted) {
                                                             Navigator.of(
                                                                 sheetContext,
                                                             ).pop();
                                                         }
-                                                        messenger.showSnackBar(
-                                                            SnackBar(
-                                                                content: Text(sheetL10n
-                                                                    .snackbarDeleted),
-                                                            ),
-                                                        );
                                                     } on DomainException catch (error) {
-                                                        messenger.showSnackBar(
-                                                            SnackBar(
-                                                                content:
-                                                                    Text(error.message),
-                                                            ),
+                                                        AppToast.show(
+                                                            error.message,
+                                                            error: true,
                                                         );
                                                     }
                                                 },

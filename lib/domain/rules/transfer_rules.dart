@@ -1,11 +1,10 @@
 import '../entities/account.dart';
 
 /// Правила переводов (PRD 5.4, SPEC 3.4):
-/// - разрешены: буфер↔основной, обычный↔обычный, буфер↔обычный;
-/// - запрещены: основной↔обычный (смешение моделей) и перевод «сам в себя».
-///
-/// Идентичность счетов проверяем по id, если он передан; иначе — только
-/// по видам счетов.
+/// - переводы ИЗ основного счёта запрещены полностью (замечание владельца
+///   от 28.12: основной счёт — только получатель);
+/// - разрешены: буфер → основной, буфер ↔ обычный, обычный ↔ обычный;
+/// - перевод «сам в себя» запрещён.
 bool isTransferAllowed({
     required AccountKind fromKind,
     required AccountKind toKind,
@@ -13,12 +12,6 @@ bool isTransferAllowed({
     String? toId,
 }) {
     if (fromId != null && toId != null && fromId == toId) return false;
-
-    final involvesMain =
-        fromKind == AccountKind.main || toKind == AccountKind.main;
-    final involvesRegular =
-        fromKind == AccountKind.regular || toKind == AccountKind.regular;
-    if (involvesMain && involvesRegular) return false;
-
+    if (fromKind == AccountKind.main) return false;
     return true;
 }

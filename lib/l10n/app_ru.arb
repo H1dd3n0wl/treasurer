@@ -122,6 +122,7 @@
     "categoryHiddenMark": "скрыта",
     "accountNameLabel": "Название счёта",
     "categoryNameLabel": "Название категории",
+    "categoryColorLabel": "Цвет",
     "categoryKindExpense": "Расходная",
     "categoryKindIncome": "Доходная",
     "accountTitle": "Счёт",

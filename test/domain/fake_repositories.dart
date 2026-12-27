@@ -69,6 +69,10 @@ class FakeCategoriesRepository implements CategoriesRepository {
     Future<List<Category>> getAllLive() async => List.of(categories);
 
     @override
+    Future<List<Category>> getAllIncludingDeleted() async =>
+        List.of(categories);
+
+    @override
     Future<List<Category>> getByKind(CategoryKind kind) async =>
         categories.where((c) => c.kind == kind).toList();
 

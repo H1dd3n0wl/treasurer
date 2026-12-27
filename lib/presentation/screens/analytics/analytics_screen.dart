@@ -80,6 +80,8 @@ class AnalyticsScreen extends ConsumerWidget {
                                 const SizedBox(height: 12),
                                 _ComparisonCard(data: data),
                                 const SizedBox(height: 12),
+                                _BalanceChartCard(data: data),
+                                const SizedBox(height: 12),
                                 _TopCard(data: data, categories: categories),
                             ],
                         ),
@@ -438,6 +440,150 @@ class _ComparisonCard extends StatelessWidget {
                                     ),
                                 ],
                             ),
+                    ],
+                ),
+            ),
+        );
+    }
+}
+
+/// График локального баланса за 30 дней — перенесён из удалённого
+/// экрана «Бюджет» (PRD 7.5). Подписи по X: явные minX/maxX и интервал 7,
+/// чтобы даты не накладывались друг на друга (замечание владельца).
+class _BalanceChartCard extends StatelessWidget {
+    const _BalanceChartCard({required this.data});
+
+    final AnalyticsData data;
+
+    @override
+    Widget build(BuildContext context) {
+        final l10n = AppLocalizations.of(context)!;
+        final theme = Theme.of(context);
+        final points = data.balanceByDayMinor;
+        final now = DateTime.now();
+        final maxAbs =
+            points.fold(1, (a, b) => a.abs() > b.abs() ? a.abs() : b.abs()) /
+                100;
+        final leftInterval = maxAbs > 3 ? (maxAbs / 3).roundToDouble() : 1.0;
+
+        return Card(
+            child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                        Text(
+                            l10n.budgetBalanceChart,
+                            style: theme.textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 16),
+                        SizedBox(
+                            height: 180,
+                            child: LineChart(
+                                LineChartData(
+                                    minX: 0,
+                                    maxX: (points.length - 1).toDouble(),
+                                    gridData: const FlGridData(show: false),
+                                    borderData: FlBorderData(show: false),
+                                    titlesData: FlTitlesData(
+                                        topTitles: const AxisTitles(
+                                            sideTitles:
+                                                SideTitles(showTitles: false),
+                                        ),
+                                        rightTitles: const AxisTitles(
+                                            sideTitles:
+                                                SideTitles(showTitles: false),
+                                        ),
+                                        leftTitles: AxisTitles(
+                                            sideTitles: SideTitles(
+                                                showTitles: true,
+                                                reservedSize: 48,
+                                                interval: leftInterval,
+                                                getTitlesWidget: (value, meta) =>
+                                                    Text(
+                                                        value.toInt().toString(),
+                                                        style: theme.textTheme
+                                                            .labelSmall,
+                                                    ),
+                                            ),
+                                        ),
+                                        bottomTitles: AxisTitles(
+                                            sideTitles: SideTitles(
+                                                showTitles: true,
+                                                interval: 7,
+                                                getTitlesWidget: (value, meta) {
+                                                    final index =
+                                                        value.round();
+                                                    if (index < 0 ||
+                                                        index >= points.length) {
+                                                        return const SizedBox
+                                                            .shrink();
+                                                    }
+                                                    final day = now.subtract(
+                                                        Duration(
+                                                        days: points.length -
+                                                            1 -
+                                                            index,
+                                                    ));
+                                                    return Padding(
+                                                        padding:
+                                                            const EdgeInsets
+                                                                .only(top: 4),
+                                                        child: Text(
+                                                            formatDayMonth(day),
+                                                            style: theme
+                                                                .textTheme
+                                                                .labelSmall,
+                                                        ),
+                                                    );
+                                                },
+                                            ),
+                                        ),
+                                    ),
+                                    lineBarsData: [
+                                        LineChartBarData(
+                                            spots: [
+                                                for (var i = 0;
+                                                    i < points.length;
+                                                    i++)
+                                                    FlSpot(
+                                                        i.toDouble(),
+                                                        points[i] / 100,
+                                                    ),
+                                            ],
+                                            isCurved: true,
+                                            preventCurveOverShooting: true,
+                                            color: theme.colorScheme.primary,
+                                            barWidth: 2,
+                                            dotData: const FlDotData(
+                                                show: false,
+                                            ),
+                                            belowBarData: BarAreaData(
+                                                show: true,
+                                                color: theme.colorScheme.primary
+                                                    .withValues(alpha: 0.12),
+                                            ),
+                                        ),
+                                    ],
+                                    lineTouchData: LineTouchData(
+                                        touchTooltipData:
+                                            LineTouchTooltipData(
+                                            getTooltipItems: (spots) => [
+                                                for (final spot in spots)
+                                                    LineTooltipItem(
+                                                        formatMinor(
+                                                            (spot.y * 100)
+                                                                .round(),
+                                                        ),
+                                                        theme.textTheme
+                                                            .labelMedium!,
+                                                    ),
+                                            ],
+                                        ),
+                                    ),
+                                ),
+                            ),
+                        ),
                     ],
                 ),
             ),

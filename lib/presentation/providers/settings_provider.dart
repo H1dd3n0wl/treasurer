@@ -6,7 +6,6 @@ import 'package:treasurer/domain/entities/daily_rate.dart';
 
 import 'catalog_providers.dart';
 import 'dashboard_provider.dart';
-import 'budget_provider.dart';
 import 'history_provider.dart';
 import 'repositories_providers.dart';
 
@@ -54,9 +53,9 @@ void refreshAfterSettingsChange(WidgetRef ref) {
     ref.invalidate(settingsDataProvider);
     ref.invalidate(liveAccountsProvider);
     ref.invalidate(allCategoriesProvider);
+    ref.invalidate(categoryNamesProvider);
     ref.invalidate(expenseCategoriesProvider);
     ref.invalidate(incomeCategoriesProvider);
     ref.invalidate(dashboardProvider);
-    ref.invalidate(budgetProvider);
     ref.invalidate(operationsProvider);
 }

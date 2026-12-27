@@ -324,6 +324,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get categoryNameLabel => 'Название категории';
 
   @override
+  String get categoryColorLabel => 'Цвет';
+
+  @override
   String get categoryKindExpense => 'Расходная';
 
   @override

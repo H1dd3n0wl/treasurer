@@ -11,11 +11,11 @@ import 'package:treasurer/domain/entities/category.dart';
 import 'package:treasurer/domain/entities/operation.dart';
 import 'package:treasurer/l10n/generated/app_localizations.dart';
 
-import '../providers/budget_provider.dart';
 import '../providers/catalog_providers.dart';
 import '../providers/dashboard_provider.dart';
 import '../providers/history_provider.dart';
 import '../providers/usecases_providers.dart';
+import '../widgets/toast.dart';
 
 /// Форма быстрого ввода операции (PRD 7.3): расход / доход / перевод
 /// за 2–3 касания. С [initial] — редактирование существующей операции.
@@ -78,10 +78,12 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
             if (!mounted) return;
             if (_fromAccountId != null && _toAccountId != null) return;
             setState(() {
-                _fromAccountId ??= accounts.first.id;
-                _toAccountId ??= accounts.length > 1
-                    ? accounts.last.id
-                    : accounts.first.id;
+                // Переводы ИЗ основного запрещены — «откуда» по умолчанию
+                // первый счёт, который НЕ основной (PRD 5.4).
+                _fromAccountId ??= accounts
+                    .where((a) => a.kind != AccountKind.main)
+                    .firstOrNull?.id;
+                _toAccountId ??= accounts.firstOrNull?.id;
             });
         });
     }
@@ -100,9 +102,7 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
     }
 
     void _showSnack(String message) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(message)));
+        AppToast.show(message, error: true);
     }
 
     Future<void> _save() async {
@@ -131,7 +131,6 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
         }
 
         setState(() => _saving = true);
-        final messenger = ScaffoldMessenger.of(context);
         final navigator = Navigator.of(context);
         try {
             if (_isEditing) {
@@ -183,13 +182,11 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
             }
             ref.invalidate(dashboardProvider);
             ref.invalidate(operationsProvider);
-            ref.invalidate(budgetProvider);
-            messenger.showSnackBar(
-                SnackBar(content: Text(l10n.snackbarSaved)),
-            );
+            AppToast.show(l10n.snackbarSaved);
             navigator.pop();
         } on DomainException catch (error) {
-            _showSnack(error.message);
+            // Тост поверх шита (замечание владельца: снекбары были не видны).
+            AppToast.show(error.message, error: true);
         } finally {
             if (mounted) setState(() => _saving = false);
         }
@@ -288,7 +285,13 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                                         labelText: l10n.quickAddTransferFrom,
                                         border: const OutlineInputBorder(),
                                     ),
+                                    // Из основного счёта переводить нельзя (PRD 5.4).
                                     items: accounts
+                                        .where(
+                                            (account) =>
+                                                account.kind !=
+                                                AccountKind.main,
+                                        )
                                         .map(
                                             (account) => DropdownMenuItem(
                                                 value: account.id,
@@ -308,6 +311,10 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                                         border: const OutlineInputBorder(),
                                     ),
                                     items: accounts
+                                        .where(
+                                            (account) =>
+                                                account.id != _fromAccountId,
+                                        )
                                         .map(
                                             (account) => DropdownMenuItem(
                                                 value: account.id,
@@ -402,6 +409,9 @@ Future<void> showQuickAddSheet(
     return showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
+        // Панель не должна залезать под строку состояния (замечание
+        // с тестового запуска).
+        useSafeArea: true,
         builder: (_) => QuickAddSheet(initial: initial),
     );
 }

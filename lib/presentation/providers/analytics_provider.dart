@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/legacy.dart' show StateProvider;
 import 'package:material_ui/material_ui.dart' show DateTimeRange;
 
 import 'package:treasurer/core/utils/dates.dart';
+import 'package:treasurer/domain/entities/account.dart';
 import 'package:treasurer/domain/entities/category.dart';
 import 'package:treasurer/domain/entities/operation.dart';
+import 'package:treasurer/domain/services/balance_calculator.dart';
 
 import 'catalog_providers.dart';
 import 'history_provider.dart';
@@ -48,6 +50,7 @@ class AnalyticsData {
         required this.thisMonthExpenseMinor,
         required this.prevMonthExpenseMinor,
         required this.topOperations,
+        required this.balanceByDayMinor,
     });
 
     final DateTimeRange effectivePeriod;
@@ -66,6 +69,10 @@ class AnalyticsData {
 
     /// До 5 крупнейших расходов периода.
     final List<TxOperation> topOperations;
+
+    /// Локальный баланс на конец каждого из последних 30 дней — график
+    /// перенесён сюда из удалённого экрана «Бюджет» (PRD 7.5).
+    final List<int> balanceByDayMinor;
 
     /// Изменение к прошлому месяцу в процентах; null — сравнение невозможно.
     double? get changePercent {
@@ -111,6 +118,7 @@ DateTime _monthShift(DateTime now, int monthsBack) {
 AnalyticsData buildAnalytics({
     required List<TxOperation> operations,
     required List<Category> categories,
+    required List<Account> accounts,
     required AnalyticsFilters filters,
     required DateTime now,
 }) {
@@ -171,6 +179,15 @@ AnalyticsData buildAnalytics({
         (a, b) => b.amountMinor.compareTo(a.amountMinor),
     );
 
+    // График локального баланса за 30 дней (PRD 7.5, перенесён из «Бюджета»).
+    final kinds = {for (final account in accounts) account.id: account.kind};
+    final balanceByDay = BalanceCalculator.localBalanceByDay(
+        accountKinds: kinds,
+        operations: operations,
+        today: now,
+        days: 30,
+    );
+
     return AnalyticsData(
         effectivePeriod: period,
         totalExpenseMinor: total,
@@ -180,6 +197,7 @@ AnalyticsData buildAnalytics({
         thisMonthExpenseMinor: thisMonth,
         prevMonthExpenseMinor: prevMonth,
         topOperations: top.take(5).toList(),
+        balanceByDayMinor: balanceByDay,
     );
 }
 
@@ -187,11 +205,14 @@ AnalyticsData buildAnalytics({
 final analyticsProvider = Provider<AnalyticsData>((ref) {
     final operations =
         ref.watch(operationsProvider).value ?? const <TxOperation>[];
-    final categories = ref.watch(allCategoriesProvider).value ?? const <Category>[];
+    final categories =
+        ref.watch(allCategoriesProvider).value ?? const <Category>[];
+    final accounts = ref.watch(liveAccountsProvider).value ?? const <Account>[];
     final filters = ref.watch(analyticsFiltersProvider);
     return buildAnalytics(
         operations: operations,
         categories: categories,
+        accounts: accounts,
         filters: filters,
         now: DateTime.now(),
     );

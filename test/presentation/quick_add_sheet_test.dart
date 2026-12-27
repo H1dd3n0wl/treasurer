@@ -54,7 +54,36 @@ void main() {
         expect(find.text('Выберите категорию'), findsOneWidget);
     });
 
-    testWidgets('запрещённый перевод main→regular отклоняется', (tester) async {
+    testWidgets('в списке «Из счёта» нет основного счёта (запрет переводов '
+        'из основного)', (tester) async {
+        final harness = buildTestHarness();
+
+        await tester.pumpWidget(harness.wrap(const TreasurerApp()));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byType(FloatingActionButton));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Перевод').first);
+        await tester.pumpAndSettle();
+
+        // Инспектируем внутренний DropdownButton «Из счёта»: его items —
+        // ровно список допустимых источников, без выбранного значения.
+        final fromButton = tester
+            .widgetList<DropdownButton<String>>(
+                find.byType(DropdownButton<String>),
+            )
+            .first;
+        final fromIds =
+            fromButton.items!.map((item) => item.value).toList();
+
+        expect(fromIds.contains('m'), isFalse,
+            reason: 'Основной счёт не должен быть источником перевода');
+        expect(fromIds, ['b', 'r1', 'r2']);
+    });
+
+    testWidgets('разрешённый перевод Наличные → Основной сохраняется',
+        (tester) async {
         final harness = buildTestHarness();
 
         await tester.pumpWidget(harness.wrap(const TreasurerApp()));
@@ -69,11 +98,16 @@ void main() {
             find.byKey(const Key('quick-add-amount')),
             '10',
         );
-        // Дефолты: из = первый счёт (Основной), на = последний (Наличные).
+        // Дефолты: из = первый не-основной, на = первый счёт (Основной).
         await tester.tap(find.text('Сохранить'));
         await tester.pumpAndSettle();
 
-        expect(harness.transactions.operations, isEmpty);
-        expect(find.textContaining('запрещён'), findsOneWidget);
+        expect(harness.transactions.operations, hasLength(1));
+        final operation = harness.transactions.operations.single;
+        expect(operation.type, OperationType.transfer);
+        // Дефолт «из»: первый не-основной счёт (Буфер).
+        expect(operation.accountId, 'b');
+        // Дефолт «на»: первый счёт в списке (Основной).
+        expect(operation.accountToId, 'm');
     });
 }

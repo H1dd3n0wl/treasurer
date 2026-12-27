@@ -19,12 +19,24 @@ class CategoriesDao {
             .get();
     }
 
-    /// Живые категории одного типа ('expense' | 'income').
+    /// Все категории, ВКЛЮЧАЯ мягко удалённые — для отображения имён
+    /// в старых операциях после удаления категории.
+    Future<List<CategoryRow>> getAllIncludingDeleted() {
+        return (_db.select(_db.categories)
+              ..orderBy([(tbl) => OrderingTerm.asc(tbl.sortOrder)]))
+            .get();
+    }
+
+    /// Живые видимые категории одного типа ('expense' | 'income');
+    /// скрытые встроенные в пикерах не показываются.
     Future<List<CategoryRow>> getByKind(String kind) {
         return (_db.select(_db.categories)
               ..where(
-                  (tbl) => tbl.deletedAt.isNull() & tbl.kind.equals(kind),
-              )
+                  (tbl) =>
+                      tbl.deletedAt.isNull() &
+                      tbl.isHidden.equals(false) &
+                      tbl.kind.equals(kind),
+                  )
               ..orderBy([(tbl) => OrderingTerm.asc(tbl.sortOrder)]))
             .get();
     }

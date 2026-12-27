@@ -24,3 +24,13 @@ final liveAccountsProvider = FutureProvider<List<Account>>(
 final allCategoriesProvider = FutureProvider<List<Category>>(
     (ref) => ref.watch(categoriesRepositoryProvider).getAllLive(),
 );
+
+/// Имена ВСЕХ категорий, включая мягко удалённые: операции, созданные
+/// до удаления категории, продолжают показывать её название.
+final categoryNamesProvider = FutureProvider<Map<String, String>>(
+    (ref) async {
+        final all =
+            await ref.watch(categoriesRepositoryProvider).getAllIncludingDeleted();
+        return {for (final category in all) category.id: category.name};
+    },
+);

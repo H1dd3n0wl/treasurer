@@ -17,6 +17,12 @@ class DriftCategoriesRepository implements CategoriesRepository {
         (await _db.categoriesDao.getAllLive()).map((row) => row.toDomain()).toList();
 
     @override
+    Future<List<Category>> getAllIncludingDeleted() async =>
+        (await _db.categoriesDao.getAllIncludingDeleted())
+            .map((row) => row.toDomain())
+            .toList();
+
+    @override
     Future<List<Category>> getByKind(CategoryKind kind) async =>
         (await _db.categoriesDao.getByKind(kind.name))
             .map((row) => row.toDomain())

@@ -13,6 +13,7 @@ class DashboardData {
     const DashboardData({
         required this.snapshot,
         required this.currentRate,
+        required this.thresholdMinor,
         required this.todayExpenseMinor,
         required this.monthExpenseMinor,
         required this.lastOperations,
@@ -20,6 +21,10 @@ class DashboardData {
 
     final BalanceSnapshot snapshot;
     final DailyRateRecord? currentRate;
+
+    /// Допустимый минус (копейки); 0 — минус недопустим. Перенесено
+    /// из удалённого экрана «Бюджет» (PRD 7.1).
+    final int thresholdMinor;
 
     /// Расходы за сегодня и за текущий месяц (копейки).
     final int todayExpenseMinor;
@@ -29,6 +34,14 @@ class DashboardData {
     final List<TxOperation> lastOperations;
 
     bool get rateMissing => currentRate == null;
+
+    /// Сколько остаётся до порога допустимого минуса.
+    int get remainingToThresholdMinor =>
+        snapshot.localBalanceMinor + thresholdMinor;
+
+    /// Локальный баланс ниже допустимого минуса.
+    bool get isBelowThreshold =>
+        snapshot.localBalanceMinor < -thresholdMinor;
 }
 
 /// Загружает дашборд. Перед расчётом догоняет начисления дневной нормы —
@@ -45,6 +58,8 @@ class DashboardNotifier extends AsyncNotifier<DashboardData> {
         final snapshot = await ref.read(balanceRepositoryProvider).snapshot();
         final currentRate =
             await ref.read(dailyRateRepositoryProvider).getEffectiveAt(now);
+        final threshold =
+            await ref.read(settingsRepositoryProvider).getNegativeThresholdMinor();
         final operations =
             await ref.read(transactionsRepositoryProvider).getAllLive();
 
@@ -65,6 +80,7 @@ class DashboardNotifier extends AsyncNotifier<DashboardData> {
         return DashboardData(
             snapshot: snapshot,
             currentRate: currentRate,
+            thresholdMinor: threshold,
             todayExpenseMinor: todayExpense,
             monthExpenseMinor: monthExpense,
             lastOperations: operations.take(5).toList(),
