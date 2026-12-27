@@ -1,0 +1,12 @@
+{
+    "@@locale": "ru",
+    "appTitle": "Treasurer",
+    "tabDashboard": "Дашборд",
+    "tabHistory": "История",
+    "tabAnalytics": "Аналитика",
+    "tabBudget": "Бюджет",
+    "tabSettings": "Настройки",
+    "quickAddTitle": "Быстрый ввод",
+    "fabTooltipAdd": "Добавить операцию",
+    "screenPlaceholder": "Экран в разработке"
+}

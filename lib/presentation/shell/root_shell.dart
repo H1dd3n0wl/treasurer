@@ -1,0 +1,81 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'package:treasurer/l10n/generated/app_localizations.dart';
+
+import '../quick_add/quick_add_sheet.dart';
+import '../screens/analytics/analytics_screen.dart';
+import '../screens/budget/budget_screen.dart';
+import '../screens/dashboard/dashboard_screen.dart';
+import '../screens/history/history_screen.dart';
+import '../screens/settings/settings_screen.dart';
+
+/// Корневой «каркас» приложения (PRD раздел 7): пять экранов переключаются
+/// нижней панелью навигации, плавающая кнопка «+» открывает быстрый ввод.
+class RootShell extends StatefulWidget {
+    const RootShell({super.key});
+
+    @override
+    State<RootShell> createState() => _RootShellState();
+}
+
+class _RootShellState extends State<RootShell> {
+    int _currentIndex = 0;
+
+    /// IndexedStack сохраняет состояние каждой вкладки при переключении.
+    static const List<Widget> _screens = [
+        DashboardScreen(),
+        HistoryScreen(),
+        AnalyticsScreen(),
+        BudgetScreen(),
+        SettingsScreen(),
+    ];
+
+    @override
+    Widget build(BuildContext context) {
+        final AppLocalizations l10n = AppLocalizations.of(context)!;
+        return Scaffold(
+            body: IndexedStack(
+                index: _currentIndex,
+                children: _screens,
+            ),
+            floatingActionButton: FloatingActionButton(
+                onPressed: () => showQuickAddSheet(context),
+                tooltip: l10n.fabTooltipAdd,
+                child: const Icon(Icons.add),
+            ),
+            bottomNavigationBar: NavigationBar(
+                selectedIndex: _currentIndex,
+                onDestinationSelected: (int index) {
+                    setState(() => _currentIndex = index);
+                },
+                destinations: [
+                    NavigationDestination(
+                        icon: const Icon(Icons.dashboard_outlined),
+                        selectedIcon: const Icon(Icons.dashboard),
+                        label: l10n.tabDashboard,
+                    ),
+                    NavigationDestination(
+                        icon: const Icon(Icons.receipt_long_outlined),
+                        selectedIcon: const Icon(Icons.receipt_long),
+                        label: l10n.tabHistory,
+                    ),
+                    NavigationDestination(
+                        icon: const Icon(Icons.pie_chart_outline),
+                        selectedIcon: const Icon(Icons.pie_chart),
+                        label: l10n.tabAnalytics,
+                    ),
+                    NavigationDestination(
+                        icon: const Icon(Icons.savings_outlined),
+                        selectedIcon: const Icon(Icons.savings),
+                        label: l10n.tabBudget,
+                    ),
+                    NavigationDestination(
+                        icon: const Icon(Icons.settings_outlined),
+                        selectedIcon: const Icon(Icons.settings),
+                        label: l10n.tabSettings,
+                    ),
+                ],
+            ),
+        );
+    }
+}

@@ -1,0 +1,7 @@
+# Настройка генерации локализованных строк (flutter gen-l10n).
+# Все тексты интерфейса лежат в ARB-файлах; после изменения ARB
+# запускать: flutter gen-l10n
+arb-dir: lib/l10n
+template-arb-file: app_ru.arb
+output-localization-file: app_localizations.dart
+output-dir: lib/l10n/generated
