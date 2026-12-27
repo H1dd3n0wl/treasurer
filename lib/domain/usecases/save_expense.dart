@@ -1,0 +1,58 @@
+import 'package:uuid/uuid.dart';
+
+import '../../core/errors/domain_exception.dart';
+import '../entities/category.dart';
+import '../entities/operation.dart';
+import '../repositories/accounts_repository.dart';
+import '../repositories/categories_repository.dart';
+import '../repositories/transactions_repository.dart';
+
+/// Сохранение расхода (PRD 6.1, SPEC 3.4).
+///
+/// Правила: сумма > 0; счёт существует; категория обязательна и должна быть
+/// расходной. Любой расход уменьшает локальный баланс — специальной логики
+/// не требуется, это делает формула баланса.
+class SaveExpense {
+    SaveExpense({
+        required TransactionsRepository transactionsRepository,
+        required CategoriesRepository categoriesRepository,
+        required AccountsRepository accountsRepository,
+    })  : _transactions = transactionsRepository,
+          _categories = categoriesRepository,
+          _accounts = accountsRepository;
+
+    final TransactionsRepository _transactions;
+    final CategoriesRepository _categories;
+    final AccountsRepository _accounts;
+
+    static const _uuid = Uuid();
+
+    Future<void> call({
+        required int amountMinor,
+        required String accountId,
+        required String categoryId,
+        DateTime? date,
+        String? note,
+    }) async {
+        if (amountMinor <= 0) {
+            throw const DomainException('Сумма расхода должна быть больше нуля');
+        }
+        final account = await _accounts.getById(accountId);
+        if (account == null) {
+            throw const DomainException('Счёт не найден');
+        }
+        final category = await _categories.getById(categoryId);
+        if (category == null || category.kind != CategoryKind.expense) {
+            throw const DomainException('Нужна расходная категория');
+        }
+        await _transactions.add(TxOperation(
+            id: _uuid.v4(),
+            type: OperationType.expense,
+            amountMinor: amountMinor,
+            accountId: account.id,
+            categoryId: category.id,
+            dateMs: (date ?? DateTime.now()).millisecondsSinceEpoch,
+            note: note,
+        ));
+    }
+}

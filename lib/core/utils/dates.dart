@@ -19,3 +19,13 @@ DateTime nextDay(DateTime day) => DateTime(day.year, day.month, day.day + 1);
 /// Принадлежат ли два момента одному локальному дню.
 bool isSameLocalDay(DateTime a, DateTime b) =>
     localMidnight(a) == localMidnight(b);
+
+/// «10.12» — короткая дата для списков операций.
+String formatDayMonth(DateTime date) =>
+    '${_twoDigits(date.day)}.${_twoDigits(date.month)}';
+
+/// «10.12.2026» — полная дата.
+String formatDate(DateTime date) =>
+    '${formatDayMonth(date)}.${date.year}';
+
+String _twoDigits(int value) => value.toString().padLeft(2, '0');
