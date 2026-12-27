@@ -1,0 +1,59 @@
+import 'package:drift/drift.dart';
+import 'package:drift_flutter/drift_flutter.dart';
+
+import 'daos/accounts_dao.dart';
+import 'daos/categories_dao.dart';
+import 'daos/daily_rate_dao.dart';
+import 'daos/settings_dao.dart';
+import 'daos/transactions_dao.dart';
+import 'seed.dart';
+import 'tables.dart';
+
+part 'app_database.g.dart';
+
+/// База данных приложения (SQLite через drift).
+///
+/// Схема v1 соответствует SPEC 3.2. Все изменения схемы — только через
+/// миграции с увеличением schemaVersion.
+@DriftDatabase(
+    tables: [
+        Accounts,
+        Categories,
+        Transactions,
+        DailyRateHistory,
+        AppSettings,
+    ],
+)
+class AppDatabase extends _$AppDatabase {
+    AppDatabase({QueryExecutor? executor})
+        : super(executor ?? driftDatabase(name: 'treasurer'));
+
+    @override
+    int get schemaVersion => 1;
+
+    @override
+    MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (m) async {
+            await m.createAll();
+            // Частичный уникальный индекс: не более одного живого начисления
+            // на календарный день — идемпотентность генерации начислений
+            // (SPEC 4.2). Мягко удалённое начисление «освобождает» день.
+            await customStatement(
+                'CREATE UNIQUE INDEX idx_accruals_unique_day '
+                'ON transactions (accrual_date) '
+                'WHERE accrual_date IS NOT NULL AND deleted_at IS NULL',
+            );
+        },
+        beforeOpen: (details) async {
+            await customStatement('PRAGMA foreign_keys = ON');
+            await seedIfEmpty(this);
+        },
+    );
+
+    // DAO-классы (lib/data/database/daos/) — единая точка доступа к таблицам.
+    late final AccountsDao accountsDao = AccountsDao(this);
+    late final CategoriesDao categoriesDao = CategoriesDao(this);
+    late final TransactionsDao transactionsDao = TransactionsDao(this);
+    late final DailyRateDao dailyRateDao = DailyRateDao(this);
+    late final SettingsDao settingsDao = SettingsDao(this);
+}
