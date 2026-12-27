@@ -88,7 +88,7 @@ lib/
 | icon | TEXT NOT NULL | имя иконки Material |
 | color | INT NOT NULL | ARGB |
 | initialBalance | INT NOT NULL DEFAULT 0 | только для `regular`; в локальный баланс не входит |
-| currencyCode | TEXT NOT NULL DEFAULT 'RUB' | в UI скрыт (задел v2) |
+| currencyCode | TEXT NOT NULL DEFAULT 'BYN' | базовая валюта — белорусский рубль; в UI скрыт (задел v2) |
 | sortOrder | INT NOT NULL DEFAULT 0 | |
 | isArchived | INT (bool) NOT NULL DEFAULT 0 | |
 | createdAt / updatedAt / deletedAt | INT NULL | epoch ms |
@@ -284,7 +284,28 @@ accounts:     (kind)
 - заглушка `NoopSyncRepository` в `data/` — приложение зависит только от интерфейса;
 - обработка очередей изменений при появлении backend (REST API за пределами MVP).
 
-## 11. Тестирование
+## 11. Конвертер валют и курсы — фундамент (v2)
+
+Сценарий владельца: оплата в одной валюте (например USD на сайте) автоматически
+списывается с карты в BYN. В MVP пользователь вводит сумму в BYN — сколько
+реально списалось. Фундамент под честный учёт конвертации:
+
+- **Основной источник курсов — НБРБ**: публичный API `api.nbrb.by/exrates/rates`
+  (без регистрации). «Популярные курсы» — виджет на дашборде или отдельный
+  экран (решение при проектировании v2); обновление — по действию пользователя.
+- Банковские курсы — позже, как дополнительные реализации (список банков
+  определит владелец проекта).
+- Абстрактный интерфейс `ExchangeRatesSource` (domain) + реализация
+  `NbrbRatesSource` (data/remote); приложение зависит только от интерфейса.
+- Таблица `exchange_rates` (v2): `id` UUID, `baseCurrency` TEXT, `quoteCurrency`
+  TEXT, `rate` INTEGER (курс с масштабом 10⁻⁶ — без дробей), `source` TEXT
+  (`'nbrb'` | `'bank:<имя>'`), `fetchedAt` INT (epoch ms).
+- Резервные поля в `transactions` (v2): `originalCurrency` TEXT NULL,
+  `originalAmount` INT NULL — исходная валюта и сумма оплаты до конвертации.
+- Символ валюты в UI не используется: белорусский рубль не назначен в Unicode
+  (U+20C5 не существует); при необходимости — текст «BYN».
+
+## 12. Тестирование
 
 - **Unit (domain)**: `RunDailyAccruals` (догоняние дней, смена нормы на границе,
   идемпотентность), формулы балансов и локального баланса, ограничения переводов.
@@ -294,7 +315,7 @@ accounts:     (kind)
 - **Widget (presentation)**: smoke-тесты пяти экранов и быстрого ввода.
 - Каждая задача завершается зелёными `flutter analyze` и `flutter test`.
 
-## 12. Этапы разработки
+## 13. Этапы разработки
 
 | # | Этап | Результат |
 |---|---|---|
