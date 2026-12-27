@@ -9,6 +9,7 @@ import 'package:treasurer/domain/repositories/balance_repository.dart';
 import 'package:treasurer/domain/repositories/categories_repository.dart';
 import 'package:treasurer/domain/repositories/daily_rate_repository.dart';
 import 'package:treasurer/domain/repositories/settings_repository.dart';
+import 'package:treasurer/domain/repositories/threshold_alert_sender.dart';
 import 'package:treasurer/domain/repositories/transactions_repository.dart';
 import 'package:uuid/uuid.dart';
 
@@ -190,8 +191,7 @@ class FakeDailyRateRepository implements DailyRateRepository {
     }
 }
 
-class FakeSettingsRepository implements SettingsRepository {
-    int negativeThresholdMinor = 0;
+class FakeSettingsRepository implements SettingsRepository {    int negativeThresholdMinor = 0;
     bool notificationsEnabled = true;
     DateTime? lastNegativeAlertDay;
 
@@ -224,4 +224,20 @@ class FakeBalanceRepository implements BalanceRepository {
 
     @override
     Future<BalanceSnapshot> snapshot() async => snapshotValue;
+}
+
+/// Фейковый отправитель уведомлений: считает вызовы, умеет «падать».
+class FakeThresholdAlertSender implements ThresholdAlertSender {
+    FakeThresholdAlertSender();
+
+    int calls = 0;
+    final List<int> balances = [];
+    bool fail = false;
+
+    @override
+    Future<void> sendBalanceAlert(int balanceMinor) async {
+        if (fail) throw Exception('send failed');
+        calls++;
+        balances.add(balanceMinor);
+    }
 }

@@ -1,12 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:treasurer/data/repositories/drift_accounts_repository.dart';
+import 'package:treasurer/data/repositories/drift_backup_repository.dart';
 import 'package:treasurer/data/repositories/drift_balance_repository.dart';
 import 'package:treasurer/data/repositories/drift_categories_repository.dart';
 import 'package:treasurer/data/repositories/drift_daily_rate_repository.dart';
 import 'package:treasurer/data/repositories/drift_settings_repository.dart';
 import 'package:treasurer/data/repositories/drift_transactions_repository.dart';
 import 'package:treasurer/domain/repositories/accounts_repository.dart';
+import 'package:treasurer/domain/repositories/backup_repository.dart';
 import 'package:treasurer/domain/repositories/balance_repository.dart';
 import 'package:treasurer/domain/repositories/categories_repository.dart';
 import 'package:treasurer/domain/repositories/daily_rate_repository.dart';
@@ -43,6 +45,13 @@ final settingsRepositoryProvider = Provider<SettingsRepository>(
 final balanceRepositoryProvider = Provider<BalanceRepository>(
     (ref) => DriftBalanceRepository(
         ref.watch(accountsRepositoryProvider),
+        ref.watch(transactionsRepositoryProvider),
+    ),
+);
+
+final backupRepositoryProvider = Provider<BackupRepository>(
+    (ref) => DriftBackupRepository(
+        ref.watch(databaseProvider),
         ref.watch(transactionsRepositoryProvider),
     ),
 );

@@ -182,6 +182,8 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
             }
             ref.invalidate(dashboardProvider);
             ref.invalidate(operationsProvider);
+            // Проверка порога сразу после операции (SPEC 4.3).
+            await ref.read(checkThresholdAlertProvider)();
             AppToast.show(l10n.snackbarSaved);
             navigator.pop();
         } on DomainException catch (error) {

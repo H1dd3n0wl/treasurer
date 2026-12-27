@@ -53,6 +53,8 @@ class DashboardNotifier extends AsyncNotifier<DashboardData> {
 
     Future<DashboardData> _load() async {
         await ref.read(runDailyAccrualsProvider)();
+        // Проверка порога сразу после начислений (SPEC 4.3).
+        await ref.read(checkThresholdAlertProvider)();
 
         final now = DateTime.now();
         final snapshot = await ref.read(balanceRepositoryProvider).snapshot();

@@ -65,7 +65,7 @@ void main() {
         await tester.tap(find.text('Настройки приложения'));
         await tester.pumpAndSettle();
 
-        expect(find.text('Норма и порог'), findsNothing);
+        expect(find.text('Норма и порог'), findsOneWidget);
         expect(find.text('Дневная норма'), findsOneWidget);
         expect(find.text('+700,00'), findsWidgets);
         expect(find.text('Минус недопустим'), findsOneWidget);

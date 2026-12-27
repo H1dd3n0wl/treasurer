@@ -18,7 +18,7 @@
 | Дата/числа | `intl` + `flutter_localizations` (sdk) | формат ru-локали, строки в ARB |
 | UUID | `uuid` | генерация ключей записей |
 | Уведомления | `flutter_local_notifications`, `timezone`, `flutter_timezone` | локальные уведомления |
-| Файлы/пути | `path_provider` | каталоги для экспорта/бэкапа |
+| Файлы/пути | `path_provider`, `file_picker` | каталоги экспорта; выбор файла бэкапа при восстановлении |
 | Codegen (dev) | `drift_dev`, `build_runner`, `flutter_lints` | генерация кода drift, линты |
 
 Запрещено: тяжёлые библиотеки (BLoC, GetX,/firebase, dio и пр.), если задача решается

@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:treasurer/domain/usecases/backup_usecases.dart';
+import 'package:treasurer/domain/usecases/check_threshold_alert.dart';
 import 'package:treasurer/domain/usecases/modify_operations.dart';
 import 'package:treasurer/domain/usecases/run_daily_accruals.dart';
 import 'package:treasurer/domain/usecases/save_expense.dart';
@@ -8,6 +10,7 @@ import 'package:treasurer/domain/usecases/save_transfer.dart';
 import 'package:treasurer/domain/usecases/set_daily_rate.dart';
 import 'package:treasurer/domain/usecases/set_negative_threshold.dart';
 
+import 'notifications_providers.dart';
 import 'repositories_providers.dart';
 
 /// DI-провайдеры usecases (SPEC 5).
@@ -16,6 +19,14 @@ final runDailyAccrualsProvider = Provider<RunDailyAccruals>(
         accountsRepository: ref.watch(accountsRepositoryProvider),
         transactionsRepository: ref.watch(transactionsRepositoryProvider),
         dailyRateRepository: ref.watch(dailyRateRepositoryProvider),
+    ),
+);
+
+final checkThresholdAlertProvider = Provider<CheckThresholdAlert>(
+    (ref) => CheckThresholdAlert(
+        balanceRepository: ref.watch(balanceRepositoryProvider),
+        settingsRepository: ref.watch(settingsRepositoryProvider),
+        alertSender: ref.watch(thresholdAlertSenderProvider),
     ),
 );
 
@@ -42,16 +53,6 @@ final saveTransferProvider = Provider<SaveTransfer>(
     ),
 );
 
-final setDailyRateProvider = Provider<SetDailyRate>(
-    (ref) => SetDailyRate(dailyRateRepository: ref.watch(dailyRateRepositoryProvider)),
-);
-
-final setNegativeThresholdProvider = Provider<SetNegativeThreshold>(
-    (ref) => SetNegativeThreshold(
-        settingsRepository: ref.watch(settingsRepositoryProvider),
-    ),
-);
-
 final updateOperationProvider = Provider<UpdateOperation>(
     (ref) => UpdateOperation(
         transactionsRepository: ref.watch(transactionsRepositoryProvider),
@@ -64,4 +65,26 @@ final deleteOperationProvider = Provider<DeleteOperation>(
     (ref) => DeleteOperation(
         transactionsRepository: ref.watch(transactionsRepositoryProvider),
     ),
+);
+
+final setDailyRateProvider = Provider<SetDailyRate>(
+    (ref) => SetDailyRate(dailyRateRepository: ref.watch(dailyRateRepositoryProvider)),
+);
+
+final setNegativeThresholdProvider = Provider<SetNegativeThreshold>(
+    (ref) => SetNegativeThreshold(
+        settingsRepository: ref.watch(settingsRepositoryProvider),
+    ),
+);
+
+final exportCsvProvider = Provider<ExportCsv>(
+    (ref) => ExportCsv(backupRepository: ref.watch(backupRepositoryProvider)),
+);
+
+final backupJsonProvider = Provider<BackupJson>(
+    (ref) => BackupJson(backupRepository: ref.watch(backupRepositoryProvider)),
+);
+
+final restoreJsonProvider = Provider<RestoreJson>(
+    (ref) => RestoreJson(backupRepository: ref.watch(backupRepositoryProvider)),
 );
