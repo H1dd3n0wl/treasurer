@@ -34,9 +34,15 @@ class _RootShellState extends State<RootShell> {
     Widget build(BuildContext context) {
         final AppLocalizations l10n = AppLocalizations.of(context)!;
         return Scaffold(
-            body: IndexedStack(
-                index: _currentIndex,
-                children: _screens,
+            // SafeArea: контент не заходит под строку состояния (замечание
+            // с тестового запуска на телефоне). Нижний отступ не нужен —
+            // NavigationBar обрабатывается Scaffold'ом.
+            body: SafeArea(
+                bottom: false,
+                child: IndexedStack(
+                    index: _currentIndex,
+                    children: _screens,
+                ),
             ),
             floatingActionButton: FloatingActionButton(
                 onPressed: () => showQuickAddSheet(context),

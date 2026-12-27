@@ -254,29 +254,30 @@ class _BufferCard extends ConsumerWidget {
         return Card(
             child: Padding(
                 padding: const EdgeInsets.all(16),
-                child: Row(
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                        Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                                Text(
-                                    l10n.dashboardBufferBalance,
-                                    style: theme.textTheme.labelLarge?.copyWith(
-                                        color: theme.colorScheme.onSurfaceVariant,
-                                    ),
-                                ),
-                                Text(
-                                    formatMinor(bufferBalance),
-                                    style: theme.textTheme.titleLarge,
-                                ),
-                            ],
+                        Text(
+                            l10n.dashboardBufferBalance,
+                            style: theme.textTheme.labelLarge?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                            ),
                         ),
-                        const Spacer(),
-                        FilledButton.tonal(
-                            onPressed: bufferBalance > 0
-                                ? () => _confirmCloseMinus(context, ref)
-                                : null,
-                            child: Text(l10n.dashboardCloseMinus),
+                        Text(
+                            formatMinor(bufferBalance),
+                            style: theme.textTheme.titleLarge,
+                        ),
+                        const SizedBox(height: 12),
+                        // Кнопка на отдельной строке — без переполнения
+                        // на узких экранах (замечание с телефона).
+                        Align(
+                            alignment: Alignment.centerRight,
+                            child: FilledButton.tonal(
+                                onPressed: bufferBalance > 0
+                                    ? () => _confirmCloseMinus(context, ref)
+                                    : null,
+                                child: Text(l10n.dashboardCloseMinus),
+                            ),
                         ),
                     ],
                 ),

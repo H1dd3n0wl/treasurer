@@ -215,6 +215,10 @@ class _MonthlyCard extends StatelessWidget {
         final theme = Theme.of(context);
         final values = data.monthlyExpensesMinor;
         final maxValue = values.fold(1, (a, b) => a > b ? a : b) / 100;
+        // Явный интервал подписей — иначе соседние числа налипают
+        // (замечание с телефона).
+        final leftInterval =
+            maxValue > 3 ? (maxValue / 3).roundToDouble() : 1.0;
 
         return Card(
             child: Padding(
@@ -239,6 +243,7 @@ class _MonthlyCard extends StatelessWidget {
                                             sideTitles: SideTitles(
                                                 showTitles: true,
                                                 reservedSize: 40,
+                                                interval: leftInterval,
                                                 getTitlesWidget: (value, meta) =>
                                                     Text(
                                                         value.toInt().toString(),

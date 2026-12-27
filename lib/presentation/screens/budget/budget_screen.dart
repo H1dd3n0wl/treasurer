@@ -298,6 +298,11 @@ class _ChartCard extends StatelessWidget {
         final l10n = AppLocalizations.of(context)!;
         final theme = Theme.of(context);
         final points = data.balanceByDayMinor;
+        // Интервал подписей левой оси — без налипания чисел.
+        final maxAbs =
+            points.fold(1, (a, b) => a.abs() > b.abs() ? a.abs() : b.abs()) /
+                100;
+        final leftInterval = maxAbs > 3 ? (maxAbs / 3).roundToDouble() : 1.0;
 
         return Card(
             child: Padding(
@@ -329,6 +334,7 @@ class _ChartCard extends StatelessWidget {
                                             sideTitles: SideTitles(
                                                 showTitles: true,
                                                 reservedSize: 48,
+                                                interval: leftInterval,
                                                 getTitlesWidget: (value, meta) =>
                                                     Text(
                                                         value.toInt().toString(),
