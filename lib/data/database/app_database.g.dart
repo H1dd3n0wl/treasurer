@@ -76,7 +76,7 @@ class $AccountsTable extends Accounts
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: const Constant('RUB'),
+    defaultValue: const Constant('BYN'),
   );
   static const VerificationMeta _sortOrderMeta = const VerificationMeta(
     'sortOrder',

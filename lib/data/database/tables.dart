@@ -22,7 +22,7 @@ class Accounts extends Table {
     IntColumn get initialBalance =>
         integer().withDefault(const Constant(0))(); // только для 'regular'
     TextColumn get currencyCode =>
-        text().withDefault(const Constant('RUB'))(); // скрыто в UI (PRD 6.2)
+        text().withDefault(const Constant('BYN'))(); // базовая валюта; скрыто в UI (PRD 6.2)
     IntColumn get sortOrder => integer().withDefault(const Constant(0))();
     BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
     IntColumn get createdAt => integer()();
