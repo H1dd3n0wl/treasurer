@@ -37,6 +37,20 @@ class TransactionsDao {
             .then((rows) => rows.isEmpty ? null : rows.first.accrualDate);
     }
 
+    /// Есть ли живое начисление за локальный день (epoch ms полуночи).
+    Future<bool> hasLiveAccrualForDay(int dayMs) async {
+        final rows = await (_db.select(_db.transactions)
+              ..where(
+                  (tbl) =>
+                      tbl.deletedAt.isNull() &
+                      tbl.type.equals('accrual') &
+                      tbl.accrualDate.equals(dayMs),
+              )
+              ..limit(1))
+            .get();
+        return rows.isNotEmpty;
+    }
+
     /// Добавление операции.
     Future<void> insert(TransactionsCompanion entry) =>
         _db.into(_db.transactions).insert(entry);

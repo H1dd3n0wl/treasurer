@@ -1,0 +1,53 @@
+import 'package:treasurer/core/utils/dates.dart';
+import 'package:treasurer/domain/repositories/settings_repository.dart';
+
+import '../database/app_database.dart';
+
+/// Реализация SettingsRepository поверх key-value таблицы (SPEC 5).
+/// Значения хранятся строками; здесь — типизация и значения по умолчанию.
+class DriftSettingsRepository implements SettingsRepository {
+    DriftSettingsRepository(this._db);
+
+    final AppDatabase _db;
+
+    static const _keyNegativeThreshold = 'negativeThreshold';
+    static const _keyNotificationsEnabled = 'notificationsEnabled';
+    static const _keyLastNegativeAlertDay = 'lastNegativeAlertDay';
+
+    @override
+    Future<int> getNegativeThresholdMinor() async {
+        final raw = await _db.settingsDao.getValue(_keyNegativeThreshold);
+        if (raw == null) return 0;
+        return int.tryParse(raw) ?? 0;
+    }
+
+    @override
+    Future<void> setNegativeThresholdMinor(int valueMinor) =>
+        _db.settingsDao.setValue(_keyNegativeThreshold, valueMinor.toString());
+
+    @override
+    Future<bool> getNotificationsEnabled() async {
+        final raw = await _db.settingsDao.getValue(_keyNotificationsEnabled);
+        if (raw == null) return true;
+        return raw == 'true';
+    }
+
+    @override
+    Future<void> setNotificationsEnabled(bool value) =>
+        _db.settingsDao.setValue(_keyNotificationsEnabled, value ? 'true' : 'false');
+
+    @override
+    Future<DateTime?> getLastNegativeAlertDay() async {
+        final raw = await _db.settingsDao.getValue(_keyLastNegativeAlertDay);
+        final ms = raw == null ? null : int.tryParse(raw);
+        if (ms == null) return null;
+        return localMidnight(DateTime.fromMillisecondsSinceEpoch(ms));
+    }
+
+    @override
+    Future<void> setLastNegativeAlertDay(DateTime day) =>
+        _db.settingsDao.setValue(
+            _keyLastNegativeAlertDay,
+            localMidnightMs(day).toString(),
+        );
+}
