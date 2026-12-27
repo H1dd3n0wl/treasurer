@@ -160,6 +160,24 @@ void main() {
                 throwsA(isA<DomainException>()),
             );
         });
+
+        test('обновление на дату в будущем отклоняется', () async {
+            await transactions.add(expense());
+
+            expect(
+                () => updateOperation(TxOperation(
+                    id: 'op-1',
+                    type: OperationType.expense,
+                    amountMinor: 1000,
+                    accountId: 'r1',
+                    categoryId: 'c-food',
+                    dateMs: DateTime.now()
+                        .add(const Duration(days: 2))
+                        .millisecondsSinceEpoch,
+                )),
+                throwsA(isA<DomainException>()),
+            );
+        });
     });
 
     group('DeleteOperation', () {

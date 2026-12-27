@@ -1,12 +1,14 @@
 import 'package:uuid/uuid.dart';
 
 import '../../core/errors/domain_exception.dart';
+import '../../core/utils/dates.dart';
 import '../entities/operation.dart';
 import '../repositories/accounts_repository.dart';
 import '../repositories/transactions_repository.dart';
 import '../rules/transfer_rules.dart';
 
-/// Сохранение перевода между счетами (PRD 5.4, SPEC 3.4).
+/// Сохранение перевода между счетами (PRD 5.4, SPEC 3.4). Дата не может
+/// быть в будущем.
 ///
 /// Разрешены: буфер↔основной, обычный↔обычный, буфер↔обычный.
 /// Запрещены: основной↔обычный и перевод «сам в себя».
@@ -33,6 +35,10 @@ class SaveTransfer {
         if (amountMinor <= 0) {
             throw const DomainException('Сумма перевода должна быть больше нуля');
         }
+        final effectiveDate = date ?? DateTime.now();
+        if (isFutureLocalDate(effectiveDate)) {
+            throw const DomainException('Дата не может быть в будущем');
+        }
         final from = await _accounts.getById(fromAccountId);
         if (from == null) {
             throw const DomainException('Счёт списания не найден');
@@ -58,7 +64,7 @@ class SaveTransfer {
             accountId: from.id,
             accountToId: to.id,
             amountToMinor: amountToMinor,
-            dateMs: (date ?? DateTime.now()).millisecondsSinceEpoch,
+            dateMs: effectiveDate.millisecondsSinceEpoch,
             note: note,
         ));
     }

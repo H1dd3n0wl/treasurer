@@ -1,6 +1,7 @@
 import 'package:uuid/uuid.dart';
 
 import '../../core/errors/domain_exception.dart';
+import '../../core/utils/dates.dart';
 import '../entities/category.dart';
 import '../entities/operation.dart';
 import '../repositories/accounts_repository.dart';
@@ -9,9 +10,9 @@ import '../repositories/transactions_repository.dart';
 
 /// Сохранение расхода (PRD 6.1, SPEC 3.4).
 ///
-/// Правила: сумма > 0; счёт существует; категория обязательна и должна быть
-/// расходной. Любой расход уменьшает локальный баланс — специальной логики
-/// не требуется, это делает формула баланса.
+/// Правила: сумма > 0; дата не в будущем; счёт существует; категория
+/// обязательна и должна быть расходной. Любой расход уменьшает локальный
+/// баланс — специальной логики не требуется, это делает формула баланса.
 class SaveExpense {
     SaveExpense({
         required TransactionsRepository transactionsRepository,
@@ -37,6 +38,10 @@ class SaveExpense {
         if (amountMinor <= 0) {
             throw const DomainException('Сумма расхода должна быть больше нуля');
         }
+        final effectiveDate = date ?? DateTime.now();
+        if (isFutureLocalDate(effectiveDate)) {
+            throw const DomainException('Дата не может быть в будущем');
+        }
         final account = await _accounts.getById(accountId);
         if (account == null) {
             throw const DomainException('Счёт не найден');
@@ -51,7 +56,7 @@ class SaveExpense {
             amountMinor: amountMinor,
             accountId: account.id,
             categoryId: category.id,
-            dateMs: (date ?? DateTime.now()).millisecondsSinceEpoch,
+            dateMs: effectiveDate.millisecondsSinceEpoch,
             note: note,
         ));
     }

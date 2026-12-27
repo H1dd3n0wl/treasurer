@@ -90,8 +90,9 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
         final picked = await showDatePicker(
             context: context,
             initialDate: _date,
+            // Даты в будущем запрещены (PRD 6.1).
             firstDate: DateTime(2020),
-            lastDate: DateTime.now().add(const Duration(days: 365)),
+            lastDate: DateTime.now(),
         );
         if (picked != null) {
             setState(() => _date = picked);

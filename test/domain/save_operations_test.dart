@@ -154,6 +154,29 @@ void main() {
                 throwsA(isA<DomainException>()),
             );
         });
+
+        test('отклоняет дату в будущем (замечание с тестового запуска)', () async {
+            expect(
+                () => saveExpense(
+                    amountMinor: 1000,
+                    accountId: 'r1',
+                    categoryId: 'c-food',
+                    date: DateTime.now().add(const Duration(days: 2)),
+                ),
+                throwsA(isA<DomainException>()),
+            );
+            expect(transactions.operations, isEmpty);
+        });
+
+        test('сегодняшняя дата разрешена', () async {
+            await saveExpense(
+                amountMinor: 1000,
+                accountId: 'r1',
+                categoryId: 'c-food',
+                date: DateTime.now(),
+            );
+            expect(transactions.operations, hasLength(1));
+        });
     });
 
     group('SaveIncome', () {
@@ -221,6 +244,19 @@ void main() {
                 ),
                 throwsA(isA<DomainException>()),
             );
+        });
+
+        test('перевод с датой в будущем отклоняется', () async {
+            expect(
+                () => saveTransfer(
+                    amountMinor: 10000,
+                    fromAccountId: 'b',
+                    toAccountId: 'm',
+                    date: DateTime.now().add(const Duration(days: 3)),
+                ),
+                throwsA(isA<DomainException>()),
+            );
+            expect(transactions.operations, isEmpty);
         });
     });
 

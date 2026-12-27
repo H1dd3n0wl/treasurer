@@ -1,4 +1,5 @@
 import '../../core/errors/domain_exception.dart';
+import '../../core/utils/dates.dart';
 import '../entities/category.dart';
 import '../entities/operation.dart';
 import '../repositories/accounts_repository.dart';
@@ -6,8 +7,9 @@ import '../repositories/categories_repository.dart';
 import '../repositories/transactions_repository.dart';
 import '../rules/transfer_rules.dart';
 
-/// Обновление существующей операции (PRD 6.1). Начисления изменять нельзя.
-/// Валидация — те же правила, что и при создании (SPEC 3.4).
+/// Обновление существующей операции (PRD 6.1). Начисления изменять нельзя,
+/// дата не может быть в будущем. Валидация — те же правила, что и при
+/// создании (SPEC 3.4).
 class UpdateOperation {
     UpdateOperation({
         required TransactionsRepository transactionsRepository,
@@ -27,6 +29,11 @@ class UpdateOperation {
         }
         if (operation.amountMinor <= 0) {
             throw const DomainException('Сумма должна быть больше нуля');
+        }
+        if (isFutureLocalDate(
+            DateTime.fromMillisecondsSinceEpoch(operation.dateMs),
+        )) {
+            throw const DomainException('Дата не может быть в будущем');
         }
         final existing = await _transactions.getById(operation.id);
         if (existing == null) {

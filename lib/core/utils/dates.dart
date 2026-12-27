@@ -20,6 +20,11 @@ DateTime nextDay(DateTime day) => DateTime(day.year, day.month, day.day + 1);
 bool isSameLocalDay(DateTime a, DateTime b) =>
     localMidnight(a) == localMidnight(b);
 
+/// Лежит ли дата в будущем (завтра и позже относительно сегодняшнего дня).
+/// Операции с датой в будущем запрещены (PRD 6.1).
+bool isFutureLocalDate(DateTime date) =>
+    localMidnight(date).isAfter(localMidnight(DateTime.now()));
+
 /// «10.12» — короткая дата для списков операций.
 String formatDayMonth(DateTime date) =>
     '${_twoDigits(date.day)}.${_twoDigits(date.month)}';
