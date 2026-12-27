@@ -11,14 +11,20 @@ import 'package:treasurer/domain/entities/category.dart';
 import 'package:treasurer/domain/entities/operation.dart';
 import 'package:treasurer/l10n/generated/app_localizations.dart';
 
+import '../providers/budget_provider.dart';
 import '../providers/catalog_providers.dart';
 import '../providers/dashboard_provider.dart';
+import '../providers/history_provider.dart';
 import '../providers/usecases_providers.dart';
 
 /// Форма быстрого ввода операции (PRD 7.3): расход / доход / перевод
-/// за 2–3 касания. Валюта на форме не отображается (PRD 6.2).
+/// за 2–3 касания. С [initial] — редактирование существующей операции.
+/// Валюта на форме не отображается (PRD 6.2).
 class QuickAddSheet extends ConsumerStatefulWidget {
-    const QuickAddSheet({super.key});
+    const QuickAddSheet({super.key, this.initial});
+
+    /// Если задана — режим редактирования существующей операции.
+    final TxOperation? initial;
 
     @override
     ConsumerState<QuickAddSheet> createState() => _QuickAddSheetState();
@@ -33,6 +39,24 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
     String? _toAccountId;
     DateTime _date = DateTime.now();
     bool _saving = false;
+
+    /// Редактируем существующую операцию (не начисление).
+    bool get _isEditing => widget.initial != null;
+
+    @override
+    void initState() {
+        super.initState();
+        final initial = widget.initial;
+        if (initial != null) {
+            _type = initial.type;
+            _amountController.text = plainAmount(initial.amountMinor);
+            _noteController.text = initial.note ?? '';
+            _categoryId = initial.categoryId;
+            _fromAccountId = initial.accountId;
+            _toAccountId = initial.accountToId;
+            _date = DateTime.fromMillisecondsSinceEpoch(initial.dateMs);
+        }
+    }
 
     @override
     void dispose() {
@@ -109,35 +133,56 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
         final messenger = ScaffoldMessenger.of(context);
         final navigator = Navigator.of(context);
         try {
-            switch (_type) {
-                case OperationType.expense:
-                    await ref.read(saveExpenseProvider)(
-                        amountMinor: amountMinor,
-                        accountId: _fromAccountId!,
-                        categoryId: _categoryId!,
-                        date: _date,
-                        note: _noteOrNull(),
-                    );
-                case OperationType.income:
-                    await ref.read(saveIncomeProvider)(
-                        amountMinor: amountMinor,
-                        accountId: _fromAccountId!,
-                        categoryId: _categoryId!,
-                        date: _date,
-                        note: _noteOrNull(),
-                    );
-                case OperationType.transfer:
-                    await ref.read(saveTransferProvider)(
-                        amountMinor: amountMinor,
-                        fromAccountId: _fromAccountId!,
-                        toAccountId: _toAccountId!,
-                        date: _date,
-                        note: _noteOrNull(),
-                    );
-                case OperationType.accrual:
-                    throw StateError('Начисление нельзя создать вручную');
+            if (_isEditing) {
+                final initial = widget.initial!;
+                await ref.read(updateOperationProvider)(TxOperation(
+                    id: initial.id,
+                    type: _type,
+                    amountMinor: amountMinor,
+                    accountId: _fromAccountId!,
+                    accountToId:
+                        _type == OperationType.transfer ? _toAccountId : null,
+                    amountToMinor: _type == OperationType.transfer
+                        ? initial.amountToMinor
+                        : null,
+                    categoryId:
+                        _type == OperationType.transfer ? null : _categoryId,
+                    dateMs: _date.millisecondsSinceEpoch,
+                    note: _noteOrNull(),
+                ));
+            } else {
+                switch (_type) {
+                    case OperationType.expense:
+                        await ref.read(saveExpenseProvider)(
+                            amountMinor: amountMinor,
+                            accountId: _fromAccountId!,
+                            categoryId: _categoryId!,
+                            date: _date,
+                            note: _noteOrNull(),
+                        );
+                    case OperationType.income:
+                        await ref.read(saveIncomeProvider)(
+                            amountMinor: amountMinor,
+                            accountId: _fromAccountId!,
+                            categoryId: _categoryId!,
+                            date: _date,
+                            note: _noteOrNull(),
+                        );
+                    case OperationType.transfer:
+                        await ref.read(saveTransferProvider)(
+                            amountMinor: amountMinor,
+                            fromAccountId: _fromAccountId!,
+                            toAccountId: _toAccountId!,
+                            date: _date,
+                            note: _noteOrNull(),
+                        );
+                    case OperationType.accrual:
+                        throw StateError('Начисление нельзя создать вручную');
+                }
             }
             ref.invalidate(dashboardProvider);
+            ref.invalidate(operationsProvider);
+            ref.invalidate(budgetProvider);
             messenger.showSnackBar(
                 SnackBar(content: Text(l10n.snackbarSaved)),
             );
@@ -184,33 +229,36 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                             Text(
-                                l10n.quickAddTitle,
+                                _isEditing
+                                    ? l10n.editOperationTitle
+                                    : l10n.quickAddTitle,
                                 style: Theme.of(context).textTheme.titleLarge,
                                 textAlign: TextAlign.center,
                             ),
                             const SizedBox(height: 16),
-                            SegmentedButton<OperationType>(
-                                segments: [
-                                    ButtonSegment(
-                                        value: OperationType.expense,
-                                        label: Text(l10n.quickAddTypeExpense),
-                                        icon: const Icon(Icons.south),
-                                    ),
-                                    ButtonSegment(
-                                        value: OperationType.income,
-                                        label: Text(l10n.quickAddTypeIncome),
-                                        icon: const Icon(Icons.north),
-                                    ),
-                                    ButtonSegment(
-                                        value: OperationType.transfer,
-                                        label: Text(l10n.quickAddTypeTransfer),
-                                        icon: const Icon(Icons.swap_horiz),
-                                    ),
-                                ],
-                                selected: {_type},
-                                onSelectionChanged: (selection) =>
-                                    _switchType(selection.first),
-                            ),
+                            if (!_isEditing)
+                                SegmentedButton<OperationType>(
+                                    segments: [
+                                        ButtonSegment(
+                                            value: OperationType.expense,
+                                            label: Text(l10n.quickAddTypeExpense),
+                                            icon: const Icon(Icons.south),
+                                        ),
+                                        ButtonSegment(
+                                            value: OperationType.income,
+                                            label: Text(l10n.quickAddTypeIncome),
+                                            icon: const Icon(Icons.north),
+                                        ),
+                                        ButtonSegment(
+                                            value: OperationType.transfer,
+                                            label: Text(l10n.quickAddTypeTransfer),
+                                            icon: const Icon(Icons.swap_horiz),
+                                        ),
+                                    ],
+                                    selected: {_type},
+                                    onSelectionChanged: (selection) =>
+                                        _switchType(selection.first),
+                                ),
                             const SizedBox(height: 16),
                             TextField(
                                 key: const Key('quick-add-amount'),
@@ -345,11 +393,14 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
     }
 }
 
-/// Открывает панель быстрого ввода.
-Future<void> showQuickAddSheet(BuildContext context) {
+/// Открывает панель быстрого ввода; с [initial] — редактирование операции.
+Future<void> showQuickAddSheet(
+    BuildContext context, {
+    TxOperation? initial,
+}) {
     return showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
-        builder: (_) => const QuickAddSheet(),
+        builder: (_) => QuickAddSheet(initial: initial),
     );
 }

@@ -18,3 +18,9 @@ final incomeCategoriesProvider = FutureProvider<List<Category>>(
 final liveAccountsProvider = FutureProvider<List<Account>>(
     (ref) => ref.watch(accountsRepositoryProvider).getAllLive(),
 );
+
+/// Все живые категории, включая скрытые (нужны для отображения имён
+/// в истории операций).
+final allCategoriesProvider = FutureProvider<List<Category>>(
+    (ref) => ref.watch(categoriesRepositoryProvider).getAllLive(),
+);

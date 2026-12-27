@@ -384,6 +384,168 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Начисление'**
   String get opTypeAccrual;
+
+  /// No description provided for @historyFilters.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фильтры'**
+  String get historyFilters;
+
+  /// No description provided for @historySearchHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск по комментарию'**
+  String get historySearchHint;
+
+  /// No description provided for @historyTypeAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все'**
+  String get historyTypeAll;
+
+  /// No description provided for @historyAllAccounts.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все счета'**
+  String get historyAllAccounts;
+
+  /// No description provided for @historyAllCategories.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все категории'**
+  String get historyAllCategories;
+
+  /// No description provided for @historyPeriodAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Весь период'**
+  String get historyPeriodAll;
+
+  /// No description provided for @historyAccrualsSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начисления'**
+  String get historyAccrualsSection;
+
+  /// No description provided for @historyEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ничего не найдено'**
+  String get historyEmpty;
+
+  /// No description provided for @detailAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Счёт'**
+  String get detailAccount;
+
+  /// No description provided for @detailTransferTo.
+  ///
+  /// In ru, this message translates to:
+  /// **'На счёт'**
+  String get detailTransferTo;
+
+  /// No description provided for @detailCategory.
+  ///
+  /// In ru, this message translates to:
+  /// **'Категория'**
+  String get detailCategory;
+
+  /// No description provided for @detailDate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата'**
+  String get detailDate;
+
+  /// No description provided for @detailNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Комментарий'**
+  String get detailNote;
+
+  /// No description provided for @editOperationTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Редактирование операции'**
+  String get editOperationTitle;
+
+  /// No description provided for @edit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить'**
+  String get edit;
+
+  /// No description provided for @delete.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить'**
+  String get delete;
+
+  /// No description provided for @deleteOperationTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить операцию?'**
+  String get deleteOperationTitle;
+
+  /// No description provided for @deleteOperationInfo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Операция будет помечена удалённой'**
+  String get deleteOperationInfo;
+
+  /// No description provided for @snackbarDeleted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалено'**
+  String get snackbarDeleted;
+
+  /// No description provided for @budgetCurrentNorm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текущая норма'**
+  String get budgetCurrentNorm;
+
+  /// No description provided for @budgetNormHistory.
+  ///
+  /// In ru, this message translates to:
+  /// **'История нормы'**
+  String get budgetNormHistory;
+
+  /// No description provided for @budgetChangeNorm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить норму'**
+  String get budgetChangeNorm;
+
+  /// No description provided for @budgetThreshold.
+  ///
+  /// In ru, this message translates to:
+  /// **'Допустимый минус'**
+  String get budgetThreshold;
+
+  /// No description provided for @budgetNoMinusAllowed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Минус недопустим'**
+  String get budgetNoMinusAllowed;
+
+  /// No description provided for @budgetRemaining.
+  ///
+  /// In ru, this message translates to:
+  /// **'Остаток до порога'**
+  String get budgetRemaining;
+
+  /// No description provided for @budgetBelowThreshold.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы ниже допустимого минуса!'**
+  String get budgetBelowThreshold;
+
+  /// No description provided for @budgetBalanceChart.
+  ///
+  /// In ru, this message translates to:
+  /// **'Баланс за 30 дней'**
+  String get budgetBalanceChart;
 }
 
 class _AppLocalizationsDelegate

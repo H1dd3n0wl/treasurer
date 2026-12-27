@@ -61,5 +61,35 @@
     "opTypeExpense": "Расход",
     "opTypeIncome": "Доход",
     "opTypeTransfer": "Перевод",
-    "opTypeAccrual": "Начисление"
+    "opTypeAccrual": "Начисление",
+
+    "historyFilters": "Фильтры",
+    "historySearchHint": "Поиск по комментарию",
+    "historyTypeAll": "Все",
+    "historyAllAccounts": "Все счета",
+    "historyAllCategories": "Все категории",
+    "historyPeriodAll": "Весь период",
+    "historyAccrualsSection": "Начисления",
+    "historyEmpty": "Ничего не найдено",
+
+    "detailAccount": "Счёт",
+    "detailTransferTo": "На счёт",
+    "detailCategory": "Категория",
+    "detailDate": "Дата",
+    "detailNote": "Комментарий",
+    "editOperationTitle": "Редактирование операции",
+    "edit": "Изменить",
+    "delete": "Удалить",
+    "deleteOperationTitle": "Удалить операцию?",
+    "deleteOperationInfo": "Операция будет помечена удалённой",
+    "snackbarDeleted": "Удалено",
+
+    "budgetCurrentNorm": "Текущая норма",
+    "budgetNormHistory": "История нормы",
+    "budgetChangeNorm": "Изменить норму",
+    "budgetThreshold": "Допустимый минус",
+    "budgetNoMinusAllowed": "Минус недопустим",
+    "budgetRemaining": "Остаток до порога",
+    "budgetBelowThreshold": "Вы ниже допустимого минуса!",
+    "budgetBalanceChart": "Баланс за 30 дней"
 }

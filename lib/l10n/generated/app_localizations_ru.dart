@@ -157,4 +157,85 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get opTypeAccrual => 'Начисление';
+
+  @override
+  String get historyFilters => 'Фильтры';
+
+  @override
+  String get historySearchHint => 'Поиск по комментарию';
+
+  @override
+  String get historyTypeAll => 'Все';
+
+  @override
+  String get historyAllAccounts => 'Все счета';
+
+  @override
+  String get historyAllCategories => 'Все категории';
+
+  @override
+  String get historyPeriodAll => 'Весь период';
+
+  @override
+  String get historyAccrualsSection => 'Начисления';
+
+  @override
+  String get historyEmpty => 'Ничего не найдено';
+
+  @override
+  String get detailAccount => 'Счёт';
+
+  @override
+  String get detailTransferTo => 'На счёт';
+
+  @override
+  String get detailCategory => 'Категория';
+
+  @override
+  String get detailDate => 'Дата';
+
+  @override
+  String get detailNote => 'Комментарий';
+
+  @override
+  String get editOperationTitle => 'Редактирование операции';
+
+  @override
+  String get edit => 'Изменить';
+
+  @override
+  String get delete => 'Удалить';
+
+  @override
+  String get deleteOperationTitle => 'Удалить операцию?';
+
+  @override
+  String get deleteOperationInfo => 'Операция будет помечена удалённой';
+
+  @override
+  String get snackbarDeleted => 'Удалено';
+
+  @override
+  String get budgetCurrentNorm => 'Текущая норма';
+
+  @override
+  String get budgetNormHistory => 'История нормы';
+
+  @override
+  String get budgetChangeNorm => 'Изменить норму';
+
+  @override
+  String get budgetThreshold => 'Допустимый минус';
+
+  @override
+  String get budgetNoMinusAllowed => 'Минус недопустим';
+
+  @override
+  String get budgetRemaining => 'Остаток до порога';
+
+  @override
+  String get budgetBelowThreshold => 'Вы ниже допустимого минуса!';
+
+  @override
+  String get budgetBalanceChart => 'Баланс за 30 дней';
 }
