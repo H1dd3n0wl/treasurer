@@ -1,12 +1,14 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:treasurer/presentation/app.dart';
+
+import 'helpers/test_harness.dart';
 
 void main() {
     testWidgets('Каркас: навигация и кнопка быстрого ввода', (tester) async {
-        await tester.pumpWidget(const ProviderScope(child: TreasurerApp()));
+        final harness = buildTestHarness();
+
+        await tester.pumpWidget(harness.wrap(const TreasurerApp()));
         await tester.pumpAndSettle();
 
         // Нижняя панель навигации и кнопка «+» присутствуют на каркасе.
