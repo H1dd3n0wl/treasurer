@@ -238,4 +238,112 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get budgetBalanceChart => 'Баланс за 30 дней';
+
+  @override
+  String get analyticsPeriodCurrentMonth => 'Текущий месяц';
+
+  @override
+  String get analyticsPeriodCustom => 'Свой период';
+
+  @override
+  String get analyticsTotalExpense => 'Расходы за период';
+
+  @override
+  String get analyticsByCategory => 'По категориям';
+
+  @override
+  String get analyticsMonthly => 'Динамика по месяцам';
+
+  @override
+  String get analyticsComparison => 'Сравнение периодов';
+
+  @override
+  String get analyticsThisMonth => 'Этот месяц';
+
+  @override
+  String get analyticsPrevMonth => 'Прошлый месяц';
+
+  @override
+  String get analyticsTopOperations => 'Топ операций';
+
+  @override
+  String get analyticsNoData => 'Нет расходов за период';
+
+  @override
+  String get analyticsNoComparison => 'В прошлом месяце нет данных';
+
+  @override
+  String get analyticsGrowth => 'больше, чем в прошлом месяце';
+
+  @override
+  String get analyticsDecline => 'меньше, чем в прошлом месяце';
+
+  @override
+  String get settingsNormSection => 'Норма и порог';
+
+  @override
+  String get settingsDailyNorm => 'Дневная норма';
+
+  @override
+  String get settingsThreshold => 'Допустимый минус';
+
+  @override
+  String get settingsNotifications => 'Уведомления';
+
+  @override
+  String get settingsAccountsSection => 'Счета';
+
+  @override
+  String get settingsCategoriesSection => 'Категории';
+
+  @override
+  String get settingsAddAccount => 'Добавить счёт';
+
+  @override
+  String get settingsAddCategory => 'Добавить категорию';
+
+  @override
+  String get accountKindMain => 'Основной';
+
+  @override
+  String get accountKindBuffer => 'Буфер';
+
+  @override
+  String get accountKindRegular => 'Обычный';
+
+  @override
+  String get archivedMark => 'в архиве';
+
+  @override
+  String get categoryHiddenMark => 'скрыта';
+
+  @override
+  String get accountNameLabel => 'Название счёта';
+
+  @override
+  String get categoryNameLabel => 'Название категории';
+
+  @override
+  String get categoryKindExpense => 'Расходная';
+
+  @override
+  String get categoryKindIncome => 'Доходная';
+
+  @override
+  String get accountTitle => 'Счёт';
+
+  @override
+  String get categoryTitle => 'Категория';
+
+  @override
+  String get save => 'Сохранить';
+
+  @override
+  String get errorNameEmpty => 'Введите название';
+
+  @override
+  String get thresholdDialogTitle => 'Допустимый минус';
+
+  @override
+  String get thresholdDialogHint => 'Сколько можно уйти в минус (0 — нельзя)';
 }

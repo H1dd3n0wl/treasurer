@@ -546,6 +546,222 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Баланс за 30 дней'**
   String get budgetBalanceChart;
+
+  /// No description provided for @analyticsPeriodCurrentMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текущий месяц'**
+  String get analyticsPeriodCurrentMonth;
+
+  /// No description provided for @analyticsPeriodCustom.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свой период'**
+  String get analyticsPeriodCustom;
+
+  /// No description provided for @analyticsTotalExpense.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расходы за период'**
+  String get analyticsTotalExpense;
+
+  /// No description provided for @analyticsByCategory.
+  ///
+  /// In ru, this message translates to:
+  /// **'По категориям'**
+  String get analyticsByCategory;
+
+  /// No description provided for @analyticsMonthly.
+  ///
+  /// In ru, this message translates to:
+  /// **'Динамика по месяцам'**
+  String get analyticsMonthly;
+
+  /// No description provided for @analyticsComparison.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сравнение периодов'**
+  String get analyticsComparison;
+
+  /// No description provided for @analyticsThisMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Этот месяц'**
+  String get analyticsThisMonth;
+
+  /// No description provided for @analyticsPrevMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прошлый месяц'**
+  String get analyticsPrevMonth;
+
+  /// No description provided for @analyticsTopOperations.
+  ///
+  /// In ru, this message translates to:
+  /// **'Топ операций'**
+  String get analyticsTopOperations;
+
+  /// No description provided for @analyticsNoData.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет расходов за период'**
+  String get analyticsNoData;
+
+  /// No description provided for @analyticsNoComparison.
+  ///
+  /// In ru, this message translates to:
+  /// **'В прошлом месяце нет данных'**
+  String get analyticsNoComparison;
+
+  /// No description provided for @analyticsGrowth.
+  ///
+  /// In ru, this message translates to:
+  /// **'больше, чем в прошлом месяце'**
+  String get analyticsGrowth;
+
+  /// No description provided for @analyticsDecline.
+  ///
+  /// In ru, this message translates to:
+  /// **'меньше, чем в прошлом месяце'**
+  String get analyticsDecline;
+
+  /// No description provided for @settingsNormSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Норма и порог'**
+  String get settingsNormSection;
+
+  /// No description provided for @settingsDailyNorm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дневная норма'**
+  String get settingsDailyNorm;
+
+  /// No description provided for @settingsThreshold.
+  ///
+  /// In ru, this message translates to:
+  /// **'Допустимый минус'**
+  String get settingsThreshold;
+
+  /// No description provided for @settingsNotifications.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уведомления'**
+  String get settingsNotifications;
+
+  /// No description provided for @settingsAccountsSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Счета'**
+  String get settingsAccountsSection;
+
+  /// No description provided for @settingsCategoriesSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Категории'**
+  String get settingsCategoriesSection;
+
+  /// No description provided for @settingsAddAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить счёт'**
+  String get settingsAddAccount;
+
+  /// No description provided for @settingsAddCategory.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить категорию'**
+  String get settingsAddCategory;
+
+  /// No description provided for @accountKindMain.
+  ///
+  /// In ru, this message translates to:
+  /// **'Основной'**
+  String get accountKindMain;
+
+  /// No description provided for @accountKindBuffer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Буфер'**
+  String get accountKindBuffer;
+
+  /// No description provided for @accountKindRegular.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обычный'**
+  String get accountKindRegular;
+
+  /// No description provided for @archivedMark.
+  ///
+  /// In ru, this message translates to:
+  /// **'в архиве'**
+  String get archivedMark;
+
+  /// No description provided for @categoryHiddenMark.
+  ///
+  /// In ru, this message translates to:
+  /// **'скрыта'**
+  String get categoryHiddenMark;
+
+  /// No description provided for @accountNameLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название счёта'**
+  String get accountNameLabel;
+
+  /// No description provided for @categoryNameLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название категории'**
+  String get categoryNameLabel;
+
+  /// No description provided for @categoryKindExpense.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расходная'**
+  String get categoryKindExpense;
+
+  /// No description provided for @categoryKindIncome.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доходная'**
+  String get categoryKindIncome;
+
+  /// No description provided for @accountTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Счёт'**
+  String get accountTitle;
+
+  /// No description provided for @categoryTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Категория'**
+  String get categoryTitle;
+
+  /// No description provided for @save.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить'**
+  String get save;
+
+  /// No description provided for @errorNameEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите название'**
+  String get errorNameEmpty;
+
+  /// No description provided for @thresholdDialogTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Допустимый минус'**
+  String get thresholdDialogTitle;
+
+  /// No description provided for @thresholdDialogHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сколько можно уйти в минус (0 — нельзя)'**
+  String get thresholdDialogHint;
 }
 
 class _AppLocalizationsDelegate
