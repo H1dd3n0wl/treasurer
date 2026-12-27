@@ -136,7 +136,7 @@ adb connect <ip>:<порт>
 | Симптом | Решение |
 |---|---|
 | Телефона нет в `flutter devices` | Другой кабель (с данными); на телефоне режим USB = «Передача файлов»; переподключить и подтвердить диалог авторизации |
-| `Gradle build daemon disappeared unexpectedly` | Система убила демон из-за нехватки памяти (проверка: `journalctl -k \| grep -i oom`). Закройте браузер и тяжёлые приложения на время сборки; лимиты уже снижены в `android/gradle.properties` |
+| `Gradle build daemon disappeared unexpectedly` или `The Dart compiler exited unexpectedly` | Система убила процесс из-за нехватки памяти (проверка: `journalctl -k \| grep -i oom`). Закройте браузер и тяжёлые приложения на время сборки; лимиты снижены в `android/gradle.properties`. Радикально помогает добавить дисковый swap (см. ниже) |
 | В списке adb устройство `unauthorized` | Разблокировать экран телефона и подтвердить «Разрешить отладку по USB» |
 | Ошибка про лицензии Android SDK | `flutter doctor --android-licenses` → согласиться со всеми (y) |
 | Первая сборка «зависла» на Gradle | Нормально при первой сборке — качаются зависимости, подождать |
@@ -150,3 +150,21 @@ adb connect <ip>:<порт>
 В `flutter doctor` пункты **Chrome (web)** и **Linux desktop** показывают ✗ —
 это нормально: приложение целится только в Android, эти тулчейны не используются
 и на сборку не влияют.
+
+---
+
+## 10. Если не хватает памяти при сборке (системный swap)
+
+На машине 8 ГБ ОЗУ, а swap состоит из zram (сжатая RAM — реальной памяти не
+добавляет) и файла на 512 МБ. Сборка занимает ~2–3 ГБ. Надёжное решение —
+добавить **дисковый** swap-файл на 8 ГБ (один раз, нужен sudo):
+
+```bash
+sudo fallocate -l 8G /swapfile2
+sudo chmod 600 /swapfile2
+sudo mkswap /swapfile2
+sudo swapon /swapfile2
+echo '/swapfile2 none swap sw 0 0' | sudo tee -a /etc/fstab
+```
+
+Проверка: `swapon --show` — должна появиться строка `/swapfile2`.
