@@ -49,8 +49,7 @@ class AnalyticsScreen extends ConsumerWidget {
                                     final picked = await showDateRangePicker(
                                         context: context,
                                         firstDate: DateTime(2020),
-                                        lastDate: DateTime.now()
-                                            .add(const Duration(days: 365)),
+                                        lastDate: DateTime.now(),
                                     );
                                     if (picked != null) {
                                         ref.read(analyticsFiltersProvider.notifier)

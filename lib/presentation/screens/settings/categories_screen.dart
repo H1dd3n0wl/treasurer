@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:treasurer/domain/entities/category.dart';
+
 import 'package:treasurer/l10n/generated/app_localizations.dart';
 
 import '../../providers/catalog_providers.dart';
@@ -8,8 +10,23 @@ import '../../settings/settings_dialogs.dart';
 
 /// Подэкран «Категории»: список, добавление с выбором типа и цвета,
 /// правка и удаление своих; встроенные — правка/скрытие (PRD 6.3).
+/// Расходные и доходные показываются отдельными секциями
+/// (замечание владельца от 28.12).
 class CategoriesScreen extends ConsumerWidget {
     const CategoriesScreen({super.key});
+
+    Widget _sectionTitle(BuildContext context, String text) {
+        return Padding(
+            padding: const EdgeInsets.fromLTRB(0, 16, 0, 4),
+            child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                    text,
+                    style: Theme.of(context).textTheme.titleMedium,
+                ),
+            ),
+        );
+    }
 
     @override
     Widget build(BuildContext context, WidgetRef ref) {
@@ -39,7 +56,34 @@ class CategoriesScreen extends ConsumerWidget {
                 data: (list) => ListView(
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
                     children: [
-                        for (final category in list)
+                        // Секция РАСХОДНЫХ
+                        _sectionTitle(context, l10n.categoryKindExpense),
+                        for (final category
+                            in list.where((c) => c.kind == CategoryKind.expense))
+                            ListTile(
+                                leading: Container(
+                                    width: 22,
+                                    height: 22,
+                                    decoration: BoxDecoration(
+                                        color: Color(category.color),
+                                        shape: BoxShape.circle,
+                                    ),
+                                ),
+                                title: Text(
+                                    category.isHidden
+                                        ? '${category.name} (${l10n.categoryHiddenMark})'
+                                        : category.name,
+                                ),
+                                onTap: () => showCategoryDialog(
+                                    context,
+                                    ref,
+                                    category: category,
+                                ),
+                            ),
+                        // Секция ДОХОДНЫХ
+                        _sectionTitle(context, l10n.categoryKindIncome),
+                        for (final category
+                            in list.where((c) => c.kind == CategoryKind.income))
                             ListTile(
                                 leading: Container(
                                     width: 22,
