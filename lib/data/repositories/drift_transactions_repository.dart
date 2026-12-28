@@ -37,6 +37,10 @@ class DriftTransactionsRepository implements TransactionsRepository {
         _db.transactionsDao.hasAnyForCategory(categoryId);
 
     @override
+    Future<void> deleteAllAccruals() =>
+        _db.transactionsDao.deleteAllAccruals();
+
+    @override
     Future<void> add(TxOperation operation) {
         final now = DateTime.now().millisecondsSinceEpoch;
         return _db.transactionsDao.insert(TransactionsCompanion.insert(

@@ -4,6 +4,7 @@ import '../../core/utils/dates.dart';
 import '../entities/operation.dart';
 import '../repositories/accounts_repository.dart';
 import '../repositories/daily_rate_repository.dart';
+import '../repositories/settings_repository.dart';
 import '../repositories/transactions_repository.dart';
 
 /// Итог выполнения начислений — для отображения в UI («+2100 за 3 дня»).
@@ -13,36 +14,43 @@ class AccrualSummary {
         required this.totalAmountMinor,
     });
 
-    /// Сколько начислений создано при этом запуске.
+    /// Сколько групп начислений создано.
     final int createdCount;
 
-    /// Сумма всех созданных начислений (копейки).
+    /// Сумма всех начислений (копейки).
     final int totalAmountMinor;
 }
 
 /// Догоняющее начисление дневной нормы (PRD 5.1, SPEC 4.2).
 ///
-/// Правила:
-/// - норма начисляется за КАЖДЫЙ календарный день начиная с дня создания
-///   основного счёта (первого запуска), включая пропущенные;
-/// - день без действующей нормы (не задана или ≤ 0) начисления не получает;
-///   прошедшие дни задним числом не доначисляются;
-/// - идемпотентно: за день создаётся не более одного живого начисления
-///   (страховка от повторов — уникальный индекс в БД);
-/// - норма для дня = запись истории с максимальным effectiveFrom ≤ полуночи дня;
-/// - точка вызова: при запуске приложения и перед операциями записи в журнал.
+/// Алгоритм (обновлён по решению владельца от 28.12):
+/// - окно начислений — от **даты начала начислений** (настройка; по
+///   умолчанию — день первого запуска) до сегодня, включительно;
+/// - норма каждого дня берётся из истории (запись с максимальным
+///   `effectiveFrom` ≤ полуночи дня); день без нормы пропускается;
+/// - **соседние дни с одинаковой нормой группируются в одну запись**
+///   (`amount = норма × дней`, `date` — последний день периода,
+///   `accrualDate` — первый) — история не раздувается;
+/// - перед генерацией все начисления физически удаляются и создаются
+///   заново — алгоритм детерминированный и самовосстанавливающийся
+///   (смена даты начала или нормы автоматически пересчитывает историю);
+/// - точка вызова: при запуске приложения (загрузка дашборда) и после
+///   операций записи в журнал.
 class RunDailyAccruals {
     RunDailyAccruals({
         required AccountsRepository accountsRepository,
         required TransactionsRepository transactionsRepository,
         required DailyRateRepository dailyRateRepository,
+        required SettingsRepository settingsRepository,
     })  : _accounts = accountsRepository,
           _transactions = transactionsRepository,
-          _rates = dailyRateRepository;
+          _rates = dailyRateRepository,
+          _settings = settingsRepository;
 
     final AccountsRepository _accounts;
     final TransactionsRepository _transactions;
     final DailyRateRepository _rates;
+    final SettingsRepository _settings;
 
     static const _uuid = Uuid();
 
@@ -50,39 +58,62 @@ class RunDailyAccruals {
         final moment = now ?? DateTime.now();
         final main = await _accounts.getMain();
 
-        // День старта: следующий после позднейшего живого начисления,
-        // либо день создания основного счёта (первый запуск).
-        final lastAccrualMs = await _transactions.getLastAccrualDateMs();
-        final startDay = lastAccrualMs == null
-            ? localMidnight(
+        final accrualStart = await _settings.getAccrualStartDate();
+        final startDay = accrualStart != null
+            ? localMidnight(accrualStart)
+            : localMidnight(
                 DateTime.fromMillisecondsSinceEpoch(main.createdAtMs),
-            )
-            : nextDay(DateTime.fromMillisecondsSinceEpoch(lastAccrualMs));
+            );
         final today = localMidnight(moment);
+
+        // Полная регенерация: сначала удаляем старые начисления.
+        await _transactions.deleteAllAccruals();
 
         var created = 0;
         var total = 0;
+
+        // Группировка последовательных дней с одинаковой нормой.
+        var chunkRate = 0;
+        DateTime? chunkFirstDay;
+        DateTime? chunkLastDay;
+        var chunkDays = 0;
+
+        Future<void> flushChunk() async {
+            if (chunkDays == 0) return;
+            final amount = chunkRate * chunkDays;
+            await _transactions.add(TxOperation(
+                id: _uuid.v4(),
+                type: OperationType.accrual,
+                amountMinor: amount,
+                accountId: main.id,
+                dateMs: chunkLastDay!.millisecondsSinceEpoch,
+                accrualDateMs: chunkFirstDay!.millisecondsSinceEpoch,
+                note: 'Норма за $chunkDays дн.',
+            ));
+            created++;
+            total += amount;
+            chunkDays = 0;
+        }
+
         var day = startDay;
         while (!day.isAfter(today)) {
-            final rate = await _rates.getEffectiveAt(day);
-            final rateMinor = rate?.rateMinor ?? 0;
-            final alreadyExists = await _transactions.hasAccrualForDay(day);
-
-            if (rateMinor > 0 && !alreadyExists) {
-                final dayMs = day.millisecondsSinceEpoch;
-                await _transactions.add(TxOperation(
-                    id: _uuid.v4(),
-                    type: OperationType.accrual,
-                    amountMinor: rateMinor,
-                    accountId: main.id,
-                    dateMs: dayMs,
-                    accrualDateMs: dayMs,
-                ));
-                created++;
-                total += rateMinor;
+            final rate = (await _rates.getEffectiveAt(day))?.rateMinor ?? 0;
+            if (rate <= 0) {
+                await flushChunk();
+            } else if (rate == chunkRate) {
+                chunkDays++;
+                chunkLastDay = day;
+            } else {
+                await flushChunk();
+                chunkRate = rate;
+                chunkFirstDay = day;
+                chunkLastDay = day;
+                chunkDays = 1;
             }
             day = nextDay(day);
         }
+        await flushChunk();
+
         return AccrualSummary(createdCount: created, totalAmountMinor: total);
     }
 }

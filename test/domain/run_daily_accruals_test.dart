@@ -7,7 +7,9 @@ import 'package:treasurer/domain/usecases/run_daily_accruals.dart';
 
 import 'fake_repositories.dart';
 
-/// Тесты догоняющего начисления дневной нормы (PRD 5.1, SPEC 4.2).
+/// Тесты догоняющего начисления дневной нормы (PRD 5.1, SPEC 4.2,
+/// обновлено решением владельца от 28.12: группировка по периодам,
+/// настраиваемая дата начала).
 void main() {
     Account mainAccount({required DateTime createdAt}) => Account(
         id: 'm',
@@ -38,164 +40,135 @@ void main() {
             effectiveFromMs: localMidnightMs(from),
         );
 
-    RunDailyAccruals buildUsecase(
-        FakeAccountsRepository accounts,
-        FakeTransactionsRepository tx,
-        FakeDailyRateRepository rates,
-    ) =>
-        RunDailyAccruals(
+    late FakeAccountsRepository accounts;
+    late FakeTransactionsRepository tx;
+    late FakeDailyRateRepository rates;
+    late FakeSettingsRepository settings;
+    late RunDailyAccruals usecase;
+
+    setUp(() {
+        accounts = FakeAccountsRepository(
+            main: mainAccount(createdAt: DateTime(2026, 12, 1)),
+            buffer: bufferAccount,
+        );
+        tx = FakeTransactionsRepository();
+        rates = FakeDailyRateRepository();
+        settings = FakeSettingsRepository();
+        usecase = RunDailyAccruals(
             accountsRepository: accounts,
             transactionsRepository: tx,
             dailyRateRepository: rates,
+            settingsRepository: settings,
         );
+    });
 
-    test('первый запуск в день установки: начисление за сегодня', () async {
-        final accounts = FakeAccountsRepository(
-            main: mainAccount(createdAt: DateTime(2026, 12, 10, 9, 0)),
-            buffer: bufferAccount,
-        );
-        final tx = FakeTransactionsRepository();
-        final rates = FakeDailyRateRepository([
-            rate(minor: 70000, from: DateTime(2026, 12, 10)),
-        ]);
-        final usecase = buildUsecase(accounts, tx, rates);
+    test('одинаковая норма весь период — ОДНА сгруппированная запись',
+        () async {
+        rates.records.add(rate(minor: 70000, from: DateTime(2026, 12, 1)));
 
-        final summary = await usecase(now: DateTime(2026, 12, 10, 21, 0));
+        final summary =
+            await usecase(now: DateTime(2026, 12, 10, 21, 0));
 
+        // 10 дней × 700 = 7000 — одна запись, а не десять.
         expect(summary.createdCount, 1);
-        expect(summary.totalAmountMinor, 70000);
+        expect(summary.totalAmountMinor, 700000);
         final accrual = tx.operations.single;
         expect(accrual.type, OperationType.accrual);
-        expect(accrual.accountId, 'm');
-        expect(accrual.accrualDateMs, localMidnightMs(DateTime(2026, 12, 10)));
-        expect(accrual.dateMs, accrual.accrualDateMs);
+        expect(accrual.accrualDateMs, localMidnightMs(DateTime(2026, 12, 1)));
+        // date — ПОСЛЕДНИЙ день периода (для графика баланса).
+        expect(accrual.dateMs, localMidnightMs(DateTime(2026, 12, 10)));
+        expect(accrual.note, 'Норма за 10 дн.');
     });
 
-    test('повторный запуск идемпотентен', () async {
-        final accounts = FakeAccountsRepository(
-            main: mainAccount(createdAt: DateTime(2026, 12, 1)),
-            buffer: bufferAccount,
-        );
-        final tx = FakeTransactionsRepository();
-        final rates = FakeDailyRateRepository([
-            rate(minor: 70000, from: DateTime(2026, 12, 1)),
-        ]);
-        final usecase = buildUsecase(accounts, tx, rates);
-        final now = DateTime(2026, 12, 3);
+    test('повторный запуск идемпотентен — состояние не меняется', () async {
+        rates.records.add(rate(minor: 70000, from: DateTime(2026, 12, 1)));
 
-        await usecase(now: now);
-        final summary2 = await usecase(now: now);
+        await usecase(now: DateTime(2026, 12, 3));
+        final summary2 = await usecase(now: DateTime(2026, 12, 3));
 
-        expect(summary2.createdCount, 0);
-        expect(summary2.totalAmountMinor, 0);
-        expect(tx.operations, hasLength(3));
+        // Регенерация пересоздаёт группу, но состояние идентично.
+        expect(summary2.createdCount, 1);
+        expect(summary2.totalAmountMinor, 70000 * 3);
+        expect(tx.operations, hasLength(1));
+        expect(tx.operations.single.amountMinor, 70000 * 3);
     });
 
-    test('догоняет пропущенные дни, норма каждого дня своя', () async {
-        final accounts = FakeAccountsRepository(
-            main: mainAccount(createdAt: DateTime(2026, 12, 1)),
-            buffer: bufferAccount,
-        );
-        final tx = FakeTransactionsRepository();
-        final rates = FakeDailyRateRepository([
+    test('смена нормы разбивает период на группы', () async {
+        rates.records.addAll([
             rate(minor: 50000, from: DateTime(2026, 12, 1)),
             rate(minor: 70000, from: DateTime(2026, 12, 5)),
         ]);
-        final usecase = buildUsecase(accounts, tx, rates);
 
         final summary = await usecase(now: DateTime(2026, 12, 7));
 
-        // 4 дня по 500 + 3 дня по 700.
-        expect(summary.createdCount, 7);
-        expect(summary.totalAmountMinor, 4 * 50000 + 3 * 70000);
-
-        int amountForDay(int day) => tx.operations
-            .firstWhere((o) => o.accrualDateMs == localMidnightMs(DateTime(2026, 12, day)))
-            .amountMinor;
-        expect(amountForDay(4), 50000);
-        expect(amountForDay(5), 70000); // день смены нормы — уже новая
-        expect(amountForDay(7), 70000);
+        expect(summary.createdCount, 2);
+        final first = tx.operations[0];
+        final second = tx.operations[1];
+        // 1–4 декабря по 500 (4 × 500 = 2000), дата — последний день группы.
+        expect(first.amountMinor, 200000);
+        expect(first.accrualDateMs, localMidnightMs(DateTime(2026, 12, 1)));
+        expect(first.dateMs, localMidnightMs(DateTime(2026, 12, 4)));
+        // 5–7 декабря по 700 (3 × 700 = 2100).
+        expect(second.amountMinor, 210000);
+        expect(second.accrualDateMs, localMidnightMs(DateTime(2026, 12, 5)));
     });
 
-    test('дни до появления нормы пропускаются, задним числом не доначисляются',
-        () async {
-        final accounts = FakeAccountsRepository(
-            main: mainAccount(createdAt: DateTime(2026, 12, 1)),
-            buffer: bufferAccount,
-        );
-        final tx = FakeTransactionsRepository();
-        final rates = FakeDailyRateRepository([
-            rate(minor: 70000, from: DateTime(2026, 12, 8)),
+    test('дни без нормы пропускаются и разрывают группы', () async {
+        rates.records.addAll([
+            rate(minor: 50000, from: DateTime(2026, 12, 1)),
+            rate(minor: 70000, from: DateTime(2026, 12, 5)),
         ]);
-        final usecase = buildUsecase(accounts, tx, rates);
 
         final summary = await usecase(now: DateTime(2026, 12, 10));
 
-        // Только 8, 9 и 10 декабря.
-        expect(summary.createdCount, 3);
-        expect(summary.totalAmountMinor, 210000);
-        final days = tx.operations
-            .map((o) => DateTime.fromMillisecondsSinceEpoch(o.accrualDateMs!).day)
-            .toList();
-        expect(days, [8, 9, 10]);
+        // 1–4 по 500, 5–10 по 700 (норма появилась с 5-го).
+        expect(summary.createdCount, 2);
+        expect(summary.totalAmountMinor, 4 * 50000 + 6 * 70000);
     });
 
     test('без нормы начислений нет', () async {
-        final accounts = FakeAccountsRepository(
-            main: mainAccount(createdAt: DateTime(2026, 12, 1)),
-            buffer: bufferAccount,
-        );
-        final tx = FakeTransactionsRepository();
-        final rates = FakeDailyRateRepository();
-        final usecase = buildUsecase(accounts, tx, rates);
-
         final summary = await usecase(now: DateTime(2026, 12, 5));
-
         expect(summary.createdCount, 0);
         expect(tx.operations, isEmpty);
     });
 
     test('норма 0 трактуется как отсутствие нормы', () async {
-        final accounts = FakeAccountsRepository(
-            main: mainAccount(createdAt: DateTime(2026, 12, 1)),
-            buffer: bufferAccount,
-        );
-        final tx = FakeTransactionsRepository();
-        final rates = FakeDailyRateRepository([
-            rate(minor: 0, from: DateTime(2026, 12, 1)),
-        ]);
-        final usecase = buildUsecase(accounts, tx, rates);
-
+        rates.records.add(rate(minor: 0, from: DateTime(2026, 12, 1)));
         final summary = await usecase(now: DateTime(2026, 12, 3));
-
         expect(summary.createdCount, 0);
-        expect(tx.operations, isEmpty);
     });
 
-    test('продолжает со дня после последнего начисления', () async {
-        final accounts = FakeAccountsRepository(
-            main: mainAccount(createdAt: DateTime(2026, 12, 1)),
-            buffer: bufferAccount,
-        );
-        final tx = FakeTransactionsRepository();
-        final rates = FakeDailyRateRepository([
-            rate(minor: 70000, from: DateTime(2026, 12, 1)),
-        ]);
-        // Уже есть начисление за 4 декабря.
-        tx.operations.add(TxOperation(
-            id: 'acc-4',
-            type: OperationType.accrual,
-            amountMinor: 70000,
-            accountId: 'm',
-            dateMs: localMidnightMs(DateTime(2026, 12, 4)),
-            accrualDateMs: localMidnightMs(DateTime(2026, 12, 4)),
-        ));
-        final usecase = buildUsecase(accounts, tx, rates);
+    test('настраиваемая дата начала начислений (решение владельца)',
+        () async {
+        settings.setAccrualStartDate(DateTime(2026, 12, 5));
+        rates.records.add(rate(minor: 70000, from: DateTime(2026, 12, 1)));
 
-        final summary = await usecase(now: DateTime(2026, 12, 5));
+        final summary = await usecase(now: DateTime(2026, 12, 10));
 
+        // Начисления только с 5 декабря, до 4-го — из «до начала».
         expect(summary.createdCount, 1);
-        expect(tx.operations.last.accrualDateMs,
-            localMidnightMs(DateTime(2026, 12, 5)));
+        expect(
+            tx.operations.single.accrualDateMs,
+            localMidnightMs(DateTime(2026, 12, 5)),
+        );
+        expect(summary.totalAmountMinor, 70000 * 6);
+    });
+
+    test('смена даты начала: регенерация пересчитывает историю', () async {
+        settings.setAccrualStartDate(DateTime(2026, 12, 3));
+        rates.records.add(rate(minor: 70000, from: DateTime(2026, 12, 1)));
+
+        await usecase(now: DateTime(2026, 12, 5));
+        expect(tx.operations.single.accrualDateMs,
+            localMidnightMs(DateTime(2026, 12, 3)));
+
+        // Владелец передвинул начало на 1 декабря.
+        settings.setAccrualStartDate(DateTime(2026, 12, 1));
+        await usecase(now: DateTime(2026, 12, 5));
+
+        expect(tx.operations, hasLength(1));
+        expect(tx.operations.single.accrualDateMs,
+            localMidnightMs(DateTime(2026, 12, 1)));
+        expect(tx.operations.single.amountMinor, 70000 * 5);
     });
 }

@@ -14,4 +14,9 @@ abstract interface class SettingsRepository {
     /// напоминать не чаще раза в сутки (PRD 5.5); null — не показывали.
     Future<DateTime?> getLastNegativeAlertDay();
     Future<void> setLastNegativeAlertDay(DateTime day);
+
+    /// Дата начала начислений дневной нормы (решение владельца от 28.12);
+    /// null — дата первого запуска приложения.
+    Future<DateTime?> getAccrualStartDate();
+    Future<void> setAccrualStartDate(DateTime date);
 }

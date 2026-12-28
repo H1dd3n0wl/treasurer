@@ -109,6 +109,7 @@
 
     "settingsNormSection": "Норма и порог",
     "settingsAppSection": "Настройки приложения",
+    "settingsAccrualStart": "Дата начала начислений",
     "exportBackupSection": "Экспорт и бэкап",
     "exportHint": "Файлы сохраняются в папку приложения (exports).",
     "exportCsvTile": "Экспорт CSV (таблица)",

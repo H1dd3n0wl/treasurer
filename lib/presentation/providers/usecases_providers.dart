@@ -20,6 +20,7 @@ final runDailyAccrualsProvider = Provider<RunDailyAccruals>(
         accountsRepository: ref.watch(accountsRepositoryProvider),
         transactionsRepository: ref.watch(transactionsRepositoryProvider),
         dailyRateRepository: ref.watch(dailyRateRepositoryProvider),
+        settingsRepository: ref.watch(settingsRepositoryProvider),
     ),
 );
 

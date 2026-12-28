@@ -17,6 +17,7 @@ class SettingsData {
         required this.notificationsEnabled,
         required this.accounts,
         required this.categories,
+        required this.accrualStartDate,
     });
 
     final DailyRateRecord? currentRate;
@@ -24,6 +25,9 @@ class SettingsData {
     final bool notificationsEnabled;
     final List<Account> accounts;
     final List<Category> categories;
+
+    /// Дата начала начислений (null — день первого запуска).
+    final DateTime? accrualStartDate;
 }
 
 final settingsDataProvider = FutureProvider<SettingsData>((ref) async {
@@ -37,6 +41,8 @@ final settingsDataProvider = FutureProvider<SettingsData>((ref) async {
     final accounts = await ref.watch(accountsRepositoryProvider).getAllLive();
     final categories =
         await ref.watch(categoriesRepositoryProvider).getAllLive();
+    final accrualStartDate =
+        await ref.watch(settingsRepositoryProvider).getAccrualStartDate();
 
     return SettingsData(
         currentRate: currentRate,
@@ -44,6 +50,7 @@ final settingsDataProvider = FutureProvider<SettingsData>((ref) async {
         notificationsEnabled: notifications,
         accounts: accounts,
         categories: categories,
+        accrualStartDate: accrualStartDate,
     );
 });
 

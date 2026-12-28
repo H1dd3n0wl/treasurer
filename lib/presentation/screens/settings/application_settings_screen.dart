@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'package:treasurer/core/errors/domain_exception.dart';
+import 'package:treasurer/core/utils/dates.dart';
 import 'package:treasurer/core/utils/money.dart';
 import 'package:treasurer/l10n/generated/app_localizations.dart';
 
@@ -80,6 +81,39 @@ class ApplicationSettingsScreen extends ConsumerWidget {
                                         ),
                                         onTap: () =>
                                             showThresholdDialog(context, ref),
+                                    ),
+                                    ListTile(
+                                        title:
+                                            Text(l10n.settingsAccrualStart),
+                                        trailing: Text(
+                                            data.accrualStartDate == null
+                                                ? '—'
+                                                : formatDate(
+                                                    data.accrualStartDate!,
+                                                ),
+                                            style: theme.textTheme.bodyLarge,
+                                        ),
+                                        onTap: () async {
+                                            final picked =
+                                                await showDatePicker(
+                                                context: context,
+                                                initialDate: data
+                                                        .accrualStartDate ??
+                                                    DateTime.now(),
+                                                firstDate: DateTime(2020),
+                                                lastDate: DateTime.now(),
+                                            );
+                                            if (picked == null) return;
+                                            await ref
+                                                .read(settingsRepositoryProvider)
+                                                .setAccrualStartDate(picked);
+                                            refreshAfterSettingsChange(ref);
+                                            if (context.mounted) {
+                                                AppToast.show(
+                                                    l10n.snackbarSaved,
+                                                );
+                                            }
+                                        },
                                     ),
                                     SwitchListTile(
                                         title: Text(l10n.settingsNotifications),

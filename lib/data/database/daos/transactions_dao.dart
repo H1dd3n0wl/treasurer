@@ -84,6 +84,17 @@ class TransactionsDao {
         return rows.isNotEmpty;
     }
 
+    /// Физически удаляет все живые начисления (system rows) — используется
+    /// при полной регенерации (SPEC 4.2).
+    Future<void> deleteAllAccruals() async {
+        await (_db.delete(_db.transactions)
+              ..where(
+                  (tbl) =>
+                      tbl.deletedAt.isNull() & tbl.type.equals('accrual'),
+              ))
+            .go();
+    }
+
     /// Добавление операции.
     Future<void> insert(TransactionsCompanion entry) =>
         _db.into(_db.transactions).insert(entry);

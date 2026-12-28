@@ -13,6 +13,7 @@ class DriftSettingsRepository implements SettingsRepository {
     static const _keyNegativeThreshold = 'negativeThreshold';
     static const _keyNotificationsEnabled = 'notificationsEnabled';
     static const _keyLastNegativeAlertDay = 'lastNegativeAlertDay';
+    static const _keyAccrualStartDate = 'accrualStartDate';
 
     @override
     Future<int> getNegativeThresholdMinor() async {
@@ -49,5 +50,20 @@ class DriftSettingsRepository implements SettingsRepository {
         _db.settingsDao.setValue(
             _keyLastNegativeAlertDay,
             localMidnightMs(day).toString(),
+        );
+
+    @override
+    Future<DateTime?> getAccrualStartDate() async {
+        final raw = await _db.settingsDao.getValue(_keyAccrualStartDate);
+        final ms = raw == null ? null : int.tryParse(raw);
+        if (ms == null) return null;
+        return localMidnight(DateTime.fromMillisecondsSinceEpoch(ms));
+    }
+
+    @override
+    Future<void> setAccrualStartDate(DateTime date) =>
+        _db.settingsDao.setValue(
+            _keyAccrualStartDate,
+            localMidnightMs(date).toString(),
         );
 }

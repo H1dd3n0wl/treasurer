@@ -23,6 +23,11 @@ abstract interface class TransactionsRepository {
     /// определяет способ удаления категории: полное или мягкое (PRD 6.3).
     Future<bool> hasAnyForCategory(String categoryId);
 
+    /// Физически удаляет ВСЕ начисления (type = accrual). Используется
+    /// при полной регенерации начислений (группировка по периодам,
+    /// решение владельца от 28.12, SPEC 4.2).
+    Future<void> deleteAllAccruals();
+
     /// Добавление операции; createdAt/updatedAt проставляет реализация.
     Future<void> add(TxOperation operation);
 

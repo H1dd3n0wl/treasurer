@@ -186,6 +186,10 @@ class FakeTransactionsRepository implements TransactionsRepository {
         .any((operation) => operation.categoryId == categoryId);
 
     @override
+    Future<void> deleteAllAccruals() async => operations
+        .removeWhere((operation) => operation.type == OperationType.accrual);
+
+    @override
     Future<void> add(TxOperation operation) async => operations.add(operation);
 
     @override
@@ -237,6 +241,7 @@ class FakeDailyRateRepository implements DailyRateRepository {
 class FakeSettingsRepository implements SettingsRepository {    int negativeThresholdMinor = 0;
     bool notificationsEnabled = true;
     DateTime? lastNegativeAlertDay;
+    DateTime? accrualStartDate;
 
     @override
     Future<int> getNegativeThresholdMinor() async => negativeThresholdMinor;
@@ -258,6 +263,13 @@ class FakeSettingsRepository implements SettingsRepository {    int negativeThre
     @override
     Future<void> setLastNegativeAlertDay(DateTime day) async =>
         lastNegativeAlertDay = localMidnight(day);
+
+    @override
+    Future<DateTime?> getAccrualStartDate() async => accrualStartDate;
+
+    @override
+    Future<void> setAccrualStartDate(DateTime date) async =>
+        accrualStartDate = localMidnight(date);
 }
 
 class FakeBalanceRepository implements BalanceRepository {

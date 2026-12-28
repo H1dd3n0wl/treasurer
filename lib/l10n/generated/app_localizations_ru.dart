@@ -285,6 +285,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsAppSection => 'Настройки приложения';
 
   @override
+  String get settingsAccrualStart => 'Дата начала начислений';
+
+  @override
   String get exportBackupSection => 'Экспорт и бэкап';
 
   @override

@@ -637,6 +637,12 @@ abstract class AppLocalizations {
   /// **'Настройки приложения'**
   String get settingsAppSection;
 
+  /// No description provided for @settingsAccrualStart.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата начала начислений'**
+  String get settingsAccrualStart;
+
   /// No description provided for @exportBackupSection.
   ///
   /// In ru, this message translates to:
