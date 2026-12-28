@@ -24,19 +24,22 @@ class AccrualSummary {
 
 /// Догоняющее начисление дневной нормы (PRD 5.1, SPEC 4.2).
 ///
-/// Алгоритм (обновлён по решению владельца от 28.12):
+/// Алгоритм (обновлён по решению владельца от 29.12):
 /// - окно начислений — от **даты начала начислений** (настройка; по
 ///   умолчанию — день первого запуска) до сегодня, включительно;
 /// - норма каждого дня берётся из истории (запись с максимальным
 ///   `effectiveFrom` ≤ полуночи дня); день без нормы пропускается;
-/// - **соседние дни с одинаковой нормой группируются в одну запись**
-///   (`amount = норма × дней`, `date` — последний день периода,
-///   `accrualDate` — первый) — история не раздувается;
+/// - **дни группируются по календарным месяцам**: одна запись = один
+///   месяц (или его часть от даты начала / до сегодня), сумма = нормы
+///   всех дней периода. В записи явно виден диапазон: `accrualDate` —
+///   первый день периода, `date` — последний (решение владельца
+///   от 29.12: «начисление (28.12)» неинформативно);
 /// - перед генерацией все начисления физически удаляются и создаются
 ///   заново — алгоритм детерминированный и самовосстанавливающийся
 ///   (смена даты начала или нормы автоматически пересчитывает историю);
-/// - точка вызова: при запуске приложения (загрузка дашборда) и после
-///   операций записи в журнал.
+/// - точка вызова: при запуске приложения (загрузка дашборда), после
+///   операций записи в журнал и **сразу после смены даты начала либо
+///   дневной нормы** в настройках.
 class RunDailyAccruals {
     RunDailyAccruals({
         required AccountsRepository accountsRepository,
@@ -93,47 +96,48 @@ class RunDailyAccruals {
         var created = 0;
         var total = 0;
 
-        // Группировка последовательных дней с одинаковой нормой.
-        var chunkRate = 0;
-        DateTime? chunkFirstDay;
-        DateTime? chunkLastDay;
-        var chunkDays = 0;
+        // Идём по календарным месяцам окна [startDay .. today].
+        var monthStart = DateTime(startDay.year, startDay.month);
+        while (!monthStart.isAfter(today)) {
+            final lastOfMonth = DateTime(
+                monthStart.year,
+                monthStart.month + 1,
+                0,
+            ); // последний день месяца
+            final first = monthStart.isBefore(startDay)
+                ? startDay
+                : monthStart;
+            final last = lastOfMonth.isAfter(today) ? today : lastOfMonth;
 
-        Future<void> flushChunk() async {
-            if (chunkDays == 0) return;
-            final amount = chunkRate * chunkDays;
-            await _transactions.add(TxOperation(
-                id: _uuid.v4(),
-                type: OperationType.accrual,
-                amountMinor: amount,
-                accountId: main.id,
-                dateMs: chunkLastDay!.millisecondsSinceEpoch,
-                accrualDateMs: chunkFirstDay!.millisecondsSinceEpoch,
-                note: 'Норма за $chunkDays дн.',
-            ));
-            created++;
-            total += amount;
-            chunkDays = 0;
-        }
-
-        var day = startDay;
-        while (!day.isAfter(today)) {
-            final rate = rateForDay(day) ?? 0;
-            if (rate <= 0) {
-                await flushChunk();
-            } else if (rate == chunkRate) {
-                chunkDays++;
-                chunkLastDay = day;
-            } else {
-                await flushChunk();
-                chunkRate = rate;
-                chunkFirstDay = day;
-                chunkLastDay = day;
-                chunkDays = 1;
+            // Сумма норм по дням периода; дни без нормы не учитываются.
+            var amount = 0;
+            var days = 0;
+            var day = first;
+            while (!day.isAfter(last)) {
+                final rate = rateForDay(day) ?? 0;
+                if (rate > 0) {
+                    amount += rate;
+                    days++;
+                }
+                day = nextDay(day);
             }
-            day = nextDay(day);
+
+            if (amount > 0) {
+                await _transactions.add(TxOperation(
+                    id: _uuid.v4(),
+                    type: OperationType.accrual,
+                    amountMinor: amount,
+                    accountId: main.id,
+                    dateMs: last.millisecondsSinceEpoch,
+                    accrualDateMs: first.millisecondsSinceEpoch,
+                    note: 'Норма за $days дн.',
+                ));
+                created++;
+                total += amount;
+            }
+
+            monthStart = DateTime(monthStart.year, monthStart.month + 1);
         }
-        await flushChunk();
 
         return AccrualSummary(createdCount: created, totalAmountMinor: total);
     }

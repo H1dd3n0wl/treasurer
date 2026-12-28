@@ -93,7 +93,8 @@ void main() {
         expect(tx.operations.single.amountMinor, 70000 * 3);
     });
 
-    test('смена нормы разбивает период на группы', () async {
+    test('смена нормы внутри месяца — одна запись с суммой за все дни',
+        () async {
         rates.records.addAll([
             rate(minor: 50000, from: DateTime(2026, 12, 1)),
             rate(minor: 70000, from: DateTime(2026, 12, 5)),
@@ -101,16 +102,58 @@ void main() {
 
         final summary = await usecase(now: DateTime(2026, 12, 7));
 
+        // Декабрь — один период: 1–4 по 500 (2000) + 5–7 по 700 (2100).
+        expect(summary.createdCount, 1);
+        expect(summary.totalAmountMinor, 200000 + 210000);
+        final accrual = tx.operations.single;
+        expect(accrual.amountMinor, 410000);
+        expect(accrual.accrualDateMs, localMidnightMs(DateTime(2026, 12, 1)));
+        expect(accrual.dateMs, localMidnightMs(DateTime(2026, 12, 7)));
+        expect(accrual.note, 'Норма за 7 дн.');
+    });
+
+    test('период через границу месяца — записи на каждый месяц', () async {
+        rates.records.add(rate(minor: 70000, from: DateTime(2026, 12, 1)));
+
+        final summary = await usecase(now: DateTime(2027, 1, 3));
+
+        // Декабрь (1–31) и январь (1–3) — две записи.
         expect(summary.createdCount, 2);
-        final first = tx.operations[0];
-        final second = tx.operations[1];
-        // 1–4 декабря по 500 (4 × 500 = 2000), дата — последний день группы.
-        expect(first.amountMinor, 200000);
-        expect(first.accrualDateMs, localMidnightMs(DateTime(2026, 12, 1)));
-        expect(first.dateMs, localMidnightMs(DateTime(2026, 12, 4)));
-        // 5–7 декабря по 700 (3 × 700 = 2100).
-        expect(second.amountMinor, 210000);
-        expect(second.accrualDateMs, localMidnightMs(DateTime(2026, 12, 5)));
+        expect(summary.totalAmountMinor, 70000 * 34);
+        final december = tx.operations[0];
+        final january = tx.operations[1];
+        expect(december.accrualDateMs, localMidnightMs(DateTime(2026, 12, 1)));
+        expect(december.dateMs, localMidnightMs(DateTime(2026, 12, 31)));
+        expect(december.amountMinor, 70000 * 31);
+        expect(january.accrualDateMs, localMidnightMs(DateTime(2027, 1, 1)));
+        expect(january.dateMs, localMidnightMs(DateTime(2027, 1, 3)));
+        expect(january.amountMinor, 70000 * 3);
+    });
+
+    test('последний месяц обрезается по сегодня', () async {
+        rates.records.add(rate(minor: 70000, from: DateTime(2026, 12, 1)));
+
+        final summary = await usecase(now: DateTime(2026, 12, 10, 23, 30));
+
+        // Декабрь частично: 1–10 декабря (вечернее время не влияет).
+        expect(summary.createdCount, 1);
+        expect(tx.operations.single.amountMinor, 70000 * 10);
+        expect(tx.operations.single.dateMs,
+            localMidnightMs(DateTime(2026, 12, 10)));
+    });
+
+    test('дата начала в середине месяца — период обрезается с начала',
+        () async {
+        settings.setAccrualStartDate(DateTime(2026, 12, 20));
+        rates.records.add(rate(minor: 70000, from: DateTime(2026, 12, 1)));
+
+        await usecase(now: DateTime(2027, 1, 5));
+
+        // Два периода: 20–31 декабря и 1–5 января.
+        expect(tx.operations[0].accrualDateMs,
+            localMidnightMs(DateTime(2026, 12, 20)));
+        expect(tx.operations[0].amountMinor, 70000 * 12);
+        expect(tx.operations[1].amountMinor, 70000 * 5);
     });
 
     test('ретроактивно: дни до первой нормы считаются по первой норме '
@@ -127,7 +170,8 @@ void main() {
             localMidnightMs(DateTime(2026, 12, 1)));
     });
 
-    test('дни без нормы пропускаются и разрывают группы', () async {
+    test('дни без нормы в начале месяца заполняются ретроактивно',
+        () async {
         rates.records.addAll([
             rate(minor: 50000, from: DateTime(2026, 12, 1)),
             rate(minor: 70000, from: DateTime(2026, 12, 5)),
@@ -135,8 +179,9 @@ void main() {
 
         final summary = await usecase(now: DateTime(2026, 12, 10));
 
-        // 1–4 по 500, 5–10 по 700 (норма появилась с 5-го).
-        expect(summary.createdCount, 2);
+        // Ретро-правило: 1–10 декабря по действующим нормам,
+        // один месячный период: 4 × 500 + 6 × 700.
+        expect(summary.createdCount, 1);
         expect(summary.totalAmountMinor, 4 * 50000 + 6 * 70000);
     });
 
