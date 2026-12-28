@@ -35,8 +35,6 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
 
     Future<void> _reload() async {
         final accounts = await ref.read(accountsRepositoryProvider).getAllLive();
-        // ignore: avoid_print
-        print('RELOAD: ${accounts.length}');
         if (mounted) setState(() => _order = accounts);
     }
 
@@ -143,13 +141,18 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                                 },
                             ),
                         ),
-                        ListTile(
-                            leading: const Icon(Icons.add),
-                            title: Text(l10n.settingsAddAccount),
-                            onTap: () async {
-                                await showAccountDialog(context, ref);
-                                await _reload();
-                            },
+                        // SafeArea: кнопка не должна уходить под системную
+                        // панель жестов (замечание владельца от 29.12).
+                        SafeArea(
+                            top: false,
+                            child: ListTile(
+                                leading: const Icon(Icons.add),
+                                title: Text(l10n.settingsAddAccount),
+                                onTap: () async {
+                                    await showAccountDialog(context, ref);
+                                    await _reload();
+                                },
+                            ),
                         ),
                     ],
                 ),
