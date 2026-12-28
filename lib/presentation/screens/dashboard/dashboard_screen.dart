@@ -437,25 +437,58 @@ class _AccountsCarousel extends StatefulWidget {
 }
 
 class _AccountsCarouselState extends State<_AccountsCarousel> {
-    /// Не-основные счета для карточек карусели.
+    /// Блоков по _pageCount: центр + запас в обе стороны. Держать небольшим —
+    /// иначе накапливается погрешность float и падает debug-ассерт
+    /// SliverFillViewport (случай из log.txt от 28.12).
+    static const _loopBlocks = 20;
+
+    /// Не-основные счета для карточек карусели — «Основной» уже показан
+    /// первой карточкой (локальный баланс), дубль убран (замечание
+    /// владельца от 28.12).
     List<Account> get _extraAccounts => widget.accounts
         .where((account) => account.kind != AccountKind.main)
         .toList();
 
-    /// Общее число страниц: баланс + не-основные счета.
     int get _pageCount => _extraAccounts.length + 1;
+    int get _centerBlock => _loopBlocks ~/ 2;
+    int get _centerStart => _centerBlock * _pageCount;
 
-    /// Запас страниц в обе стороны для цикличного листания.
-    static const _loopRepeats = 1000;
     late final PageController _controller = PageController(
-        initialPage: _loopRepeats ~/ 2 * _pageCount,
+        initialPage: _centerStart,
     );
     int _page = 0;
+    bool _correcting = false;
+
+    @override
+    void initState() {
+        super.initState();
+        _controller.addListener(_keepNearCenter);
+    }
 
     @override
     void dispose() {
         _controller.dispose();
         super.dispose();
+    }
+
+    /// Тихий перескок на эквивалентную страницу возле центра, когда
+    /// пользователь ушёл дальше одного полного круга. Выполняется только
+    /// когда прокрутка остановилась; погрешность остаётся ничтожной.
+    void _keepNearCenter() {
+        if (_correcting || _pageCount <= 0) return;
+        final position = _controller.position;
+        final extent = position.viewportDimension;
+        if (extent <= 0) return;
+        if (position.isScrollingNotifier.value) return; // ждём остановку
+
+        final page = position.pixels / extent;
+        final block = (page ~/ _pageCount).floor();
+        if ((block - _centerBlock).abs() < 1) return;
+
+        final logical = (page - _centerStart) % _pageCount;
+        _correcting = true;
+        _controller.jumpTo((_centerStart + logical) * extent);
+        _correcting = false;
     }
 
     @override
@@ -475,7 +508,7 @@ class _AccountsCarouselState extends State<_AccountsCarousel> {
                     height: 280,
                     child: PageView.builder(
                         controller: _controller,
-                        itemCount: _loopRepeats * _pageCount,
+                        itemCount: _loopBlocks * _pageCount,
                         onPageChanged: (rawIndex) =>
                             setState(() => _page = rawIndex % _pageCount),
                         itemBuilder: (context, rawIndex) =>
