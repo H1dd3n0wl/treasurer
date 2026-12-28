@@ -56,11 +56,13 @@ void main() {
 
         // Снекбар подтверждает сохранение нормы.
         expect(find.text('Сохранено'), findsOneWidget);
-        // Дашборд перезагрузился, догоняющее начисление создало операцию
-        // за сегодня по новой норме 500,00.
+        // Дашборд перезагрузился: регенерация покрыла период с 1-го числа
+        // месяца (дата начала) по сегодня ОДНОЙ группой по новой норме 500
+        // (решение владельца от 28.12: ретроактивное начисление).
+        final daysElapsed = DateTime.now().day;
         expect(harness.transactions.operations, hasLength(1));
         final accrual = harness.transactions.operations.single;
         expect(accrual.type, OperationType.accrual);
-        expect(accrual.amountMinor, 50000);
+        expect(accrual.amountMinor, 50000 * daysElapsed);
     });
 }

@@ -113,6 +113,20 @@ void main() {
         expect(second.accrualDateMs, localMidnightMs(DateTime(2026, 12, 5)));
     });
 
+    test('ретроактивно: дни до первой нормы считаются по первой норме '
+        '(решение владельца от 28.12)', () async {
+        rates.records.add(rate(minor: 70000, from: DateTime(2026, 12, 5)));
+
+        final summary = await usecase(now: DateTime(2026, 12, 10));
+
+        // Владелец ждёт «плюсы с даты начала до сегодня»: 1–10 декабря
+        // по 700 — одна группа.
+        expect(summary.createdCount, 1);
+        expect(summary.totalAmountMinor, 70000 * 10);
+        expect(tx.operations.single.accrualDateMs,
+            localMidnightMs(DateTime(2026, 12, 1)));
+    });
+
     test('дни без нормы пропускаются и разрывают группы', () async {
         rates.records.addAll([
             rate(minor: 50000, from: DateTime(2026, 12, 1)),

@@ -1,3 +1,5 @@
+import 'package:flutter_localizations/flutter_localizations.dart'
+    as flutter_localizations;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:treasurer/l10n/generated/app_localizations.dart';
@@ -17,7 +19,14 @@ class TreasurerApp extends StatelessWidget {
             locale: const Locale('ru'),
             localizationsDelegates: const [
                 AppLocalizations.delegate,
+                // material_ui: свои типы MaterialLocalizations для его виджетов.
                 ...GlobalMaterialLocalizations.delegates,
+                // flutter_localizations: Flutter-типизованный делегат — нужен
+                // flutter-виджетам (AppBar на пушнутых экранах и пр.) для
+                // debugCheckHasMaterialLocalizations (material_ui v2).
+                // ignore: deprecated_member_use
+                flutter_localizations.GlobalMaterialLocalizations.delegate,
+                flutter_localizations.GlobalWidgetsLocalizations.delegate,
             ],
             supportedLocales: AppLocalizations.supportedLocales,
             home: const RootShell(),

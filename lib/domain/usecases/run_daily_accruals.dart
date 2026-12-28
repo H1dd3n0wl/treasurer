@@ -1,6 +1,7 @@
 import 'package:uuid/uuid.dart';
 
 import '../../core/utils/dates.dart';
+import '../entities/daily_rate.dart';
 import '../entities/operation.dart';
 import '../repositories/accounts_repository.dart';
 import '../repositories/daily_rate_repository.dart';
@@ -66,6 +67,26 @@ class RunDailyAccruals {
             );
         final today = localMidnight(moment);
 
+        // История нормы один раз; ретроактивное правило (решение владельца
+        // от 28.12): дни от даты начала ДО появления первой нормы
+        // начисляются по первой известной норме.
+        final history = await _rates.getHistory();
+
+        int? rateForDay(DateTime day) {
+            final dayMs = localMidnightMs(day);
+            DailyRateRecord? best;
+            for (final record in history) {
+                if (record.effectiveFromMs <= dayMs &&
+                    (best == null ||
+                        record.effectiveFromMs > best.effectiveFromMs)) {
+                    best = record;
+                }
+            }
+            if (best != null) return best.rateMinor;
+            if (history.isNotEmpty) return history.first.rateMinor;
+            return null;
+        }
+
         // Полная регенерация: сначала удаляем старые начисления.
         await _transactions.deleteAllAccruals();
 
@@ -97,7 +118,7 @@ class RunDailyAccruals {
 
         var day = startDay;
         while (!day.isAfter(today)) {
-            final rate = (await _rates.getEffectiveAt(day))?.rateMinor ?? 0;
+            final rate = rateForDay(day) ?? 0;
             if (rate <= 0) {
                 await flushChunk();
             } else if (rate == chunkRate) {

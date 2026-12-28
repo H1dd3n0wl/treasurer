@@ -1,5 +1,5 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
 
 import 'package:treasurer/domain/entities/account.dart';
 import 'package:treasurer/l10n/generated/app_localizations.dart';
@@ -9,35 +9,41 @@ import '../../providers/repositories_providers.dart';
 import '../../providers/settings_provider.dart';
 import '../../settings/settings_dialogs.dart';
 
-/// Подэкран «Счета»: список, добавление, переименование/цвет, удаление
-/// (PRD 6.2). Основной и буферный счёт удалить нельзя.
-class AccountsScreen extends ConsumerWidget {
+/// Подэкран «Счета»: список с перетаскиванием (порядок сохраняется),
+/// добавление, переименование/цвет, удаление (PRD 6.2).
+/// Основной и буферный счёт удалить нельзя.
+class AccountsScreen extends ConsumerStatefulWidget {
     const AccountsScreen({super.key});
 
-    String _kindLabel(AppLocalizations l10n, AccountKind kind) =>
-        switch (kind) {
-            AccountKind.main => l10n.accountKindMain,
-            AccountKind.buffer => l10n.accountKindBuffer,
-            AccountKind.regular => l10n.accountKindRegular,
-        };
+    @override
+    ConsumerState<AccountsScreen> createState() => _AccountsScreenState();
+}
 
-    /// Сохраняет новый порядок счетов (sortOrder = индекс) после
-    /// перетаскивания (замечание владельца от 28.12). onReorderItem
-    /// уже корректирует newIndex — поправка не нужна.
-    Future<void> _reorder(
-        BuildContext context,
-        WidgetRef ref,
-        List<Account> accounts,
-        int oldIndex,
-        int newIndex,
-    ) async {
-        final ids = accounts.map((a) => a.id).toList();
-        final moved = ids.removeAt(oldIndex);
-        ids.insert(newIndex, moved);
+class _AccountsScreenState extends ConsumerState<AccountsScreen> {
+    /// Локальный порядок — мгновенно отражает перетаскивание.
+    /// Persist (запись sortOrder в БД) происходит ПОСЛЕ завершения
+    /// перетаскивания, в [_persistOrder] — чтобы не грузить UI (замечание
+    /// владельца о подтормаживаниях от 28.12).
+    List<Account>? _order;
 
+    @override
+    void initState() {
+        super.initState();
+        // Начальный порядок из репозитория.
+        WidgetsBinding.instance.addPostFrameCallback((_) => _reload());
+    }
+
+    Future<void> _reload() async {
+        final accounts = await ref.read(accountsRepositoryProvider).getAllLive();
+        // ignore: avoid_print
+        print('RELOAD: ${accounts.length}');
+        if (mounted) setState(() => _order = accounts);
+    }
+
+    Future<void> _persistOrder(List<Account> accounts) async {
         final repository = ref.read(accountsRepositoryProvider);
-        for (var i = 0; i < ids.length; i++) {
-            final account = accounts.firstWhere((a) => a.id == ids[i]);
+        for (var i = 0; i < accounts.length; i++) {
+            final account = accounts[i];
             if (account.sortOrder != i) {
                 await repository.update(Account(
                     id: account.id,
@@ -56,43 +62,61 @@ class AccountsScreen extends ConsumerWidget {
         refreshAfterSettingsChange(ref);
     }
 
+    Future<void> _reorder(int oldIndex, int newIndex) async {
+        final order = _order;
+        if (order == null) return;
+        if (oldIndex < newIndex) newIndex -= 1;
+        if (oldIndex == newIndex) return;
+
+        final reordered = [...order];
+        final moved = reordered.removeAt(oldIndex);
+        reordered.insert(newIndex, moved);
+
+        setState(() => _order = reordered);
+        await _persistOrder(reordered);
+    }
+
+    String _kindLabel(AppLocalizations l10n, AccountKind kind) => switch (kind) {
+        AccountKind.main => l10n.accountKindMain,
+        AccountKind.buffer => l10n.accountKindBuffer,
+        AccountKind.regular => l10n.accountKindRegular,
+    };
+
     @override
-    Widget build(BuildContext context, WidgetRef ref) {
+    Widget build(BuildContext context) {
         final l10n = AppLocalizations.of(context)!;
         final theme = Theme.of(context);
-        final accounts = ref.watch(liveAccountsProvider);
+        final order = _order;
 
         return Scaffold(
             appBar: AppBar(title: Text(l10n.settingsAccountsSection)),
-            body: accounts.when(
-                loading: () =>
-                    const Center(child: CircularProgressIndicator()),
-                error: (error, _) => Center(
-                    child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                            Text(l10n.dashboardLoadError),
-                            const SizedBox(height: 8),
-                            FilledButton(
-                                onPressed: () =>
-                                    ref.invalidate(liveAccountsProvider),
-                                child: Text(l10n.retry),
-                            ),
-                        ],
-                    ),
-                ),
-                data: (list) => Column(
+            body: order == null
+                ? const Center(child: CircularProgressIndicator())
+                : Column(
                     children: [
+                        // Подсказка сверху: всегда видна и не уползает
+                        // под системную панель (замечание владельца от 28.12).
+                        Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                            child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                    l10n.accountsDeleteHint,
+                                    style: theme.textTheme.bodySmall
+                                        ?.copyWith(
+                                        color: theme
+                                            .colorScheme.onSurfaceVariant,
+                                    ),
+                                ),
+                            ),
+                        ),
                         Expanded(
-                            // Порядок счетов меняется долгим нажатием
-                            // и перетаскиванием (замечание владельца
-                            // от 28.12); порядок сохраняется в БД.
                             child: ReorderableListView(
                                 buildDefaultDragHandles: true,
-                                padding:
-                                    const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                                padding: const EdgeInsets
+                                    .fromLTRB(16, 0, 16, 8),
                                 children: [
-                                    for (final account in list)
+                                    for (final account in order)
                                         ListTile(
                                             key: ValueKey(account.id),
                                             leading: Container(
@@ -114,28 +138,21 @@ class AccountsScreen extends ConsumerWidget {
                                             ),
                                         ),
                                 ],
-                                onReorderItem: (oldIndex, newIndex) =>
-                                    _reorder(context, ref, list, oldIndex,
-                                        newIndex),
+                                onReorderItem: (oldIndex, newIndex) async {
+                                    await _reorder(oldIndex, newIndex);
+                                },
                             ),
                         ),
                         ListTile(
                             leading: const Icon(Icons.add),
                             title: Text(l10n.settingsAddAccount),
-                            onTap: () => showAccountDialog(context, ref),
-                        ),
-                        Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: Text(
-                                l10n.accountsDeleteHint,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                    color: theme.colorScheme.onSurfaceVariant,
-                                ),
-                            ),
+                            onTap: () async {
+                                await showAccountDialog(context, ref);
+                                await _reload();
+                            },
                         ),
                     ],
                 ),
-            ),
         );
     }
 }
