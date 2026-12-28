@@ -107,6 +107,12 @@ class ApplicationSettingsScreen extends ConsumerWidget {
                                             await ref
                                                 .read(settingsRepositoryProvider)
                                                 .setAccrualStartDate(picked);
+                                            // Пересобираем начисления СРАЗУ
+                                            // (решение владельца от 29.12):
+                                            // история и дашборд отражают
+                                            // новую дату без ожидания.
+                                            await ref
+                                                .read(runDailyAccrualsProvider)();
                                             refreshAfterSettingsChange(ref);
                                             if (context.mounted) {
                                                 AppToast.show(

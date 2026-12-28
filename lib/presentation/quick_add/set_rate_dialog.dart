@@ -8,6 +8,8 @@ import 'package:treasurer/core/utils/money.dart';
 import 'package:treasurer/l10n/generated/app_localizations.dart';
 
 import '../providers/dashboard_provider.dart';
+import '../providers/history_provider.dart';
+import '../providers/settings_provider.dart';
 import '../providers/usecases_providers.dart';
 import '../widgets/toast.dart';
 
@@ -73,7 +75,13 @@ Future<void> showSetRateDialog(
     try {
         final rateMinor = parseMinor(controller.text);
         await ref.read(setDailyRateProvider)(rateMinor: rateMinor);
+        // Норма влияет на всю историю начислений с даты начала —
+        // пересобираем сразу и обновляем журнал (решение владельца
+        // от 29.12).
+        await ref.read(runDailyAccrualsProvider)();
         ref.invalidate(dashboardProvider);
+        ref.invalidate(operationsProvider);
+        ref.invalidate(settingsDataProvider);
         AppToast.show(savedMessage);
     } on FormatException {
         AppToast.show(amountErrorMessage, error: true);
