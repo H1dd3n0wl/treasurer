@@ -422,9 +422,10 @@ class _OperationTile extends StatelessWidget {
     }
 }
 
-/// Листающиеся карточки сверху дашборда (PRD 7.1, замечание владельца
-/// от 28.12): первая — локальный баланс, дальше — каждый счёт
-/// с названием, цветом и балансом.
+/// Листающиеся карточки сверху дашборда (PRD 7.1): первая — локальный
+/// баланс (он же счёт «Основной» — поэтому сам счёт в карусели НЕ
+/// дублируется), дальше — остальные счета. Карусель зациклена
+/// (PageView.builder с большим запасом страниц и переходом по модулю).
 class _AccountsCarousel extends StatefulWidget {
     const _AccountsCarousel({required this.data, required this.accounts});
 
@@ -436,7 +437,19 @@ class _AccountsCarousel extends StatefulWidget {
 }
 
 class _AccountsCarouselState extends State<_AccountsCarousel> {
-    final _controller = PageController();
+    /// Не-основные счета для карточек карусели.
+    List<Account> get _extraAccounts => widget.accounts
+        .where((account) => account.kind != AccountKind.main)
+        .toList();
+
+    /// Общее число страниц: баланс + не-основные счета.
+    int get _pageCount => _extraAccounts.length + 1;
+
+    /// Запас страниц в обе стороны для цикличного листания.
+    static const _loopRepeats = 1000;
+    late final PageController _controller = PageController(
+        initialPage: _loopRepeats ~/ 2 * _pageCount,
+    );
     int _page = 0;
 
     @override
@@ -449,7 +462,7 @@ class _AccountsCarouselState extends State<_AccountsCarousel> {
     Widget build(BuildContext context) {
         final pages = <Widget>[
             _BalanceCard(data: widget.data),
-            for (final account in widget.accounts)
+            for (final account in _extraAccounts)
                 _AccountCard(
                     account: account,
                     balanceMinor: widget.data.snapshot.balanceOf(account.id),
@@ -460,17 +473,20 @@ class _AccountsCarouselState extends State<_AccountsCarousel> {
             children: [
                 SizedBox(
                     height: 280,
-                    child: PageView(
+                    child: PageView.builder(
                         controller: _controller,
-                        onPageChanged: (index) => setState(() => _page = index),
-                        children: pages,
+                        itemCount: _loopRepeats * _pageCount,
+                        onPageChanged: (rawIndex) =>
+                            setState(() => _page = rawIndex % _pageCount),
+                        itemBuilder: (context, rawIndex) =>
+                            pages[rawIndex % _pageCount],
                     ),
                 ),
                 const SizedBox(height: 8),
                 Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                        for (var i = 0; i < pages.length; i++)
+                        for (var i = 0; i < _pageCount; i++)
                             Container(
                                 margin:
                                     const EdgeInsets.symmetric(horizontal: 4),
