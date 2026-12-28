@@ -67,4 +67,9 @@ class CategoriesDao {
             ),
         );
     }
+
+    /// Физическое удаление строки — только для категорий без операций.
+    Future<void> hardDelete(String id) {
+        return (_db.delete(_db.categories)..where((tbl) => tbl.id.equals(id))).go();
+    }
 }

@@ -93,10 +93,13 @@ class JsonBackupCodec {
     };
 }
 
-/// Каталог экспорта (SPEC 8.1).
+/// Каталог экспорта (SPEC 8.1): внешнее хранилище приложения, если
+/// доступно (видно в файловом менеджере), иначе — documents.
 Future<Directory> exportsDirectory() async {
-    final documents = await getApplicationDocumentsDirectory();
-    final dir = Directory('${documents.path}${Platform.pathSeparator}exports');
+    final dirs = await getExternalStorageDirectories();
+    final base =
+        (dirs != null && dirs.isNotEmpty) ? dirs.first : await getApplicationDocumentsDirectory();
+    final dir = Directory('${base.path}${Platform.pathSeparator}exports');
     if (!dir.existsSync()) {
         dir.createSync(recursive: true);
     }

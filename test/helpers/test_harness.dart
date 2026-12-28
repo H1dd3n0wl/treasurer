@@ -98,6 +98,7 @@ TestHarness buildTestHarness({
         kind: AccountKind.buffer,
         icon: 'savings',
         color: 0xFF7E57C2,
+        initialBalanceMinor: 50000,
         isArchived: false,
         sortOrder: 1,
         createdAtMs: 0,

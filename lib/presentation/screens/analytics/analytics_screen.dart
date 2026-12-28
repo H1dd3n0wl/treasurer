@@ -525,6 +525,15 @@ class _BalanceChartCard extends StatelessWidget {
                                                         return const SizedBox
                                                             .shrink();
                                                     }
+                                                    // Краевые подписи у
+                                                    // последнего дня налипают
+                                                    // на соседнюю (замечание
+                                                    // владельца) — скрываем.
+                                                    if (index >=
+                                                        points.length - 2) {
+                                                        return const SizedBox
+                                                            .shrink();
+                                                    }
                                                     final day = now.subtract(
                                                         Duration(
                                                         days: points.length -

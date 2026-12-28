@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
 
 import 'package:treasurer/core/errors/domain_exception.dart';
 import 'package:treasurer/core/utils/money.dart';
@@ -182,6 +183,18 @@ class ApplicationSettingsScreen extends ConsumerWidget {
                                 AppToast.show(copyMessage);
                             },
                             child: Text(dialogL10n.copyPath),
+                        ),
+                        TextButton(
+                            onPressed: () async {
+                                // Системное меню «Поделиться»: файл можно
+                                // сохранить в Загрузки/Telegram и т.п.
+                                try {
+                                    await SharePlus.instance.share(
+                                        ShareParams(files: [XFile(path)], text: title),
+                                    );
+                                } catch (_) {}
+                            },
+                            child: Text(dialogL10n.shareFile),
                         ),
                         FilledButton(
                             onPressed: () => Navigator.of(dialogContext).pop(),

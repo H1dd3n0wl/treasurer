@@ -73,11 +73,14 @@ class CsvExporter {
         return buffer.toString();
     }
 
-    /// Каталог экспорта: `<documents>/exports` (SPEC 8.1).
+    /// Каталог экспорта (SPEC 8.1): предпочтительно внешнее хранилище
+    /// приложения (`Android/data/<pkg>/files/exports`) — оно видно
+    /// в файловом менеджере; на других платформах — documents.
     Future<Directory> exportsDirectory() async {
-        final documents = await getApplicationDocumentsDirectory();
-        final dir =
-            Directory('${documents.path}${Platform.pathSeparator}exports');
+        final dirs = await getExternalStorageDirectories();
+        final base =
+            (dirs != null && dirs.isNotEmpty) ? dirs.first : await getApplicationDocumentsDirectory();
+        final dir = Directory('${base.path}${Platform.pathSeparator}exports');
         if (!dir.existsSync()) {
             dir.createSync(recursive: true);
         }

@@ -5,11 +5,12 @@ import '../entities/operation.dart';
 import '../repositories/accounts_repository.dart';
 import '../repositories/categories_repository.dart';
 import '../repositories/transactions_repository.dart';
+import '../rules/sufficient_funds.dart';
 import '../rules/transfer_rules.dart';
 
 /// Обновление существующей операции (PRD 6.1). Начисления изменять нельзя,
-/// дата не может быть в будущем. Валидация — те же правила, что и при
-/// создании (SPEC 3.4).
+/// дата не может быть в будущем, сальдо не-основного счёта не уходит в
+/// минус. Валидация — те же правила, что и при создании (SPEC 3.4).
 class UpdateOperation {
     UpdateOperation({
         required TransactionsRepository transactionsRepository,
@@ -74,6 +75,19 @@ class UpdateOperation {
                 }
             case OperationType.accrual:
                 throw const DomainException('Начисления нельзя изменять');
+        }
+
+        // Остаток: при редактировании исключаем эффект старой версии
+        // операции и проверяем новую (замечание владельца от 28.12).
+        if (operation.type == OperationType.expense ||
+            operation.type == OperationType.transfer) {
+          await ensureSufficientFunds(
+            accountsRepository: _accounts,
+            transactionsRepository: _transactions,
+            account: account,
+            amountMinor: operation.amountMinor,
+            replacing: operation,
+          );
         }
 
         await _transactions.update(operation);

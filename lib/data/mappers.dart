@@ -32,6 +32,7 @@ extension CategoryRowMapping on CategoryRow {
         isBuiltIn: isBuiltIn,
         isHidden: isHidden,
         sortOrder: sortOrder,
+        deletedAt: deletedAt,
     );
 }
 

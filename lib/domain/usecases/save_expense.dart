@@ -7,12 +7,14 @@ import '../entities/operation.dart';
 import '../repositories/accounts_repository.dart';
 import '../repositories/categories_repository.dart';
 import '../repositories/transactions_repository.dart';
+import '../rules/sufficient_funds.dart';
 
 /// Сохранение расхода (PRD 6.1, SPEC 3.4).
 ///
 /// Правила: сумма > 0; дата не в будущем; счёт существует; категория
-/// обязательна и должна быть расходной. Любой расход уменьшает локальный
-/// баланс — специальной логики не требуется, это делает формула баланса.
+/// обязательна и должна быть расходной; сальдо не-основного счёта не может
+/// уходить в минус (замечание владельца от 28.12). Любой расход уменьшает
+/// локальный баланс — это делает формула баланса.
 class SaveExpense {
     SaveExpense({
         required TransactionsRepository transactionsRepository,
@@ -50,6 +52,12 @@ class SaveExpense {
         if (category == null || category.kind != CategoryKind.expense) {
             throw const DomainException('Нужна расходная категория');
         }
+        await ensureSufficientFunds(
+            accountsRepository: _accounts,
+            transactionsRepository: _transactions,
+            account: account,
+            amountMinor: amountMinor,
+        );
         await _transactions.add(TxOperation(
             id: _uuid.v4(),
             type: OperationType.expense,

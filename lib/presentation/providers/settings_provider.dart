@@ -53,6 +53,7 @@ void refreshAfterSettingsChange(WidgetRef ref) {
     ref.invalidate(settingsDataProvider);
     ref.invalidate(liveAccountsProvider);
     ref.invalidate(allCategoriesProvider);
+    ref.invalidate(allCategoriesIncludingDeletedProvider);
     ref.invalidate(categoryNamesProvider);
     ref.invalidate(expenseCategoriesProvider);
     ref.invalidate(incomeCategoriesProvider);

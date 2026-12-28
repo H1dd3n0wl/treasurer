@@ -67,4 +67,7 @@ class DriftCategoriesRepository implements CategoriesRepository {
     @override
     Future<void> softDelete(String id, {required DateTime at}) =>
         _db.categoriesDao.softDelete(id, timestampMs: at.millisecondsSinceEpoch);
+
+    @override
+    Future<void> hardDelete(String id) => _db.categoriesDao.hardDelete(id);
 }

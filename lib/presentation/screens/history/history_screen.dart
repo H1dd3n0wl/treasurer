@@ -5,6 +5,7 @@ import 'package:treasurer/core/errors/domain_exception.dart';
 import 'package:treasurer/core/utils/dates.dart';
 import 'package:treasurer/core/utils/money.dart';
 import 'package:treasurer/domain/entities/account.dart';
+import 'package:treasurer/domain/entities/category.dart';
 import 'package:treasurer/domain/entities/operation.dart';
 import 'package:treasurer/l10n/generated/app_localizations.dart';
 
@@ -29,6 +30,10 @@ class HistoryScreen extends ConsumerWidget {
             ref.watch(liveAccountsProvider).value ?? const <Account>[];
         final categoryNames =
             ref.watch(categoryNamesProvider).value ?? const <String, String>{};
+        // В фильтре — только ЖИВЫЕ категории: удалённые не показываем
+        // (замечание владельца от 28.12).
+        final liveCategories =
+            ref.watch(allCategoriesProvider).value ?? const <Category>[];
         final filters = ref.watch(historyFiltersProvider);
 
         final accountNames = {for (final a in accounts) a.id: a.name};
@@ -178,11 +183,11 @@ class HistoryScreen extends ConsumerWidget {
                                                     child: Text(l10n
                                                         .historyTypeAll),
                                                 ),
-                                                for (final entry
-                                                    in categoryNames.entries)
+                                                for (final category
+                                                    in liveCategories)
                                                     DropdownMenuItem<String?>(
-                                                        value: entry.key,
-                                                        child: Text(entry.value),
+                                                        value: category.id,
+                                                        child: Text(category.name),
                                                     ),
                                             ],
                                             onChanged: (value) => ref

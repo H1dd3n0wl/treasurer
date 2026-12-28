@@ -121,7 +121,8 @@ Future<void> showAccountDialog(
             return StatefulBuilder(
                 builder: (dialogContext, setDialogState) => AlertDialog(
                     title: Text(dialogL10n.accountTitle),
-                    content: Column(
+                    content: SingleChildScrollView(
+                        child: Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -142,6 +143,7 @@ Future<void> showAccountDialog(
                                     setDialogState(() => color = value),
                             ),
                         ],
+                        ),
                     ),
                     actions: [
                         if (!isCreating &&
@@ -248,7 +250,8 @@ Future<void> showCategoryDialog(
             return StatefulBuilder(
                 builder: (dialogContext, setDialogState) => AlertDialog(
                     title: Text(dialogL10n.categoryTitle),
-                    content: Column(
+                    content: SingleChildScrollView(
+                        child: Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -309,6 +312,7 @@ Future<void> showCategoryDialog(
                                     setDialogState(() => color = value),
                             ),
                         ],
+                        ),
                     ),
                     actions: [
                         TextButton(
@@ -335,35 +339,18 @@ Future<void> showCategoryDialog(
     }
 
     try {
-        final repository = ref.read(categoriesRepositoryProvider);
-        if (isCreating) {
-            await repository.add(Category(
-                id: _uuid.v4(),
+        if (action == 'save') {
+            await ref.read(saveCategoryProvider)(
                 name: name,
                 kind: kind,
-                icon: 'label',
                 color: color,
-                isBuiltIn: false,
-                isHidden: false,
-                sortOrder: 100,
-            ));
-        } else if (action == 'save') {
-            await repository.update(Category(
-                id: category.id,
-                name: name,
-                kind: category.kind,
-                icon: category.icon,
-                color: color,
-                isBuiltIn: category.isBuiltIn,
-                isHidden: hidden,
-                sortOrder: category.sortOrder,
-            ));
-        } else {
-            // Удаление: мягкое — имя остаётся в старых операциях (PRD 6.3).
-            await repository.softDelete(
-                category.id,
-                at: DateTime.now(),
+                existingId: isCreating ? null : category.id,
+                hidden: isCreating ? null : hidden,
             );
+        } else {
+            // DeleteCategory сам выбирает способ: с операциями — мягкое,
+            // без операций — полное удаление строки (PRD 6.3).
+            await ref.read(deleteCategoryProvider)(category!.id);
         }
         refreshAfterSettingsChange(ref);
         AppToast.show(savedMessage);

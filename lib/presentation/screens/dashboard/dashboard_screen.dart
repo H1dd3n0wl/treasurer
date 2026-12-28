@@ -41,11 +41,10 @@ class DashboardScreen extends ConsumerWidget {
                 ),
             ),
             data: (data) {
+                final accounts =
+                    ref.watch(liveAccountsProvider).value ?? const <Account>[];
                 final accountNames = {
-                    for (final account
-                        in ref.watch(liveAccountsProvider).value ??
-                            const <Account>[])
-                      account.id: account.name,
+                    for (final account in accounts) account.id: account.name,
                 };
                 return RefreshIndicator(
                     onRefresh: () =>
@@ -54,7 +53,15 @@ class DashboardScreen extends ConsumerWidget {
                         physics: const AlwaysScrollableScrollPhysics(),
                         padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
                         children: [
-                            _BalanceCard(data: data),
+                            // Листающиеся карточки: локальный баланс +
+                            // каждый счёт (замечание владельца от 28.12).
+                            SizedBox(
+                                height: 300,
+                                child: _AccountsCarousel(
+                                    data: data,
+                                    accounts: accounts,
+                                ),
+                            ),
                             const SizedBox(height: 12),
                             _TotalsCard(data: data),
                             const SizedBox(height: 12),
@@ -409,6 +416,146 @@ class _OperationTile extends StatelessWidget {
                 amountLabel,
                 style: theme.textTheme.titleMedium?.copyWith(
                     color: _amountColor(theme.colorScheme),
+                ),
+            ),
+        );
+    }
+}
+
+/// Листающиеся карточки сверху дашборда (PRD 7.1, замечание владельца
+/// от 28.12): первая — локальный баланс, дальше — каждый счёт
+/// с названием, цветом и балансом.
+class _AccountsCarousel extends StatefulWidget {
+    const _AccountsCarousel({required this.data, required this.accounts});
+
+    final DashboardData data;
+    final List<Account> accounts;
+
+    @override
+    State<_AccountsCarousel> createState() => _AccountsCarouselState();
+}
+
+class _AccountsCarouselState extends State<_AccountsCarousel> {
+    final _controller = PageController();
+    int _page = 0;
+
+    @override
+    void dispose() {
+        _controller.dispose();
+        super.dispose();
+    }
+
+    @override
+    Widget build(BuildContext context) {
+        final pages = <Widget>[
+            _BalanceCard(data: widget.data),
+            for (final account in widget.accounts)
+                _AccountCard(
+                    account: account,
+                    balanceMinor: widget.data.snapshot.balanceOf(account.id),
+                ),
+        ];
+
+        return Column(
+            children: [
+                SizedBox(
+                    height: 280,
+                    child: PageView(
+                        controller: _controller,
+                        onPageChanged: (index) => setState(() => _page = index),
+                        children: pages,
+                    ),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                        for (var i = 0; i < pages.length; i++)
+                            Container(
+                                margin:
+                                    const EdgeInsets.symmetric(horizontal: 4),
+                                width: _page == i ? 16 : 6,
+                                height: 6,
+                                decoration: BoxDecoration(
+                                    color: _page == i
+                                        ? Theme.of(context)
+                                            .colorScheme
+                                            .primary
+                                        : Theme.of(context)
+                                            .colorScheme
+                                            .onSurfaceVariant
+                                            .withValues(alpha: 0.4),
+                                    borderRadius: BorderRadius.circular(3),
+                                ),
+                            ),
+                    ],
+                ),
+            ],
+        );
+    }
+}
+
+/// Карточка одного счёта в карусели.
+class _AccountCard extends StatelessWidget {
+    const _AccountCard({required this.account, required this.balanceMinor});
+
+    final Account account;
+    final int balanceMinor;
+
+    String _kindLabel(AppLocalizations l10n) => switch (account.kind) {
+        AccountKind.main => l10n.accountKindMain,
+        AccountKind.buffer => l10n.accountKindBuffer,
+        AccountKind.regular => l10n.accountKindRegular,
+    };
+
+    @override
+    Widget build(BuildContext context) {
+        final l10n = AppLocalizations.of(context)!;
+        final theme = Theme.of(context);
+        final negative = balanceMinor < 0;
+
+        return Card(
+            child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                        Row(
+                            children: [
+                                Container(
+                                    width: 14,
+                                    height: 14,
+                                    decoration: BoxDecoration(
+                                        color: Color(account.color),
+                                        shape: BoxShape.circle,
+                                    ),
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                    account.name,
+                                    style: theme.textTheme.labelLarge?.copyWith(
+                                        color:
+                                            theme.colorScheme.onSurfaceVariant,
+                                    ),
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                    _kindLabel(l10n),
+                                    style: theme.textTheme.labelSmall,
+                                ),
+                            ],
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                            formatMinor(balanceMinor),
+                            style: theme.textTheme.displaySmall?.copyWith(
+                                color: negative
+                                    ? theme.colorScheme.error
+                                    : theme.colorScheme.onSurface,
+                                fontWeight: FontWeight.bold,
+                            ),
+                        ),
+                    ],
                 ),
             ),
         );

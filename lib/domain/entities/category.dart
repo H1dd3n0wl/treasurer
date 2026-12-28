@@ -12,6 +12,7 @@ class Category {
         required this.isBuiltIn,
         required this.isHidden,
         required this.sortOrder,
+        this.deletedAt,
     });
 
     final String id;
@@ -26,6 +27,10 @@ class Category {
     /// «Скрыть» вместо удаления.
     final bool isHidden;
     final int sortOrder;
+
+    /// Момент мягкого удаления (epoch ms) или null — нужна аналитике,
+    /// чтобы показывать имя и цвет удалённых категорий.
+    final int? deletedAt;
 
     @override
     bool operator ==(Object other) => other is Category && other.id == id;

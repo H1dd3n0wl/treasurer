@@ -4,6 +4,7 @@ import 'package:treasurer/domain/usecases/backup_usecases.dart';
 import 'package:treasurer/domain/usecases/check_threshold_alert.dart';
 import 'package:treasurer/domain/usecases/modify_operations.dart';
 import 'package:treasurer/domain/usecases/run_daily_accruals.dart';
+import 'package:treasurer/domain/usecases/save_category.dart';
 import 'package:treasurer/domain/usecases/save_expense.dart';
 import 'package:treasurer/domain/usecases/save_income.dart';
 import 'package:treasurer/domain/usecases/save_transfer.dart';
@@ -74,6 +75,19 @@ final setDailyRateProvider = Provider<SetDailyRate>(
 final setNegativeThresholdProvider = Provider<SetNegativeThreshold>(
     (ref) => SetNegativeThreshold(
         settingsRepository: ref.watch(settingsRepositoryProvider),
+    ),
+);
+
+final saveCategoryProvider = Provider<SaveCategory>(
+    (ref) => SaveCategory(
+        categoriesRepository: ref.watch(categoriesRepositoryProvider),
+    ),
+);
+
+final deleteCategoryProvider = Provider<DeleteCategory>(
+    (ref) => DeleteCategory(
+        categoriesRepository: ref.watch(categoriesRepositoryProvider),
+        transactionsRepository: ref.watch(transactionsRepositoryProvider),
     ),
 );
 

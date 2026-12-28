@@ -19,6 +19,10 @@ abstract interface class TransactionsRepository {
     /// удаления счёта с операциями (PRD 6.2).
     Future<bool> hasAnyForAccount(String accountId);
 
+    /// Есть ли ЛЮБЫЕ операции по категории (включая удалённые) —
+    /// определяет способ удаления категории: полное или мягкое (PRD 6.3).
+    Future<bool> hasAnyForCategory(String categoryId);
+
     /// Добавление операции; createdAt/updatedAt проставляет реализация.
     Future<void> add(TxOperation operation);
 

@@ -29,6 +29,7 @@ void main() {
         kind: AccountKind.buffer,
         icon: 'i',
         color: 0xFF000000,
+        initialBalanceMinor: 50000,
         isArchived: false,
         sortOrder: 1,
         createdAtMs: 0,
@@ -39,6 +40,7 @@ void main() {
         kind: AccountKind.regular,
         icon: 'i',
         color: 0xFF000000,
+        initialBalanceMinor: 100000,
         isArchived: false,
         sortOrder: 2,
         createdAtMs: 0,
@@ -174,6 +176,29 @@ void main() {
                 accountId: 'r1',
                 categoryId: 'c-food',
                 date: DateTime.now(),
+            );
+            expect(transactions.operations, hasLength(1));
+        });
+
+        test('расход сверх остатка на не-основном счёте отклоняется '
+            '(замечание владельца от 28.12)', () async {
+            expect(
+                () => saveExpense(
+                    amountMinor: 150000, // 1500 при остатке 1000
+                    accountId: 'r1',
+                    categoryId: 'c-food',
+                ),
+                throwsA(isA<DomainException>()),
+            );
+            expect(transactions.operations, isEmpty);
+        });
+
+        test('расход на основном счёте может увести локальный баланс в минус',
+            () async {
+            await saveExpense(
+                amountMinor: 100000,
+                accountId: 'm',
+                categoryId: 'c-food',
             );
             expect(transactions.operations, hasLength(1));
         });

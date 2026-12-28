@@ -33,6 +33,10 @@ class DriftTransactionsRepository implements TransactionsRepository {
         _db.transactionsDao.hasAnyForAccount(accountId);
 
     @override
+    Future<bool> hasAnyForCategory(String categoryId) =>
+        _db.transactionsDao.hasAnyForCategory(categoryId);
+
+    @override
     Future<void> add(TxOperation operation) {
         final now = DateTime.now().millisecondsSinceEpoch;
         return _db.transactionsDao.insert(TransactionsCompanion.insert(

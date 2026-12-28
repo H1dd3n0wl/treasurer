@@ -119,6 +119,7 @@
     "exportReadyTitle": "Экспорт готов",
     "backupReadyTitle": "Бэкап создан",
     "copyPath": "Скопировать путь",
+    "shareFile": "Поделиться",
     "pathCopied": "Путь скопирован",
     "restoreDone": "Данные восстановлены",
     "restoreError": "Не удалось восстановить: файл повреждён",

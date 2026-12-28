@@ -72,21 +72,40 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
         });
     }
 
-    void _ensureDefaultAccounts(List<Account> accounts) {
-        if (accounts.isEmpty) return;
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (!mounted) return;
-            if (_fromAccountId != null && _toAccountId != null) return;
-            setState(() {
-                // Переводы ИЗ основного запрещены — «откуда» по умолчанию
-                // первый счёт, который НЕ основной (PRD 5.4).
-                _fromAccountId ??= accounts
-                    .where((a) => a.kind != AccountKind.main)
-                    .firstOrNull?.id;
-                _toAccountId ??= accounts.firstOrNull?.id;
-            });
-        });
+    /// Счёт по умолчанию для «Счёт»/«Из счёта»:
+    /// расход/доход — Основной; перевод — первый не-основной (PRD 5.4).
+    String? _defaultFromId(List<Account> accounts) {
+        if (accounts.isEmpty) return null;
+        if (_type == OperationType.transfer) {
+            return accounts
+                .where((account) => account.kind != AccountKind.main)
+                .firstOrNull
+                ?.id;
+        }
+        return accounts
+                .where((account) => account.kind == AccountKind.main)
+                .firstOrNull
+                ?.id ??
+            accounts.first.id;
     }
+
+    /// Счёт по умолчанию для «На счёт» (только перевод): Основной, если
+    /// он не выбран источником; иначе первый другой счёт.
+    String? _defaultToId(List<Account> accounts) {
+        final from = _effectiveFromId(accounts);
+        return accounts
+                .where((account) => account.id != from)
+                .where((account) => account.kind == AccountKind.main)
+                .firstOrNull
+                ?.id ??
+            accounts.where((a) => a.id != from).firstOrNull?.id;
+    }
+
+    String? _effectiveFromId(List<Account> accounts) =>
+        _fromAccountId ?? _defaultFromId(accounts);
+
+    String? _effectiveToId(List<Account> accounts) =>
+        _toAccountId ?? _defaultToId(accounts);
 
     Future<void> _pickDate() async {
         final picked = await showDatePicker(
@@ -117,15 +136,19 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
             return;
         }
 
+        final accounts =
+            ref.read(liveAccountsProvider).value ?? const <Account>[];
+        final fromId = _effectiveFromId(accounts);
+        final toId = _effectiveToId(accounts);
         if (_type != OperationType.transfer && _categoryId == null) {
             _showSnack(l10n.quickAddCategoryRequired);
             return;
         }
-        if (_fromAccountId == null) {
+        if (fromId == null) {
             _showSnack(l10n.quickAddSelectAccounts);
             return;
         }
-        if (_type == OperationType.transfer && _toAccountId == null) {
+        if (_type == OperationType.transfer && toId == null) {
             _showSnack(l10n.quickAddSelectAccounts);
             return;
         }
@@ -139,7 +162,7 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                     id: initial.id,
                     type: _type,
                     amountMinor: amountMinor,
-                    accountId: _fromAccountId!,
+                    accountId: fromId,
                     accountToId:
                         _type == OperationType.transfer ? _toAccountId : null,
                     amountToMinor: _type == OperationType.transfer
@@ -155,7 +178,7 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                     case OperationType.expense:
                         await ref.read(saveExpenseProvider)(
                             amountMinor: amountMinor,
-                            accountId: _fromAccountId!,
+                            accountId: fromId,
                             categoryId: _categoryId!,
                             date: _date,
                             note: _noteOrNull(),
@@ -163,7 +186,7 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                     case OperationType.income:
                         await ref.read(saveIncomeProvider)(
                             amountMinor: amountMinor,
-                            accountId: _fromAccountId!,
+                            accountId: fromId,
                             categoryId: _categoryId!,
                             date: _date,
                             note: _noteOrNull(),
@@ -171,8 +194,8 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                     case OperationType.transfer:
                         await ref.read(saveTransferProvider)(
                             amountMinor: amountMinor,
-                            fromAccountId: _fromAccountId!,
-                            toAccountId: _toAccountId!,
+                            fromAccountId: fromId,
+                            toAccountId: toId!,
                             date: _date,
                             note: _noteOrNull(),
                         );
@@ -209,11 +232,12 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
             ref.watch(incomeCategoriesProvider).value ?? const <Category>[];
         final accounts = ref.watch(liveAccountsProvider).value ?? const <Account>[];
 
-        _ensureDefaultAccounts(accounts);
 
         final categories = _type == OperationType.expense
             ? expenseCategories
             : incomeCategories;
+        final effectiveFrom = _effectiveFromId(accounts);
+        final effectiveTo = _effectiveToId(accounts);
 
         return SafeArea(
             child: Padding(
@@ -281,8 +305,8 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
 
                             if (_type == OperationType.transfer) ...[
                                 DropdownButtonFormField<String>(
-                                    key: ValueKey('from-${_fromAccountId ?? 'none'}'),
-                                    initialValue: _fromAccountId,
+                                    key: ValueKey('from-$effectiveFrom'),
+                                    initialValue: effectiveFrom,
                                     decoration: InputDecoration(
                                         labelText: l10n.quickAddTransferFrom,
                                         border: const OutlineInputBorder(),
@@ -306,8 +330,8 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                                 ),
                                 const SizedBox(height: 12),
                                 DropdownButtonFormField<String>(
-                                    key: ValueKey('to-${_toAccountId ?? 'none'}'),
-                                    initialValue: _toAccountId,
+                                    key: ValueKey('to-$effectiveTo'),
+                                    initialValue: effectiveTo,
                                     decoration: InputDecoration(
                                         labelText: l10n.quickAddTransferTo,
                                         border: const OutlineInputBorder(),
@@ -329,8 +353,8 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                                 ),
                             ] else ...[
                                 DropdownButtonFormField<String>(
-                                    key: ValueKey('acc-${_fromAccountId ?? 'none'}'),
-                                    initialValue: _fromAccountId,
+                                    key: ValueKey('acc-$effectiveFrom'),
+                                    initialValue: effectiveFrom,
                                     decoration: InputDecoration(
                                         labelText: l10n.quickAddAccountLabel,
                                         border: const OutlineInputBorder(),

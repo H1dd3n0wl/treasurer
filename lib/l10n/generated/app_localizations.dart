@@ -697,6 +697,12 @@ abstract class AppLocalizations {
   /// **'Скопировать путь'**
   String get copyPath;
 
+  /// No description provided for @shareFile.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поделиться'**
+  String get shareFile;
+
   /// No description provided for @pathCopied.
   ///
   /// In ru, this message translates to:

@@ -70,6 +70,20 @@ class TransactionsDao {
         return rows.isNotEmpty;
     }
 
+    /// Есть ли ЛЮБЫЕ операции по категории (включая мягко удалённые) —
+    /// определяет способ удаления категории (PRD 6.3).
+    Future<bool> hasAnyForCategory(String categoryId) async {
+        final rows = await (_db.select(_db.transactions)
+              ..where(
+                  (tbl) =>
+                      tbl.categoryId.equals(categoryId) &
+                      tbl.deletedAt.isNull(),
+              )
+              ..limit(1))
+            .get();
+        return rows.isNotEmpty;
+    }
+
     /// Добавление операции.
     Future<void> insert(TransactionsCompanion entry) =>
         _db.into(_db.transactions).insert(entry);

@@ -22,4 +22,8 @@ abstract interface class CategoriesRepository {
     /// Мягкое удаление пользовательских категорий; встроенные только
     /// скрываются через update(isHidden) (PRD 6.3).
     Future<void> softDelete(String id, {required DateTime at});
+
+    /// ФИЗИЧЕСКОЕ удаление строки — для категорий, по которым нет
+    /// ни одной операции (PRD 6.3).
+    Future<void> hardDelete(String id);
 }

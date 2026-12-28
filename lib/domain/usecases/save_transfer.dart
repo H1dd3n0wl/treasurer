@@ -5,10 +5,12 @@ import '../../core/utils/dates.dart';
 import '../entities/operation.dart';
 import '../repositories/accounts_repository.dart';
 import '../repositories/transactions_repository.dart';
+import '../rules/sufficient_funds.dart';
 import '../rules/transfer_rules.dart';
 
 /// Сохранение перевода между счетами (PRD 5.4, SPEC 3.4). Дата не может
-/// быть в будущем. Переводы из основного счёта запрещены.
+/// быть в будущем. Переводы из основного счёта запрещены; сальдо счёта-
+/// источника (не основного) не может уходить в минус.
 ///
 /// Разрешены: буфер↔основной, обычный↔обычный, буфер↔обычный.
 /// Запрещены: основной↔обычный и перевод «сам в себя».
@@ -57,6 +59,12 @@ class SaveTransfer {
                 'Такой перевод запрещён (основной ↔ обычный счёт)',
             );
         }
+        await ensureSufficientFunds(
+            accountsRepository: _accounts,
+            transactionsRepository: _transactions,
+            account: from,
+            amountMinor: amountMinor,
+        );
         await _transactions.add(TxOperation(
             id: _uuid.v4(),
             type: OperationType.transfer,

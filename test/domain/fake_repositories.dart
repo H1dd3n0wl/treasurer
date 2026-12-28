@@ -62,20 +62,27 @@ class FakeAccountsRepository implements AccountsRepository {
 
 class FakeCategoriesRepository implements CategoriesRepository {
     FakeCategoriesRepository([List<Category>? seed])
-        : categories = seed == null ? <Category>[] : List.of(seed);
+        : _live = seed == null ? <Category>[] : List.of(seed);
 
-    final List<Category> categories;
+    /// Живые категории.
+    final List<Category> _live;
+
+    /// Мягко удалённые — хранятся отдельно, чтобы различать soft/hard.
+    final List<Category> _removed = [];
+
+    /// Все категории (живые + удалённые) — для тестов и имён в истории.
+    List<Category> get categories => [..._live, ..._removed];
 
     @override
-    Future<List<Category>> getAllLive() async => List.of(categories);
+    Future<List<Category>> getAllLive() async => List.of(_live);
 
     @override
     Future<List<Category>> getAllIncludingDeleted() async =>
-        List.of(categories);
+        [..._live, ..._removed];
 
     @override
     Future<List<Category>> getByKind(CategoryKind kind) async =>
-        categories.where((c) => c.kind == kind).toList();
+        _live.where((c) => c.kind == kind && !c.isHidden).toList();
 
     @override
     Future<Category?> getById(String id) async {
@@ -86,17 +93,49 @@ class FakeCategoriesRepository implements CategoriesRepository {
     }
 
     @override
-    Future<void> add(Category category) async => categories.add(category);
+    Future<void> add(Category category) async => _live.add(category);
 
     @override
     Future<void> update(Category category) async {
-        final index = categories.indexWhere((c) => c.id == category.id);
-        if (index != -1) categories[index] = category;
+        final removedIndex = _removed.indexWhere((c) => c.id == category.id);
+        if (removedIndex != -1) {
+            // Воскрешение: обновлённая категория без deletedAt
+            // возвращается в живые.
+            if (category.deletedAt == null) {
+                _removed.removeAt(removedIndex);
+                _live.add(category);
+            } else {
+                _removed[removedIndex] = category;
+            }
+            return;
+        }
+        final index = _live.indexWhere((c) => c.id == category.id);
+        if (index != -1) _live[index] = category;
     }
 
     @override
-    Future<void> softDelete(String id, {required DateTime at}) async =>
-        categories.removeWhere((c) => c.id == id);
+    Future<void> softDelete(String id, {required DateTime at}) async {
+        final index = _live.indexWhere((c) => c.id == id);
+        if (index == -1) return;
+        final category = _live.removeAt(index);
+        _removed.add(Category(
+            id: category.id,
+            name: category.name,
+            kind: category.kind,
+            icon: category.icon,
+            color: category.color,
+            isBuiltIn: category.isBuiltIn,
+            isHidden: category.isHidden,
+            sortOrder: category.sortOrder,
+            deletedAt: at.millisecondsSinceEpoch,
+        ));
+    }
+
+    @override
+    Future<void> hardDelete(String id) async {
+        _live.removeWhere((c) => c.id == id);
+        _removed.removeWhere((c) => c.id == id);
+    }
 }
 
 class FakeTransactionsRepository implements TransactionsRepository {
@@ -141,6 +180,10 @@ class FakeTransactionsRepository implements TransactionsRepository {
             operation.accountId == accountId ||
             operation.accountToId == accountId,
     );
+
+    @override
+    Future<bool> hasAnyForCategory(String categoryId) async => operations
+        .any((operation) => operation.categoryId == categoryId);
 
     @override
     Future<void> add(TxOperation operation) async => operations.add(operation);
