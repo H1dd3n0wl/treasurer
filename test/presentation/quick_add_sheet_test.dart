@@ -54,8 +54,8 @@ void main() {
         expect(find.text('Выберите категорию'), findsOneWidget);
     });
 
-    testWidgets('в списке «Из счёта» нет основного счёта (запрет переводов '
-        'из основного)', (tester) async {
+    testWidgets('в списке «Из счёта» основной счёт заблокирован',
+        (tester) async {
         final harness = buildTestHarness();
 
         await tester.pumpWidget(harness.wrap(const TreasurerApp()));
@@ -67,19 +67,30 @@ void main() {
         await tester.tap(find.text('Перевод').first);
         await tester.pumpAndSettle();
 
-        // Инспектируем внутренний DropdownButton «Из счёта»: его items —
-        // ровно список допустимых источников, без выбранного значения.
+        // Инспектируем внутренний DropdownButton «Из счёта»: список содержит
+        // ВСЕ счета (краш-ассерта «0 или 2+ item» больше нет), но пункт
+        // «Основной» заблокирован — переводы из основного запрещены.
         final fromButton = tester
             .widgetList<DropdownButton<String>>(
                 find.byType(DropdownButton<String>),
             )
             .first;
-        final fromIds =
-            fromButton.items!.map((item) => item.value).toList();
-
-        expect(fromIds.contains('m'), isFalse,
-            reason: 'Основной счёт не должен быть источником перевода');
-        expect(fromIds, ['b', 'r1', 'r2']);
+        expect(fromButton.items, hasLength(4)); // m + b + r1 + r2
+        final mainItem =
+            fromButton.items!.firstWhere((item) => item.value == 'm');
+        expect(mainItem.enabled, isFalse,
+            reason: 'Основной счёт не может быть источником перевода');
+        // Остальные доступны.
+        expect(
+            fromButton.items!.where((item) => item.value != 'm'),
+            everyElement(
+                isA<DropdownMenuItem<String>>().having(
+                    (item) => item.enabled,
+                    'enabled',
+                    isTrue,
+                ),
+            ),
+        );
     });
 
     testWidgets('разрешённый перевод Наличные → Основной сохраняется',

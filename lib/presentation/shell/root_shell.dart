@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:treasurer/l10n/generated/app_localizations.dart';
@@ -8,6 +9,16 @@ import '../screens/dashboard/dashboard_screen.dart';
 import '../screens/history/history_screen.dart';
 import '../screens/settings/settings_screen.dart';
 import '../widgets/toast.dart';
+
+/// Прозрачные системные панели (замечание владельца от 28.12: панель
+/// навигации стала серой). Android 15+ рисует серую подложку под
+/// 3-кнопочной навигацией, если приложение не запросило прозрачность.
+const _systemOverlayStyle = SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    systemNavigationBarColor: Colors.transparent,
+    systemNavigationBarContrastEnforced: false,
+    systemNavigationBarIconBrightness: Brightness.light,
+);
 
 /// Корневой «каркас» приложения (PRD раздел 7): экраны переключаются
 /// нижней панелью навигации, плавающая кнопка «+» открывает быстрый ввод.
@@ -35,7 +46,11 @@ class _RootShellState extends State<RootShell> {
         // Связываем глобальные тосты с оверлеем и темой приложения.
         AppToast.bind(context);
         final AppLocalizations l10n = AppLocalizations.of(context)!;
-        return Scaffold(
+        // AnnotatedRegion: держим панели прозрачными на всех вкладках
+        // (иначе AppBar/переключение вкладок сбрасывает стиль).
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+            value: _systemOverlayStyle,
+            child: Scaffold(
             // SafeArea: контент не заходит под строку состояния (замечание
             // с тестового запуска на телефоне). Нижний отступ не нужен —
             // NavigationBar обрабатывается Scaffold'ом.
@@ -79,6 +94,7 @@ class _RootShellState extends State<RootShell> {
                     ),
                 ],
             ),
+        ),
         );
     }
 }

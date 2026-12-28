@@ -225,6 +225,7 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
     @override
     Widget build(BuildContext context) {
         final l10n = AppLocalizations.of(context)!;
+        final theme = Theme.of(context);
         // Riverpod 3: .value возвращает данные или null во время загрузки.
         final expenseCategories =
             ref.watch(expenseCategoriesProvider).value ?? const <Category>[];
@@ -311,22 +312,51 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                                         labelText: l10n.quickAddTransferFrom,
                                         border: const OutlineInputBorder(),
                                     ),
-                                    // Из основного счёта переводить нельзя (PRD 5.4).
-                                    items: accounts
-                                        .where(
-                                            (account) =>
-                                                account.kind !=
-                                                AccountKind.main,
-                                        )
-                                        .map(
-                                            (account) => DropdownMenuItem(
+                                    // Полный список, но Основной заблокирован:
+                                    // переводы из основного запрещены (PRD 5.4).
+                                    // Краш-ассерт «0 или 2+ item» исключён —
+                                    // выбранное значение всегда есть в списке.
+                                    items: [
+                                        for (final account in accounts)
+                                            DropdownMenuItem(
                                                 value: account.id,
-                                                child: Text(account.name),
+                                                enabled: account.kind !=
+                                                    AccountKind.main,
+                                                child: Text(
+                                                    account.name,
+                                                    style: account.kind ==
+                                                            AccountKind.main
+                                                        ? theme.textTheme
+                                                            .bodyLarge
+                                                            ?.copyWith(
+                                                            color: theme
+                                                                .disabledColor,
+                                                        )
+                                                        : null,
+                                                ),
                                             ),
-                                        )
-                                        .toList(),
-                                    onChanged: (value) =>
-                                        setState(() => _fromAccountId = value),
+                                    ],
+                                    onChanged: (value) {
+                                        if (value == null) return;
+                                        setState(() {
+                                            _fromAccountId = value;
+                                            // «На» не может совпасть с «Из» —
+                                            // подбираем другой получатель.
+                                            if (_toAccountId == value) {
+                                                _toAccountId = accounts
+                                                    .where((a) => a.id != value)
+                                                    .where((a) =>
+                                                        a.kind ==
+                                                        AccountKind.main)
+                                                    .firstOrNull
+                                                    ?.id ??
+                                                accounts
+                                                    .where((a) => a.id != value)
+                                                    .firstOrNull
+                                                    ?.id;
+                                            }
+                                        });
+                                    },
                                 ),
                                 const SizedBox(height: 12),
                                 DropdownButtonFormField<String>(
@@ -336,18 +366,29 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                                         labelText: l10n.quickAddTransferTo,
                                         border: const OutlineInputBorder(),
                                     ),
-                                    items: accounts
-                                        .where(
-                                            (account) =>
-                                                account.id != _fromAccountId,
-                                        )
-                                        .map(
-                                            (account) => DropdownMenuItem(
+                                    // Полный список; счёт-источник заблокирован
+                                    // («сам в себя» нельзя), значение всегда
+                                    // присутствует в списке — краш-ассерта нет.
+                                    items: [
+                                        for (final account in accounts)
+                                            DropdownMenuItem(
                                                 value: account.id,
-                                                child: Text(account.name),
+                                                enabled: account.id !=
+                                                    _fromAccountId,
+                                                child: Text(
+                                                    account.name,
+                                                    style: account.id ==
+                                                            _fromAccountId
+                                                        ? theme.textTheme
+                                                            .bodyLarge
+                                                            ?.copyWith(
+                                                            color: theme
+                                                                .disabledColor,
+                                                        )
+                                                        : null,
+                                                ),
                                             ),
-                                        )
-                                        .toList(),
+                                    ],
                                     onChanged: (value) =>
                                         setState(() => _toAccountId = value),
                                 ),
