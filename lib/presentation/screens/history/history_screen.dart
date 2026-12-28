@@ -13,6 +13,7 @@ import '../../providers/catalog_providers.dart';
 import '../../providers/dashboard_provider.dart';
 import '../../providers/history_provider.dart';
 import '../../providers/usecases_providers.dart';
+import '../../widgets/accrual_label.dart';
 import '../../quick_add/quick_add_sheet.dart';
 import '../../widgets/toast.dart';
 
@@ -315,11 +316,9 @@ class _HistoryList extends ConsumerWidget {
                                             color: Colors.teal,
                                         ),
                                         title: Text(l10n.opTypeAccrual),
-                                        subtitle: Text(formatDayMonth(
-                                            DateTime.fromMillisecondsSinceEpoch(
-                                                accrual.dateMs,
-                                            ),
-                                        )),
+                                        subtitle: Text(
+                                            accrualSubtitle(l10n, accrual),
+                                        ),
                                         trailing: Text(
                                             '+${formatMinor(accrual.amountMinor)}',
                                             style: theme.textTheme.titleSmall,

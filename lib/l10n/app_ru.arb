@@ -62,6 +62,14 @@
     "opTypeIncome": "Доход",
     "opTypeTransfer": "Перевод",
     "opTypeAccrual": "Начисление",
+    "accrualPerDay": "{amount}/день",
+    "@accrualPerDay": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
 
     "historyFilters": "Фильтры",
     "historySearchHint": "Поиск по комментарию",

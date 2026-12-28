@@ -159,6 +159,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get opTypeAccrual => 'Начисление';
 
   @override
+  String accrualPerDay(String amount) {
+    return '$amount/день';
+  }
+
+  @override
   String get historyFilters => 'Фильтры';
 
   @override

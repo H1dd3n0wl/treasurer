@@ -29,6 +29,14 @@ bool isFutureLocalDate(DateTime date) =>
 String formatDayMonth(DateTime date) =>
     '${_twoDigits(date.day)}.${_twoDigits(date.month)}';
 
+/// «28.12 – 03.01» — диапазон дат для записей начислений (период);
+/// если начало и конец совпадают — одна дата «28.12».
+String formatDayMonthRange(DateTime start, DateTime end) {
+    final from = formatDayMonth(start);
+    final to = formatDayMonth(end);
+    return from == to ? from : '$from – $to';
+}
+
 /// «10.12.2026» — полная дата.
 String formatDate(DateTime date) =>
     '${formatDayMonth(date)}.${date.year}';

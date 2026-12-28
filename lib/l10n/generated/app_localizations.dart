@@ -385,6 +385,12 @@ abstract class AppLocalizations {
   /// **'Начисление'**
   String get opTypeAccrual;
 
+  /// No description provided for @accrualPerDay.
+  ///
+  /// In ru, this message translates to:
+  /// **'{amount}/день'**
+  String accrualPerDay(String amount);
+
   /// No description provided for @historyFilters.
   ///
   /// In ru, this message translates to:

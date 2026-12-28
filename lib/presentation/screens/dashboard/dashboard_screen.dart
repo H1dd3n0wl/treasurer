@@ -10,6 +10,7 @@ import 'package:treasurer/l10n/generated/app_localizations.dart';
 
 import '../../providers/catalog_providers.dart';
 import '../../providers/dashboard_provider.dart';
+import '../../widgets/accrual_label.dart';
 import '../../providers/history_provider.dart';
 import '../../providers/usecases_providers.dart';
 import '../../quick_add/set_rate_dialog.dart';
@@ -401,11 +402,15 @@ class _OperationTile extends StatelessWidget {
             OperationType.accrual => '+${formatMinor(operation.amountMinor)}',
             OperationType.transfer => '~${formatMinor(operation.amountMinor)}',
         };
-        final subtitle = operation.note == null
-            ? formatDayMonth(
-                DateTime.fromMillisecondsSinceEpoch(operation.dateMs),
-            )
-            : '${formatDayMonth(DateTime.fromMillisecondsSinceEpoch(operation.dateMs))} · ${operation.note}';
+        // Начисление — с явным периодом (решение владельца от 29.12),
+        // остальные — дата и комментарий.
+        final subtitle = operation.type == OperationType.accrual
+            ? accrualSubtitle(l10n, operation)
+            : operation.note == null
+                ? formatDayMonth(
+                    DateTime.fromMillisecondsSinceEpoch(operation.dateMs),
+                )
+                : '${formatDayMonth(DateTime.fromMillisecondsSinceEpoch(operation.dateMs))} · ${operation.note}';
 
         return ListTile(
             contentPadding: EdgeInsets.zero,
