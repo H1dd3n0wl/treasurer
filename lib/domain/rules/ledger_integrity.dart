@@ -1,6 +1,6 @@
-import '../entities/account.dart';
-import '../entities/operation.dart';
-import '../services/balance_calculator.dart';
+import 'package:treasurer/domain/entities/account.dart';
+import 'package:treasurer/domain/entities/operation.dart';
+import 'package:treasurer/domain/services/balance_calculator.dart';
 
 /// Нарушение целостности журнала: сальдо счёта ушло в минус.
 class LedgerViolation {

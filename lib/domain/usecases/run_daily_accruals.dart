@@ -1,12 +1,12 @@
 import 'package:uuid/uuid.dart';
 
-import '../../core/utils/dates.dart';
-import '../entities/daily_rate.dart';
-import '../entities/operation.dart';
-import '../repositories/accounts_repository.dart';
-import '../repositories/daily_rate_repository.dart';
-import '../repositories/settings_repository.dart';
-import '../repositories/transactions_repository.dart';
+import 'package:treasurer/core/utils/dates.dart';
+import 'package:treasurer/domain/entities/daily_rate.dart';
+import 'package:treasurer/domain/entities/operation.dart';
+import 'package:treasurer/domain/repositories/accounts_repository.dart';
+import 'package:treasurer/domain/repositories/daily_rate_repository.dart';
+import 'package:treasurer/domain/repositories/settings_repository.dart';
+import 'package:treasurer/domain/repositories/transactions_repository.dart';
 
 /// Итог выполнения начислений — для отображения в UI («+2100 за 3 дня»).
 class AccrualSummary {

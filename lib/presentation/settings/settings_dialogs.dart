@@ -10,11 +10,11 @@ import 'package:treasurer/domain/entities/account.dart';
 import 'package:treasurer/domain/entities/category.dart';
 import 'package:treasurer/l10n/generated/app_localizations.dart';
 
-import '../providers/repositories_providers.dart';
-import '../providers/settings_provider.dart';
-import '../providers/usecases_providers.dart';
-import '../widgets/color_palette.dart';
-import '../widgets/toast.dart';
+import 'package:treasurer/presentation/providers/repositories_providers.dart';
+import 'package:treasurer/presentation/providers/settings_provider.dart';
+import 'package:treasurer/presentation/providers/usecases_providers.dart';
+import 'package:treasurer/presentation/widgets/color_palette.dart';
+import 'package:treasurer/presentation/widgets/toast.dart';
 
 const _uuid = Uuid();
 
@@ -292,7 +292,6 @@ Future<void> showCategoryDialog(
     BuildContext context,
     WidgetRef ref, {
     Category? category,
-
     /// Тип новой категории при создании (решение владельца от 28.12:
     /// две кнопки вместо выбора вида в диалоге).
     CategoryKind? createKind,

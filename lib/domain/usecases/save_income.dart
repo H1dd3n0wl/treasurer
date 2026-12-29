@@ -1,12 +1,12 @@
 import 'package:uuid/uuid.dart';
 
-import '../../core/errors/domain_exception.dart';
-import '../../core/utils/dates.dart';
-import '../entities/category.dart';
-import '../entities/operation.dart';
-import '../repositories/accounts_repository.dart';
-import '../repositories/categories_repository.dart';
-import '../repositories/transactions_repository.dart';
+import 'package:treasurer/core/errors/domain_exception.dart';
+import 'package:treasurer/core/utils/dates.dart';
+import 'package:treasurer/domain/entities/category.dart';
+import 'package:treasurer/domain/entities/operation.dart';
+import 'package:treasurer/domain/repositories/accounts_repository.dart';
+import 'package:treasurer/domain/repositories/categories_repository.dart';
+import 'package:treasurer/domain/repositories/transactions_repository.dart';
 
 /// Сохранение дохода (PRD 5.3, 6.1). Дата не может быть в будущем.
 ///

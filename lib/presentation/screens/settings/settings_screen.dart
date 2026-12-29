@@ -3,9 +3,9 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:treasurer/l10n/generated/app_localizations.dart';
 
-import 'accounts_screen.dart';
-import 'application_settings_screen.dart';
-import 'categories_screen.dart';
+import 'package:treasurer/presentation/screens/settings/accounts_screen.dart';
+import 'package:treasurer/presentation/screens/settings/application_settings_screen.dart';
+import 'package:treasurer/presentation/screens/settings/categories_screen.dart';
 
 /// Экран «Настройки» — меню из трёх подэкранов (PRD 7.6; разграничение
 /// по решению владельца от 28.12): приложение / счета / категории.

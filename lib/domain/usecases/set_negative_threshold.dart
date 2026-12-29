@@ -1,5 +1,5 @@
-import '../../core/errors/domain_exception.dart';
-import '../repositories/settings_repository.dart';
+import 'package:treasurer/core/errors/domain_exception.dart';
+import 'package:treasurer/domain/repositories/settings_repository.dart';
 
 /// Установить допустимый минус (PRD 5.5): порог, ниже которого локальный
 /// баланс опускаться не следует. 0 — минус недопустим.

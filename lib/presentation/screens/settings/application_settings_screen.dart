@@ -12,13 +12,13 @@ import 'package:treasurer/core/utils/money.dart';
 import 'package:treasurer/domain/entities/app_theme_mode.dart';
 import 'package:treasurer/l10n/generated/app_localizations.dart';
 
-import '../../providers/repositories_providers.dart';
-import '../../providers/settings_provider.dart';
-import '../../providers/theme_mode_provider.dart';
-import '../../providers/usecases_providers.dart';
-import '../../quick_add/set_rate_dialog.dart';
-import '../../settings/settings_dialogs.dart';
-import '../../widgets/toast.dart';
+import 'package:treasurer/presentation/providers/repositories_providers.dart';
+import 'package:treasurer/presentation/providers/settings_provider.dart';
+import 'package:treasurer/presentation/providers/theme_mode_provider.dart';
+import 'package:treasurer/presentation/providers/usecases_providers.dart';
+import 'package:treasurer/presentation/quick_add/set_rate_dialog.dart';
+import 'package:treasurer/presentation/settings/settings_dialogs.dart';
+import 'package:treasurer/presentation/widgets/toast.dart';
 
 /// Подэкран «Настройки приложения»: тема, дневная норма, допустимый
 /// минус, уведомления, экспорт и бэкап (PRD 7.6, SPEC 8). Язык — в

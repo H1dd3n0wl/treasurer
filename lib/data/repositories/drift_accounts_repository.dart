@@ -4,8 +4,8 @@ import 'package:treasurer/core/errors/domain_exception.dart';
 import 'package:treasurer/domain/entities/account.dart';
 import 'package:treasurer/domain/repositories/accounts_repository.dart';
 
-import '../database/app_database.dart';
-import '../mappers.dart';
+import 'package:treasurer/data/database/app_database.dart';
+import 'package:treasurer/data/mappers.dart';
 
 /// Реализация AccountsRepository поверх drift (SPEC 5).
 class DriftAccountsRepository implements AccountsRepository {

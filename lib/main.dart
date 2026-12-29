@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:treasurer/data/notifications/notification_service.dart';
 
-import 'presentation/app.dart';
+import 'package:treasurer/presentation/app.dart';
 
 Future<void> main() async {
     WidgetsFlutterBinding.ensureInitialized();

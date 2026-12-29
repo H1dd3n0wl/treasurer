@@ -1,14 +1,14 @@
-import '../../core/errors/domain_exception.dart';
-import '../../core/utils/dates.dart';
-import '../../core/utils/money.dart';
-import '../entities/category.dart';
-import '../entities/operation.dart';
-import '../repositories/accounts_repository.dart';
-import '../repositories/categories_repository.dart';
-import '../repositories/transactions_repository.dart';
-import '../rules/ledger_integrity.dart';
-import '../rules/sufficient_funds.dart';
-import '../rules/transfer_rules.dart';
+import 'package:treasurer/core/errors/domain_exception.dart';
+import 'package:treasurer/core/utils/dates.dart';
+import 'package:treasurer/core/utils/money.dart';
+import 'package:treasurer/domain/entities/category.dart';
+import 'package:treasurer/domain/entities/operation.dart';
+import 'package:treasurer/domain/repositories/accounts_repository.dart';
+import 'package:treasurer/domain/repositories/categories_repository.dart';
+import 'package:treasurer/domain/repositories/transactions_repository.dart';
+import 'package:treasurer/domain/rules/ledger_integrity.dart';
+import 'package:treasurer/domain/rules/sufficient_funds.dart';
+import 'package:treasurer/domain/rules/transfer_rules.dart';
 
 /// Обновление существующей операции (PRD 6.1). Начисления изменять нельзя,
 /// дата не может быть в будущем, сальдо не-основного счёта не уходит в

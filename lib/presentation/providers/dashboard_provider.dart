@@ -5,8 +5,8 @@ import 'package:treasurer/domain/entities/balance_snapshot.dart';
 import 'package:treasurer/domain/entities/daily_rate.dart';
 import 'package:treasurer/domain/entities/operation.dart';
 
-import 'repositories_providers.dart';
-import 'usecases_providers.dart';
+import 'package:treasurer/presentation/providers/repositories_providers.dart';
+import 'package:treasurer/presentation/providers/usecases_providers.dart';
 
 /// Данные дашборда одной загрузкой (PRD 7.1).
 class DashboardData {

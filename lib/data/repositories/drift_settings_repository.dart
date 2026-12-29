@@ -2,7 +2,7 @@ import 'package:treasurer/core/utils/dates.dart';
 import 'package:treasurer/domain/entities/app_theme_mode.dart';
 import 'package:treasurer/domain/repositories/settings_repository.dart';
 
-import '../database/app_database.dart';
+import 'package:treasurer/data/database/app_database.dart';
 
 /// Реализация SettingsRepository поверх key-value таблицы (SPEC 5).
 /// Значения хранятся строками; здесь — типизация и значения по умолчанию.

@@ -1,8 +1,8 @@
-import '../../core/errors/domain_exception.dart';
-import '../../core/utils/dates.dart';
-import '../entities/account.dart';
-import '../entities/balance_snapshot.dart';
-import '../entities/operation.dart';
+import 'package:treasurer/core/errors/domain_exception.dart';
+import 'package:treasurer/core/utils/dates.dart';
+import 'package:treasurer/domain/entities/account.dart';
+import 'package:treasurer/domain/entities/balance_snapshot.dart';
+import 'package:treasurer/domain/entities/operation.dart';
 
 /// Чистые формулы балансов (PRD 5.6, SPEC 4.1). Без Flutter и БД —
 /// только входные данные, поэтому легко тестируется.

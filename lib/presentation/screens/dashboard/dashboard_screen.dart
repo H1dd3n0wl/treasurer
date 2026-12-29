@@ -8,13 +8,13 @@ import 'package:treasurer/domain/entities/account.dart';
 import 'package:treasurer/domain/entities/operation.dart';
 import 'package:treasurer/l10n/generated/app_localizations.dart';
 
-import '../../providers/catalog_providers.dart';
-import '../../providers/dashboard_provider.dart';
-import '../../widgets/accrual_label.dart';
-import '../../providers/history_provider.dart';
-import '../../providers/usecases_providers.dart';
-import '../../quick_add/set_rate_dialog.dart';
-import '../../widgets/toast.dart';
+import 'package:treasurer/presentation/providers/catalog_providers.dart';
+import 'package:treasurer/presentation/providers/dashboard_provider.dart';
+import 'package:treasurer/presentation/widgets/accrual_label.dart';
+import 'package:treasurer/presentation/providers/history_provider.dart';
+import 'package:treasurer/presentation/providers/usecases_providers.dart';
+import 'package:treasurer/presentation/quick_add/set_rate_dialog.dart';
+import 'package:treasurer/presentation/widgets/toast.dart';
 
 /// Главный экран (PRD 7.1): локальный баланс, норма, буфер, итоги
 /// и последние операции.

@@ -4,10 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:treasurer/domain/entities/account.dart';
 import 'package:treasurer/l10n/generated/app_localizations.dart';
 
-import '../../providers/catalog_providers.dart';
-import '../../providers/repositories_providers.dart';
-import '../../providers/settings_provider.dart';
-import '../../settings/settings_dialogs.dart';
+import 'package:treasurer/presentation/providers/catalog_providers.dart';
+import 'package:treasurer/presentation/providers/repositories_providers.dart';
+import 'package:treasurer/presentation/providers/settings_provider.dart';
+import 'package:treasurer/presentation/settings/settings_dialogs.dart';
 
 /// Подэкран «Счета»: список с перетаскиванием (порядок сохраняется),
 /// добавление, переименование/цвет, удаление (PRD 6.2).

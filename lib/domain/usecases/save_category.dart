@@ -1,9 +1,9 @@
 import 'package:uuid/uuid.dart';
 
-import '../../core/errors/domain_exception.dart';
-import '../entities/category.dart';
-import '../repositories/categories_repository.dart';
-import '../repositories/transactions_repository.dart';
+import 'package:treasurer/core/errors/domain_exception.dart';
+import 'package:treasurer/domain/entities/category.dart';
+import 'package:treasurer/domain/repositories/categories_repository.dart';
+import 'package:treasurer/domain/repositories/transactions_repository.dart';
 
 /// Сохранение категории: создание с проверкой уникальности имени,
 /// «воскрешение» удалённой категории с тем же именем и правка

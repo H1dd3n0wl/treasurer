@@ -1,4 +1,4 @@
-import '../app_database.dart';
+import 'package:treasurer/data/database/app_database.dart';
 
 /// DAO для key-value настроек приложения (SPEC 3.2).
 ///

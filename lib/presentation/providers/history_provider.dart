@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart' show DateTimeRange;
 import 'package:treasurer/core/utils/dates.dart';
 import 'package:treasurer/domain/entities/operation.dart';
 
-import 'repositories_providers.dart';
+import 'package:treasurer/presentation/providers/repositories_providers.dart';
 
 /// Все живые операции — единый источник для истории (PRD 7.2).
 /// После мутаций инвалидируется.

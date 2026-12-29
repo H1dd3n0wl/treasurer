@@ -1,4 +1,4 @@
-import '../entities/account.dart';
+import 'package:treasurer/domain/entities/account.dart';
 
 /// Правила переводов (PRD 5.4, SPEC 3.4):
 /// - переводы ИЗ основного счёта запрещены полностью (замечание владельца

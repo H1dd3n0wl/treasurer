@@ -1,13 +1,13 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
-import 'daos/accounts_dao.dart';
-import 'daos/categories_dao.dart';
-import 'daos/daily_rate_dao.dart';
-import 'daos/settings_dao.dart';
-import 'daos/transactions_dao.dart';
-import 'seed.dart';
-import 'tables.dart';
+import 'package:treasurer/data/database/daos/accounts_dao.dart';
+import 'package:treasurer/data/database/daos/categories_dao.dart';
+import 'package:treasurer/data/database/daos/daily_rate_dao.dart';
+import 'package:treasurer/data/database/daos/settings_dao.dart';
+import 'package:treasurer/data/database/daos/transactions_dao.dart';
+import 'package:treasurer/data/database/seed.dart';
+import 'package:treasurer/data/database/tables.dart';
 
 part 'app_database.g.dart';
 

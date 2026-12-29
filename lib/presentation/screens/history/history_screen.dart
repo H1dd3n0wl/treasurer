@@ -9,13 +9,13 @@ import 'package:treasurer/domain/entities/category.dart';
 import 'package:treasurer/domain/entities/operation.dart';
 import 'package:treasurer/l10n/generated/app_localizations.dart';
 
-import '../../providers/catalog_providers.dart';
-import '../../providers/dashboard_provider.dart';
-import '../../providers/history_provider.dart';
-import '../../providers/usecases_providers.dart';
-import '../../widgets/accrual_label.dart';
-import '../../quick_add/quick_add_sheet.dart';
-import '../../widgets/toast.dart';
+import 'package:treasurer/presentation/providers/catalog_providers.dart';
+import 'package:treasurer/presentation/providers/dashboard_provider.dart';
+import 'package:treasurer/presentation/providers/history_provider.dart';
+import 'package:treasurer/presentation/providers/usecases_providers.dart';
+import 'package:treasurer/presentation/widgets/accrual_label.dart';
+import 'package:treasurer/presentation/quick_add/quick_add_sheet.dart';
+import 'package:treasurer/presentation/widgets/toast.dart';
 
 /// История операций (PRD 7.2): группы по дням с итогом расходов,
 /// начисления — отдельной свёрнутой секцией; фильтры и поиск.

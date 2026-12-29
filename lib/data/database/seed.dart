@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
-import 'app_database.dart';
+import 'package:treasurer/data/database/app_database.dart';
 
 /// Стартовые данные при первом запуске приложения (SPEC 7).
 ///

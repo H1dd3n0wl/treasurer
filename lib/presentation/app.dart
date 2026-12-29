@@ -8,8 +8,8 @@ import 'package:treasurer/core/theme.dart';
 import 'package:treasurer/domain/entities/app_theme_mode.dart';
 import 'package:treasurer/l10n/generated/app_localizations.dart';
 
-import 'providers/theme_mode_provider.dart';
-import 'shell/root_shell.dart';
+import 'package:treasurer/presentation/providers/theme_mode_provider.dart';
+import 'package:treasurer/presentation/shell/root_shell.dart';
 
 /// Корневой виджет приложения: тема, локализация и стартовый экран.
 class TreasurerApp extends ConsumerWidget {

@@ -8,8 +8,8 @@ import 'package:treasurer/data/repositories/drift_settings_repository.dart';
 import 'package:treasurer/domain/repositories/backup_repository.dart';
 import 'package:treasurer/domain/repositories/transactions_repository.dart';
 
-import '../export/csv_exporter.dart';
-import '../export/json_backup_codec.dart';
+import 'package:treasurer/data/export/csv_exporter.dart';
+import 'package:treasurer/data/export/json_backup_codec.dart';
 
 /// Реализация экспорта и бэкапа поверх drift + файловой системы (SPEC 8).
 class DriftBackupRepository implements BackupRepository {

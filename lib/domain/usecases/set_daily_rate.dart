@@ -1,5 +1,5 @@
-import '../../core/errors/domain_exception.dart';
-import '../repositories/daily_rate_repository.dart';
+import 'package:treasurer/core/errors/domain_exception.dart';
+import 'package:treasurer/domain/repositories/daily_rate_repository.dart';
 
 /// Установить дневную норму (PRD 5.1, SPEC 4.2).
 /// Новая норма действует с effectiveFrom (по умолчанию — с сегодняшнего дня);

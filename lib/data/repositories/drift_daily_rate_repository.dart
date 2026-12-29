@@ -4,8 +4,8 @@ import 'package:treasurer/core/utils/dates.dart';
 import 'package:treasurer/domain/entities/daily_rate.dart';
 import 'package:treasurer/domain/repositories/daily_rate_repository.dart';
 
-import '../database/app_database.dart';
-import '../mappers.dart';
+import 'package:treasurer/data/database/app_database.dart';
+import 'package:treasurer/data/mappers.dart';
 
 /// Реализация DailyRateRepository поверх drift (SPEC 5).
 class DriftDailyRateRepository implements DailyRateRepository {

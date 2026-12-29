@@ -9,9 +9,9 @@ import 'package:treasurer/core/utils/money.dart';
 import 'package:treasurer/domain/entities/category.dart';
 import 'package:treasurer/l10n/generated/app_localizations.dart';
 
-import '../../providers/analytics_provider.dart';
-import '../../providers/catalog_providers.dart';
-import '../../providers/history_provider.dart';
+import 'package:treasurer/presentation/providers/analytics_provider.dart';
+import 'package:treasurer/presentation/providers/catalog_providers.dart';
+import 'package:treasurer/presentation/providers/history_provider.dart';
 
 /// Экран «Аналитика» (PRD 7.5): круговая по категориям, динамика по
 /// месяцам, сравнение периодов и топ операций.

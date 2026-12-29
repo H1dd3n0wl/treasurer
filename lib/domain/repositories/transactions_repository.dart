@@ -1,4 +1,4 @@
-import '../entities/operation.dart';
+import 'package:treasurer/domain/entities/operation.dart';
 
 /// Доступ к журналу операций. Реализация поверх drift — этап 4 (SPEC 5).
 abstract interface class TransactionsRepository {

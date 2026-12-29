@@ -5,10 +5,10 @@ import 'package:treasurer/domain/entities/app_theme_mode.dart';
 import 'package:treasurer/domain/entities/category.dart';
 import 'package:treasurer/domain/entities/daily_rate.dart';
 
-import 'catalog_providers.dart';
-import 'dashboard_provider.dart';
-import 'history_provider.dart';
-import 'repositories_providers.dart';
+import 'package:treasurer/presentation/providers/catalog_providers.dart';
+import 'package:treasurer/presentation/providers/dashboard_provider.dart';
+import 'package:treasurer/presentation/providers/history_provider.dart';
+import 'package:treasurer/presentation/providers/repositories_providers.dart';
 
 /// Данные экрана настроек (PRD 7.6) одной загрузкой.
 class SettingsData {

@@ -11,11 +11,11 @@ import 'package:treasurer/domain/entities/category.dart';
 import 'package:treasurer/domain/entities/operation.dart';
 import 'package:treasurer/l10n/generated/app_localizations.dart';
 
-import '../providers/catalog_providers.dart';
-import '../providers/dashboard_provider.dart';
-import '../providers/history_provider.dart';
-import '../providers/usecases_providers.dart';
-import '../widgets/toast.dart';
+import 'package:treasurer/presentation/providers/catalog_providers.dart';
+import 'package:treasurer/presentation/providers/dashboard_provider.dart';
+import 'package:treasurer/presentation/providers/history_provider.dart';
+import 'package:treasurer/presentation/providers/usecases_providers.dart';
+import 'package:treasurer/presentation/widgets/toast.dart';
 
 /// Форма быстрого ввода операции (PRD 7.3): расход / доход / перевод
 /// за 2–3 касания. С [initial] — редактирование существующей операции.
@@ -232,7 +232,6 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
         final incomeCategories =
             ref.watch(incomeCategoriesProvider).value ?? const <Category>[];
         final accounts = ref.watch(liveAccountsProvider).value ?? const <Account>[];
-
 
         final categories = _type == OperationType.expense
             ? expenseCategories

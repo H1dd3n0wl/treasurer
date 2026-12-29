@@ -3,12 +3,12 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:treasurer/l10n/generated/app_localizations.dart';
 
-import '../quick_add/quick_add_sheet.dart';
-import '../screens/analytics/analytics_screen.dart';
-import '../screens/dashboard/dashboard_screen.dart';
-import '../screens/history/history_screen.dart';
-import '../screens/settings/settings_screen.dart';
-import '../widgets/toast.dart';
+import 'package:treasurer/presentation/quick_add/quick_add_sheet.dart';
+import 'package:treasurer/presentation/screens/analytics/analytics_screen.dart';
+import 'package:treasurer/presentation/screens/dashboard/dashboard_screen.dart';
+import 'package:treasurer/presentation/screens/history/history_screen.dart';
+import 'package:treasurer/presentation/screens/settings/settings_screen.dart';
+import 'package:treasurer/presentation/widgets/toast.dart';
 
 /// Прозрачные системные панели (замечание владельца от 28.12: панель
 /// навигации стала серой). Android 15+ рисует серую подложку под

@@ -3,7 +3,7 @@ import 'package:treasurer/domain/entities/category.dart';
 import 'package:treasurer/domain/entities/daily_rate.dart';
 import 'package:treasurer/domain/entities/operation.dart';
 
-import 'database/app_database.dart';
+import 'package:treasurer/data/database/app_database.dart';
 
 /// Преобразование строк БД (drift) в доменные сущности.
 /// Единственное место, где встречаются оба мира — строки drift и домен (SPEC 2).

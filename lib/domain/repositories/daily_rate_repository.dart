@@ -1,4 +1,4 @@
-import '../entities/daily_rate.dart';
+import 'package:treasurer/domain/entities/daily_rate.dart';
 
 /// Доступ к истории дневной нормы. Реализация поверх drift — этап 4 (SPEC 5).
 abstract interface class DailyRateRepository {

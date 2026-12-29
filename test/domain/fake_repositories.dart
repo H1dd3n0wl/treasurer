@@ -240,7 +240,8 @@ class FakeDailyRateRepository implements DailyRateRepository {
     }
 }
 
-class FakeSettingsRepository implements SettingsRepository {    int negativeThresholdMinor = 0;
+class FakeSettingsRepository implements SettingsRepository {
+    int negativeThresholdMinor = 0;
     bool notificationsEnabled = true;
     DateTime? lastNegativeAlertDay;
     DateTime? accrualStartDate;

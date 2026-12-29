@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:treasurer/domain/entities/account.dart';
 import 'package:treasurer/domain/entities/category.dart';
 
-import 'repositories_providers.dart';
+import 'package:treasurer/presentation/providers/repositories_providers.dart';
 
 /// Провайдеры-справочники для форм ввода: категории и счета.
 

@@ -4,8 +4,8 @@ import 'package:treasurer/core/utils/dates.dart';
 import 'package:treasurer/domain/entities/operation.dart';
 import 'package:treasurer/domain/repositories/transactions_repository.dart';
 
-import '../database/app_database.dart';
-import '../mappers.dart';
+import 'package:treasurer/data/database/app_database.dart';
+import 'package:treasurer/data/mappers.dart';
 
 /// Реализация TransactionsRepository поверх drift (SPEC 5).
 class DriftTransactionsRepository implements TransactionsRepository {

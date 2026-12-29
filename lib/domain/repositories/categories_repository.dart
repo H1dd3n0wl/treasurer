@@ -1,4 +1,4 @@
-import '../entities/category.dart';
+import 'package:treasurer/domain/entities/category.dart';
 
 /// Доступ к категориям. Реализация поверх drift — этап 4 (SPEC 5).
 abstract interface class CategoriesRepository {

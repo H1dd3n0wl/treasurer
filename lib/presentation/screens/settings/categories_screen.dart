@@ -5,8 +5,8 @@ import 'package:treasurer/domain/entities/category.dart';
 
 import 'package:treasurer/l10n/generated/app_localizations.dart';
 
-import '../../providers/catalog_providers.dart';
-import '../../settings/settings_dialogs.dart';
+import 'package:treasurer/presentation/providers/catalog_providers.dart';
+import 'package:treasurer/presentation/settings/settings_dialogs.dart';
 
 /// Подэкран «Категории»: список, добавление с выбором типа и цвета,
 /// правка и удаление своих; встроенные — правка/скрытие (PRD 6.3).

@@ -8,8 +8,8 @@ import 'package:treasurer/domain/entities/category.dart';
 import 'package:treasurer/domain/entities/operation.dart';
 import 'package:treasurer/domain/services/balance_calculator.dart';
 
-import 'catalog_providers.dart';
-import 'history_provider.dart';
+import 'package:treasurer/presentation/providers/catalog_providers.dart';
+import 'package:treasurer/presentation/providers/history_provider.dart';
 
 /// Фильтры аналитики: null-период = текущий месяц (PRD 7.5).
 class AnalyticsFilters {

@@ -1,4 +1,4 @@
-import '../repositories/backup_repository.dart';
+import 'package:treasurer/domain/repositories/backup_repository.dart';
 
 /// Экспорт операций в CSV (PRD 6.5, SPEC 8.1).
 class ExportCsv {

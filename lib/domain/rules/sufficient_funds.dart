@@ -1,10 +1,10 @@
 import '../../../core/utils/money.dart';
-import '../../core/errors/domain_exception.dart';
-import '../entities/account.dart';
-import '../entities/operation.dart';
-import '../repositories/accounts_repository.dart';
-import '../repositories/transactions_repository.dart';
-import '../services/balance_calculator.dart';
+import 'package:treasurer/core/errors/domain_exception.dart';
+import 'package:treasurer/domain/entities/account.dart';
+import 'package:treasurer/domain/entities/operation.dart';
+import 'package:treasurer/domain/repositories/accounts_repository.dart';
+import 'package:treasurer/domain/repositories/transactions_repository.dart';
+import 'package:treasurer/domain/services/balance_calculator.dart';
 
 /// Доменное исключение «недостаточно денег».
 class InsufficientFundsException extends DomainException {

@@ -15,7 +15,7 @@ import 'package:treasurer/domain/repositories/daily_rate_repository.dart';
 import 'package:treasurer/domain/repositories/settings_repository.dart';
 import 'package:treasurer/domain/repositories/transactions_repository.dart';
 
-import 'database_provider.dart';
+import 'package:treasurer/presentation/providers/database_provider.dart';
 
 /// DI-провайдеры репозиториев: домен зависит только от интерфейсов,
 /// здесь подставляются drift-реализации (SPEC 2, 6).

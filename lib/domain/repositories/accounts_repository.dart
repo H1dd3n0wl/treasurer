@@ -1,4 +1,4 @@
-import '../entities/account.dart';
+import 'package:treasurer/domain/entities/account.dart';
 
 /// Доступ к счетам. Реализация поверх drift — этап 4 (SPEC 5).
 abstract interface class AccountsRepository {

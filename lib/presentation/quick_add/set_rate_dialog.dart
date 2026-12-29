@@ -7,11 +7,11 @@ import 'package:treasurer/core/errors/domain_exception.dart';
 import 'package:treasurer/core/utils/money.dart';
 import 'package:treasurer/l10n/generated/app_localizations.dart';
 
-import '../providers/dashboard_provider.dart';
-import '../providers/history_provider.dart';
-import '../providers/settings_provider.dart';
-import '../providers/usecases_providers.dart';
-import '../widgets/toast.dart';
+import 'package:treasurer/presentation/providers/dashboard_provider.dart';
+import 'package:treasurer/presentation/providers/history_provider.dart';
+import 'package:treasurer/presentation/providers/settings_provider.dart';
+import 'package:treasurer/presentation/providers/usecases_providers.dart';
+import 'package:treasurer/presentation/widgets/toast.dart';
 
 /// Диалог установки дневной нормы (PRD 7.4, 7.6).
 /// Новая норма действует с сегодняшнего дня, история сохраняется.

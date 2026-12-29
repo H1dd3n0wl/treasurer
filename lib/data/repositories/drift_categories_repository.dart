@@ -3,8 +3,8 @@ import 'package:drift/drift.dart';
 import 'package:treasurer/domain/entities/category.dart';
 import 'package:treasurer/domain/repositories/categories_repository.dart';
 
-import '../database/app_database.dart';
-import '../mappers.dart';
+import 'package:treasurer/data/database/app_database.dart';
+import 'package:treasurer/data/mappers.dart';
 
 /// Реализация CategoriesRepository поверх drift (SPEC 5).
 class DriftCategoriesRepository implements CategoriesRepository {

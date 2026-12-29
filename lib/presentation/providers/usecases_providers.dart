@@ -12,8 +12,8 @@ import 'package:treasurer/domain/usecases/save_transfer.dart';
 import 'package:treasurer/domain/usecases/set_daily_rate.dart';
 import 'package:treasurer/domain/usecases/set_negative_threshold.dart';
 
-import 'notifications_providers.dart';
-import 'repositories_providers.dart';
+import 'package:treasurer/presentation/providers/notifications_providers.dart';
+import 'package:treasurer/presentation/providers/repositories_providers.dart';
 
 /// DI-провайдеры usecases (SPEC 5).
 final runDailyAccrualsProvider = Provider<RunDailyAccruals>(
