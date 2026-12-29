@@ -1,10 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:path_provider/path_provider.dart';
-
+import 'package:treasurer/core/utils/dates.dart';
 import 'package:treasurer/core/utils/money.dart';
 import 'package:treasurer/domain/entities/operation.dart';
+
+import 'export_files.dart';
 
 /// Формирование CSV-файла операций (PRD 6.5, SPEC 8.1):
 /// разделитель «;», десятичная запятая, UTF-8 с BOM (совместимость с Excel),
@@ -39,8 +40,6 @@ class CsvExporter {
         return clean;
     }
 
-    String _pad(int value) => value.toString().padLeft(2, '0');
-
     /// Строит содержимое CSV. [accountNames]/[categoryNames] включают
     /// удалённые сущности — старые операции сохраняют имена.
     String build({
@@ -52,8 +51,8 @@ class CsvExporter {
         for (final op in operations) {
             final date = DateTime.fromMillisecondsSinceEpoch(op.dateMs);
             final dateText =
-                '${date.year}-${_pad(date.month)}-${_pad(date.day)} '
-                '${_pad(date.hour)}:${_pad(date.minute)}';
+                '${date.year}-${twoDigits(date.month)}-${twoDigits(date.day)} '
+                '${twoDigits(date.hour)}:${twoDigits(date.minute)}';
             final amount = formatMinor(op.amountMinor);
             final category = op.categoryId == null
                 ? ''
@@ -73,27 +72,15 @@ class CsvExporter {
         return buffer.toString();
     }
 
-    /// Каталог экспорта (SPEC 8.1): предпочтительно внешнее хранилище
-    /// приложения (`Android/data/<pkg>/files/exports`) — оно видно
-    /// в файловом менеджере; на других платформах — documents.
-    Future<Directory> exportsDirectory() async {
-        final dirs = await getExternalStorageDirectories();
-        final base =
-            (dirs != null && dirs.isNotEmpty) ? dirs.first : await getApplicationDocumentsDirectory();
-        final dir = Directory('${base.path}${Platform.pathSeparator}exports');
-        if (!dir.existsSync()) {
-            dir.createSync(recursive: true);
-        }
-        return dir;
-    }
-
     /// Записывает CSV в файл с меткой времени; возвращает полный путь.
     /// BOM уже входит в [content] первым символом.
     Future<String> write(String content, {DateTime? at}) async {
         final moment = at ?? DateTime.now();
-        final fileName = 'treasurer_'
-            '${moment.year}-${_pad(moment.month)}-${_pad(moment.day)}'
-            '_${_pad(moment.hour)}${_pad(moment.minute)}.csv';
+        final fileName = timestampedFileName(
+            prefix: 'treasurer',
+            at: moment,
+            extension: 'csv',
+        );
         final dir = await exportsDirectory();
         final file = File('${dir.path}${Platform.pathSeparator}$fileName');
         await file.writeAsString(content, encoding: utf8);

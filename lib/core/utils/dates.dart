@@ -27,7 +27,7 @@ bool isFutureLocalDate(DateTime date) =>
 
 /// «10.12» — короткая дата для списков операций.
 String formatDayMonth(DateTime date) =>
-    '${_twoDigits(date.day)}.${_twoDigits(date.month)}';
+    '${twoDigits(date.day)}.${twoDigits(date.month)}';
 
 /// «28.12 – 03.01» — диапазон дат для записей начислений (период);
 /// если начало и конец совпадают — одна дата «28.12».
@@ -41,4 +41,5 @@ String formatDayMonthRange(DateTime start, DateTime end) {
 String formatDate(DateTime date) =>
     '${formatDayMonth(date)}.${date.year}';
 
-String _twoDigits(int value) => value.toString().padLeft(2, '0');
+/// Двузначное число с ведущим нулём («07»).
+String twoDigits(int value) => value.toString().padLeft(2, '0');

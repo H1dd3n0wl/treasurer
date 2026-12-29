@@ -9,6 +9,7 @@ import 'package:treasurer/domain/repositories/backup_repository.dart';
 import 'package:treasurer/domain/repositories/transactions_repository.dart';
 
 import 'package:treasurer/data/export/csv_exporter.dart';
+import 'package:treasurer/data/export/export_files.dart';
 import 'package:treasurer/data/export/json_backup_codec.dart';
 
 /// Реализация экспорта и бэкапа поверх drift + файловой системы (SPEC 8).
@@ -42,7 +43,11 @@ class DriftBackupRepository implements BackupRepository {
         final json = await collectBackupData();
 
         final dir = await exportsDirectory();
-        final fileName = backupFileName(DateTime.now());
+        final fileName = timestampedFileName(
+            prefix: 'treasurer_backup',
+            at: DateTime.now(),
+            extension: 'json',
+        );
         final file = File('${dir.path}${Platform.pathSeparator}$fileName');
         await file.writeAsString(_codec.encode(json), encoding: utf8);
         return file.path;

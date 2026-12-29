@@ -1,12 +1,10 @@
 import 'dart:convert';
-import 'dart:io';
-
-import 'package:path_provider/path_provider.dart';
 
 import 'package:treasurer/data/database/app_database.dart';
 
 /// Сборка и разбор JSON-бэкапа (PRD 6.5, SPEC 8.2).
 /// Ключи в JSON совпадают с полями таблиц SPEC 3.2 (snake_case).
+/// Чистый кодек: файловая запись — в export_files.dart / репозитории.
 class JsonBackupCodec {
     const JsonBackupCodec();
 
@@ -92,23 +90,3 @@ class JsonBackupCodec {
         'updatedAt': r.updatedAt,
     };
 }
-
-/// Каталог экспорта (SPEC 8.1): внешнее хранилище приложения, если
-/// доступно (видно в файловом менеджере), иначе — documents.
-Future<Directory> exportsDirectory() async {
-    final dirs = await getExternalStorageDirectories();
-    final base =
-        (dirs != null && dirs.isNotEmpty) ? dirs.first : await getApplicationDocumentsDirectory();
-    final dir = Directory('${base.path}${Platform.pathSeparator}exports');
-    if (!dir.existsSync()) {
-        dir.createSync(recursive: true);
-    }
-    return dir;
-}
-
-String _pad(int value) => value.toString().padLeft(2, '0');
-
-/// Имя файла бэкапа: treasurer_backup_YYYY-MM-DD_HHmm.json (SPEC 8.2).
-String backupFileName(DateTime at) => 'treasurer_backup_'
-    '${at.year}-${_pad(at.month)}-${_pad(at.day)}'
-    '_${_pad(at.hour)}${_pad(at.minute)}.json';
