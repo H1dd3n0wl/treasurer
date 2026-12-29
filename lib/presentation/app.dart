@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' as cupertino_ui;
 import 'package:flutter_localizations/flutter_localizations.dart'
     as flutter_localizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -37,7 +38,8 @@ class TreasurerApp extends ConsumerWidget {
                 // ignore: deprecated_member_use
                 flutter_localizations.GlobalMaterialLocalizations.delegate,
                 flutter_localizations.GlobalWidgetsLocalizations.delegate,
-                flutter_localizations.GlobalCupertinoLocalizations.delegate,
+                // cupertino_ui: недепрекейтед источник Cupertino-локализаций.
+                cupertino_ui.GlobalCupertinoLocalizations.delegate,
             ],
             supportedLocales: AppLocalizations.supportedLocales,
             home: const RootShell(),
