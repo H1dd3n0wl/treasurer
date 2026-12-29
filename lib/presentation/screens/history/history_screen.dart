@@ -71,32 +71,37 @@ class HistoryScreen extends ConsumerWidget {
                           label: Text(l10n.historyTypeAll),
                           selected: filters.type == null,
                           onSelected: (_) =>
-                              ref.read(historyFiltersProvider.notifier).state =
-                                  filters.copyWith(clearType: true),
+                              _setType(ref, filters, liveCategories, null),
                         ),
                         ChoiceChip(
                           label: Text(l10n.quickAddTypeExpense),
                           selected: filters.type == OperationType.expense,
-                          onSelected: (_) =>
-                              ref.read(historyFiltersProvider.notifier).state =
-                                  filters.copyWith(type: OperationType.expense),
+                          onSelected: (_) => _setType(
+                            ref,
+                            filters,
+                            liveCategories,
+                            OperationType.expense,
+                          ),
                         ),
                         ChoiceChip(
                           label: Text(l10n.quickAddTypeIncome),
                           selected: filters.type == OperationType.income,
-                          onSelected: (_) =>
-                              ref.read(historyFiltersProvider.notifier).state =
-                                  filters.copyWith(type: OperationType.income),
+                          onSelected: (_) => _setType(
+                            ref,
+                            filters,
+                            liveCategories,
+                            OperationType.income,
+                          ),
                         ),
                         ChoiceChip(
                           label: Text(l10n.quickAddTypeTransfer),
                           selected: filters.type == OperationType.transfer,
-                          onSelected: (_) =>
-                              ref
-                                  .read(historyFiltersProvider.notifier)
-                                  .state = filters.copyWith(
-                                type: OperationType.transfer,
-                              ),
+                          onSelected: (_) => _setType(
+                            ref,
+                            filters,
+                            liveCategories,
+                            OperationType.transfer,
+                          ),
                         ),
                       ],
                     ),
@@ -128,42 +133,58 @@ class HistoryScreen extends ConsumerWidget {
                           ),
                     ),
                     const SizedBox(height: 12),
-                    DropdownButtonFormField<String?>(
-                      initialValue: filters.categoryId,
-                      decoration: InputDecoration(
-                        labelText: l10n.historyAllCategories,
-                        border: const OutlineInputBorder(),
-                        isDense: true,
-                      ),
-                      items: [
-                        DropdownMenuItem<String?>(
-                          value: null,
-                          child: Text(l10n.historyTypeAll),
+                    // У переводов категорий нет (решение владельца
+                    // от 29.12) — поле скрывается целиком.
+                    if (filters.type != OperationType.transfer)
+                      DropdownButtonFormField<String?>(
+                        initialValue: filters.categoryId,
+                        decoration: InputDecoration(
+                          labelText: l10n.historyAllCategories,
+                          border: const OutlineInputBorder(),
+                          isDense: true,
                         ),
-                        // Заголовки секций: сразу
-                        // видно, что расходное, а что
-                        // доходное (замечание
-                        // владельца от 29.12).
-                        _categoryHeader(theme, l10n.categoryKindExpense),
-                        for (final category in liveCategories.where(
-                          (category) => category.kind == CategoryKind.expense,
-                        ))
-                          _categoryItem(category),
-                        _categoryHeader(theme, l10n.categoryKindIncome),
-                        for (final category in liveCategories.where(
-                          (category) => category.kind == CategoryKind.income,
-                        ))
-                          _categoryItem(category),
-                      ],
-                      onChanged: (value) =>
-                          ref
-                              .read(historyFiltersProvider.notifier)
-                              .state = filters.copyWith(
-                            categoryId: value,
-                            clearCategory: value == null,
+                        items: [
+                          DropdownMenuItem<String?>(
+                            value: null,
+                            child: Text(l10n.historyTypeAll),
                           ),
-                    ),
-                    const SizedBox(height: 12),
+                          // Без типа — обе секции с заголовками: сразу
+                          // видно, что расходное, а что доходное
+                          // (замечание владельца от 29.12). С выбранным
+                          // типом — только его категории.
+                          if (filters.type == null) ...[
+                            _categoryHeader(theme, l10n.categoryKindExpense),
+                            for (final category in liveCategories.where(
+                              (category) =>
+                                  category.kind == CategoryKind.expense,
+                            ))
+                              _categoryItem(category),
+                            _categoryHeader(theme, l10n.categoryKindIncome),
+                            for (final category in liveCategories.where(
+                              (category) =>
+                                  category.kind == CategoryKind.income,
+                            ))
+                              _categoryItem(category),
+                          ] else
+                            for (final category in liveCategories.where(
+                              (category) =>
+                                  category.kind ==
+                                  (filters.type == OperationType.expense
+                                      ? CategoryKind.expense
+                                      : CategoryKind.income),
+                            ))
+                              _categoryItem(category),
+                        ],
+                        onChanged: (value) =>
+                            ref
+                                .read(historyFiltersProvider.notifier)
+                                .state = filters.copyWith(
+                              categoryId: value,
+                              clearCategory: value == null,
+                            ),
+                      ),
+                    if (filters.type != OperationType.transfer)
+                      const SizedBox(height: 12),
                     Row(
                       children: [
                         ActionChip(
@@ -215,6 +236,38 @@ class HistoryScreen extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+
+  /// Смена фильтра типа операции: несовместимая категория сбрасывается
+  /// (решение владельца от 29.12). У «Перевода» категорий нет вообще,
+  /// у расхода и дохода — свои виды категорий.
+  void _setType(
+    WidgetRef ref,
+    HistoryFilters filters,
+    List<Category> liveCategories,
+    OperationType? newType,
+  ) {
+    var categoryId = filters.categoryId;
+    if (categoryId != null) {
+      final CategoryKind? allowedKind = switch (newType) {
+        OperationType.expense => CategoryKind.expense,
+        OperationType.income => CategoryKind.income,
+        _ => null,
+      };
+      final allowed =
+          allowedKind == null ||
+          liveCategories.any(
+            (category) =>
+                category.id == categoryId && category.kind == allowedKind,
+          );
+      if (!allowed) categoryId = null;
+    }
+    ref.read(historyFiltersProvider.notifier).state = filters.copyWith(
+      type: newType,
+      clearType: newType == null,
+      categoryId: categoryId,
+      clearCategory: categoryId == null,
     );
   }
 

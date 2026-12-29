@@ -60,6 +60,41 @@ void main() {
         expect(find.text('-200,00'), findsNothing);
         expect(find.text('Ничего не найдено'), findsOneWidget);
     });
+
+    testWidgets('выбор типа ограничивает категории, у перевода поля нет',
+        (tester) async {
+        final harness = buildTestHarness(operations: []);
+
+        await tester.pumpWidget(harness.wrap(const TreasurerApp()));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byIcon(Icons.receipt_long_outlined));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Фильтры'));
+        await tester.pumpAndSettle();
+
+        // Без типа: секции обеих видов категорий (замечание от 29.12).
+        await tester.tap(find.text('Все категории'));
+        await tester.pumpAndSettle();
+        expect(find.text('Продукты'), findsOneWidget);
+        expect(find.text('Зарплата'), findsOneWidget);
+        await tester.tapAt(const Offset(10, 100));
+        await tester.pumpAndSettle();
+
+        // «Расход»: в списке только расходные категории.
+        await tester.tap(find.text('Расход').first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Все категории'));
+        await tester.pumpAndSettle();
+        expect(find.text('Продукты'), findsOneWidget);
+        expect(find.text('Зарплата'), findsNothing);
+        await tester.tapAt(const Offset(10, 100));
+        await tester.pumpAndSettle();
+
+        // «Перевод»: категорий нет — поле скрыто целиком.
+        await tester.tap(find.text('Перевод').first);
+        await tester.pumpAndSettle();
+        expect(find.text('Все категории'), findsNothing);
+    });
 }
 
 /// Расширения для правки полей операций в тестах.
