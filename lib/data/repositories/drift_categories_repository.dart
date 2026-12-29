@@ -60,6 +60,7 @@ class DriftCategoriesRepository implements CategoriesRepository {
             isBuiltIn: Value(category.isBuiltIn),
             isHidden: Value(category.isHidden),
             sortOrder: Value(category.sortOrder),
+            deletedAt: Value(category.deletedAt),
             updatedAt: Value(DateTime.now().millisecondsSinceEpoch),
         ));
     }

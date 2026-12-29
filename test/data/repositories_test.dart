@@ -12,6 +12,7 @@ import 'package:treasurer/data/repositories/drift_transactions_repository.dart';
 import 'package:treasurer/domain/entities/account.dart';
 import 'package:treasurer/domain/entities/category.dart';
 import 'package:treasurer/domain/entities/operation.dart';
+import 'package:treasurer/domain/usecases/save_category.dart';
 
 /// Интеграционные тесты drift-репозиториев на in-memory БД (SPEC 11):
 /// маппинг строк ↔ домен, CRUD, мягкое удаление, настройки и балансы.
@@ -115,6 +116,49 @@ void main() {
             expect(income, hasLength(4));
             expect(expense.every((c) => c.kind == CategoryKind.expense), isTrue);
             expect(expense.every((c) => c.isBuiltIn), isTrue);
+        });
+
+        test('воскрешение удалённой категории при создании с тем же именем (PRD 6.3)', () async {
+            final saveCategory = SaveCategory(
+                categoriesRepository: categories,
+            );
+
+            await saveCategory.call(
+                name: 'Кофе',
+                kind: CategoryKind.expense,
+                color: 0xFF123456,
+            );
+            final created = (await categories.getAllLive())
+                .firstWhere((c) => c.name == 'Кофе');
+
+            await categories.softDelete(
+                created.id,
+                at: DateTime(2026, 12, 12),
+            );
+            expect(
+                (await categories.getAllLive()).where((c) => c.name == 'Кофе'),
+                isEmpty,
+            );
+
+            // Создание категории с тем же именом воскрешает удалённую:
+            // пометка удаления снимается, применяется новый цвет.
+            await saveCategory.call(
+                name: 'Кофе',
+                kind: CategoryKind.expense,
+                color: 0xFF654321,
+            );
+            final live = (await categories.getAllLive())
+                .where((c) => c.name == 'Кофе')
+                .toList();
+            expect(live, hasLength(1));
+            expect(live.single.color, 0xFF654321);
+            expect(live.single.deletedAt, isNull);
+            // Дубля записи не появилось — ровно одна категория с этим именем.
+            expect(
+                (await categories.getAllIncludingDeleted())
+                    .where((c) => c.name == 'Кофе'),
+                hasLength(1),
+            );
         });
     });
 
