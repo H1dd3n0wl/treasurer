@@ -283,6 +283,10 @@ Future<void> showAccountDialog(
         AppToast.show(savedMessage);
     } on DomainException catch (error) {
         AppToast.show(error.message, error: true);
+    } on Exception catch (error) {
+        // Неожиданные ошибки БД (например, нарушение FK) не должны
+        // молча ронять диалог — показываем сообщение.
+        AppToast.show(error.toString(), error: true);
     }
 }
 
@@ -401,5 +405,9 @@ Future<void> showCategoryDialog(
         AppToast.show(savedMessage);
     } on DomainException catch (error) {
         AppToast.show(error.message, error: true);
+    } on Exception catch (error) {
+        // Неожиданные ошибки БД (например, нарушение FK при физическом
+        // удалении) не должны молча ронять диалог — показываем сообщение.
+        AppToast.show(error.toString(), error: true);
     }
 }

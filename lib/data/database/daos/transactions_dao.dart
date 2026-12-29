@@ -71,14 +71,12 @@ class TransactionsDao {
     }
 
     /// Есть ли ЛЮБЫЕ операции по категории (включая мягко удалённые) —
-    /// определяет способ удаления категории (PRD 6.3).
+    /// определяет способ удаления категории (PRD 6.3): даже удалённые
+    /// операции сохраняют ссылку на категорию (мягкое удаление вместо
+    /// физического, иначе нарушение внешнего ключа).
     Future<bool> hasAnyForCategory(String categoryId) async {
         final rows = await (_db.select(_db.transactions)
-              ..where(
-                  (tbl) =>
-                      tbl.categoryId.equals(categoryId) &
-                      tbl.deletedAt.isNull(),
-              )
+              ..where((tbl) => tbl.categoryId.equals(categoryId))
               ..limit(1))
             .get();
         return rows.isNotEmpty;

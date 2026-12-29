@@ -231,6 +231,28 @@ void main() {
             expect(await transactions.hasAnyForAccount(main.id), isTrue);
         });
 
+        test('hasAnyForCategory учитывает мягко удалённые операции (PRD 6.3)', () async {
+            final main = await accounts.getMain();
+            final category =
+                (await categories.getByKind(CategoryKind.expense)).first;
+            expect(await transactions.hasAnyForCategory(category.id), isFalse);
+
+            await transactions.add(TxOperation(
+                id: 'op-c',
+                type: OperationType.expense,
+                amountMinor: 1000,
+                accountId: main.id,
+                categoryId: category.id,
+                dateMs: DateTime.now().millisecondsSinceEpoch,
+            ));
+            expect(await transactions.hasAnyForCategory(category.id), isTrue);
+
+            // Даже удалённые операции сохраняют ссылку на категорию:
+            // физическое удаление строки нарушило бы внешний ключ.
+            await transactions.softDelete('op-c', at: DateTime.now());
+            expect(await transactions.hasAnyForCategory(category.id), isTrue);
+        });
+
         test('начисления: lastAccrual, hasAccrualForDay и освобождение дня', () async {
             final main = await accounts.getMain();
             final day = DateTime(2026, 12, 5);
