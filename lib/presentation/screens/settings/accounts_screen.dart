@@ -151,12 +151,20 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                                                                 account.kind,
                                                             ),
                                                         ),
-                                                        onTap: () =>
-                                                            showAccountDialog(
-                                                            context,
-                                                            ref,
-                                                            account: account,
-                                                        ),
+                                                        onTap: () async {
+                                                            await showAccountDialog(
+                                                                context,
+                                                                ref,
+                                                                account:
+                                                                    account,
+                                                            );
+                                                            // Счёт пропадает
+                                                            // из списка сразу
+                                                            // (замечание
+                                                            // владельца
+                                                            // от 28.12).
+                                                            await _reload();
+                                                        },
                                                     ),
                                             ],
                                             onReorderItem: (oldIndex,

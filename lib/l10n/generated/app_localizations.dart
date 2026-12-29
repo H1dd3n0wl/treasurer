@@ -943,6 +943,12 @@ abstract class AppLocalizations {
   /// **'Нельзя удалить: по этому счёту есть операции'**
   String get errorAccountHasOperations;
 
+  /// No description provided for @errorAccountNameExists.
+  ///
+  /// In ru, this message translates to:
+  /// **'Счёт с таким названием уже есть'**
+  String get errorAccountNameExists;
+
   /// No description provided for @thresholdDialogTitle.
   ///
   /// In ru, this message translates to:

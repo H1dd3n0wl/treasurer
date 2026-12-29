@@ -446,6 +446,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Нельзя удалить: по этому счёту есть операции';
 
   @override
+  String get errorAccountNameExists => 'Счёт с таким названием уже есть';
+
+  @override
   String get thresholdDialogTitle => 'Допустимый минус';
 
   @override

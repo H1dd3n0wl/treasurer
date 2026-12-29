@@ -167,6 +167,7 @@
     "save": "Сохранить",
     "errorNameEmpty": "Введите название",
     "errorAccountHasOperations": "Нельзя удалить: по этому счёту есть операции",
+    "errorAccountNameExists": "Счёт с таким названием уже есть",
     "thresholdDialogTitle": "Допустимый минус",
     "thresholdDialogHint": "Сколько можно уйти в минус (0 — нельзя)"
 }
