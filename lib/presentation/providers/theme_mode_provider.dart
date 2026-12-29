@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:treasurer/domain/entities/app_theme_mode.dart';
-import 'package:treasurer/domain/repositories/settings_repository.dart';
 
 import 'repositories_providers.dart';
 
