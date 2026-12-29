@@ -67,6 +67,7 @@ final updateOperationProvider = Provider<UpdateOperation>(
 final deleteOperationProvider = Provider<DeleteOperation>(
   (ref) => DeleteOperation(
     transactionsRepository: ref.watch(transactionsRepositoryProvider),
+    accountsRepository: ref.watch(accountsRepositoryProvider),
   ),
 );
 
