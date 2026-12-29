@@ -137,7 +137,7 @@ void main() {
 
         expect(find.text('Продукты'), findsOneWidget);
         expect(find.text('Зарплата'), findsOneWidget);
-        // Две кнопки добавления — по одной под каждой секцией.
+        // Две кнопки добавления — под своей секцией.
         expect(find.text('Добавить расходную категорию'), findsOneWidget);
         expect(find.text('Добавить доходную категорию'), findsOneWidget);
         expect(find.text('Добавить категорию'), findsNothing);

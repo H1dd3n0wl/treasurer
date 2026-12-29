@@ -82,11 +82,11 @@ class CategoriesScreen extends ConsumerWidget {
                             ),
                         ListTile(
                             leading: const Icon(Icons.add),
-                            title: Text(l10n.settingsAddIncomeCategory),
+                            title: Text(l10n.settingsAddExpenseCategory),
                             onTap: () => showCategoryDialog(
                                 context,
                                 ref,
-                                createKind: CategoryKind.income,
+                                createKind: CategoryKind.expense,
                             ),
                         ),
                         // Секция ДОХОДНЫХ
@@ -115,11 +115,11 @@ class CategoriesScreen extends ConsumerWidget {
                             ),
                         ListTile(
                             leading: const Icon(Icons.add),
-                            title: Text(l10n.settingsAddExpenseCategory),
+                            title: Text(l10n.settingsAddIncomeCategory),
                             onTap: () => showCategoryDialog(
                                 context,
                                 ref,
-                                createKind: CategoryKind.expense,
+                                createKind: CategoryKind.income,
                             ),
                         ),
                         Padding(
