@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:treasurer/presentation/app.dart';
+import 'package:treasurer/domain/entities/app_theme_mode.dart';
 import 'package:treasurer/presentation/screens/settings/application_settings_screen.dart';
 
 import '../helpers/test_harness.dart';
@@ -24,6 +25,37 @@ void main() {
         expect(find.text('Настройки приложения'), findsOneWidget);
         expect(find.text('Счета'), findsOneWidget);
         expect(find.text('Категории'), findsOneWidget);
+    });
+
+    testWidgets('переключение темы сохраняет выбор (тёмная → светлая)',
+        (tester) async {
+        final harness = buildTestHarness();
+        await tester.pumpWidget(harness.wrap(const TreasurerApp()));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byIcon(Icons.settings_outlined));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Настройки приложения'));
+        await tester.pumpAndSettle();
+
+        await tester.scrollUntilVisible(
+            find.text('Тема'),
+            200,
+            scrollable: find.descendant(
+                of: find.byType(ApplicationSettingsScreen),
+                matching: find.byType(Scrollable),
+            ),
+        );
+        await tester.pumpAndSettle();
+
+        // По умолчанию выбрана тёмная.
+        expect(find.text('Тёмная'), findsOneWidget);
+        expect(find.text('Светлая'), findsOneWidget);
+
+        // Переключаем на светлую.
+        await tester.tap(find.text('Светлая'));
+        await tester.pumpAndSettle();
+
+        expect(harness.settings.themeMode, AppThemeMode.light);
     });
 
     testWidgets('счёт с операциями: кнопки «Удалить» нет, пустой — есть',
