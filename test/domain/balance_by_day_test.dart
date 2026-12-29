@@ -99,4 +99,85 @@ void main() {
         // 09.12 уже содержит начисление за 9-е.
         expect(result, [70000, 70000]);
     });
+
+    TxOperation accrual({
+        required int amountMinor,
+        required DateTime firstDay,
+        required DateTime lastDay,
+    }) =>
+        TxOperation(
+            id: 'accrual-$amountMinor-${firstDay.millisecondsSinceEpoch}',
+            type: OperationType.accrual,
+            amountMinor: amountMinor,
+            accountId: 'm',
+            dateMs: localMidnight(lastDay).millisecondsSinceEpoch,
+            accrualDateMs: localMidnight(firstDay).millisecondsSinceEpoch,
+        );
+
+    test('многодневное начисление растёт по дням линейно (решение от 29.12)',
+        () {
+        final result = BalanceCalculator.localBalanceByDay(
+            accountKinds: kinds,
+            operations: [
+                // Запись «08.12 – 10.12 · 15/день» = 4500.
+                accrual(
+                    amountMinor: 45000,
+                    firstDay: DateTime(2026, 12, 8),
+                    lastDay: DateTime(2026, 12, 10),
+                ),
+            ],
+            today: DateTime(2026, 12, 10),
+            days: 3,
+        );
+        // Каждый день +150, а не скачок +450 в последний день.
+        expect(result, [15000, 30000, 45000]);
+    });
+
+    test('начисление до начала окна попадает в базу целиком', () {
+        final result = BalanceCalculator.localBalanceByDay(
+            accountKinds: kinds,
+            operations: [
+                accrual(
+                    amountMinor: 30000,
+                    firstDay: DateTime(2026, 12, 1),
+                    lastDay: DateTime(2026, 12, 5),
+                ),
+            ],
+            today: DateTime(2026, 12, 10),
+            days: 3,
+        );
+        // 08–10.12: приращений нет, вся сумма — база.
+        expect(result, [30000, 30000, 30000]);
+    });
+
+    test('неделимая сумма: остаток в копейках уходит в первые дни', () {
+        final result = BalanceCalculator.localBalanceByDay(
+            accountKinds: kinds,
+            operations: [
+                // 50.00 на 3 дня: 16.67 + 16.67 + 16.66 = 50.00.
+                accrual(
+                    amountMinor: 5000,
+                    firstDay: DateTime(2026, 12, 8),
+                    lastDay: DateTime(2026, 12, 10),
+                ),
+            ],
+            today: DateTime(2026, 12, 10),
+            days: 3,
+        );
+        expect(result, [1667, 3334, 5000]);
+    });
+
+    test('однодневное начисление без accrualDate не разворачивается', () {
+        final result = BalanceCalculator.localBalanceByDay(
+            accountKinds: kinds,
+            operations: [
+                op(OperationType.accrual, 70000, 'm',
+                    date: DateTime(2026, 12, 10)),
+            ],
+            today: DateTime(2026, 12, 10),
+            days: 2,
+        );
+        // 09.12 — ещё 0, 10.12 — сразу вся сумма.
+        expect(result, [0, 70000]);
+    });
 }
