@@ -35,6 +35,9 @@ class CategoriesScreen extends ConsumerWidget {
         final categories = ref.watch(allCategoriesProvider);
 
         return Scaffold(
+            // Клавиатура не сжимает подэкран: диалог с вводом всегда
+            // поверх (замечание владельца от 28.12).
+            resizeToAvoidBottomInset: false,
             appBar: AppBar(title: Text(l10n.settingsCategoriesSection)),
             body: categories.when(
                 loading: () =>

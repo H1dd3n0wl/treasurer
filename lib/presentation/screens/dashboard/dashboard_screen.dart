@@ -161,13 +161,16 @@ class _BalanceCard extends ConsumerWidget {
                         const Divider(),
                         Row(
                             children: [
-                                Text(
-                                    l10n.budgetThreshold,
-                                    style: theme.textTheme.bodyMedium?.copyWith(
-                                        color: theme.colorScheme.onSurfaceVariant,
+                                Expanded(
+                                    child: Text(
+                                        l10n.budgetThreshold,
+                                        style: theme.textTheme.bodyMedium
+                                            ?.copyWith(
+                                            color: theme.colorScheme
+                                                .onSurfaceVariant,
+                                        ),
                                     ),
                                 ),
-                                const Spacer(),
                                 Text(
                                     data.thresholdMinor == 0
                                         ? l10n.budgetNoMinusAllowed
@@ -176,15 +179,19 @@ class _BalanceCard extends ConsumerWidget {
                                 ),
                             ],
                         ),
+                        const SizedBox(height: 4),
                         Row(
                             children: [
-                                Text(
-                                    l10n.budgetRemaining,
-                                    style: theme.textTheme.bodyMedium?.copyWith(
-                                        color: theme.colorScheme.onSurfaceVariant,
+                                Expanded(
+                                    child: Text(
+                                        l10n.budgetRemaining,
+                                        style: theme.textTheme.bodyMedium
+                                            ?.copyWith(
+                                            color: theme.colorScheme
+                                                .onSurfaceVariant,
+                                        ),
                                     ),
                                 ),
-                                const Spacer(),
                                 Text(
                                     formatMinor(data.remainingToThresholdMinor),
                                     style: theme.textTheme.bodyLarge?.copyWith(
@@ -585,11 +592,18 @@ class _AccountCard extends StatelessWidget {
                                     ),
                                 ),
                                 const SizedBox(width: 8),
-                                Text(
-                                    account.name,
-                                    style: theme.textTheme.labelLarge?.copyWith(
-                                        color:
-                                            theme.colorScheme.onSurfaceVariant,
+                                // Имя с многоточием: длинные названия
+                                // не ломают карточку.
+                                Expanded(
+                                    child: Text(
+                                        account.name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: theme.textTheme.labelLarge
+                                            ?.copyWith(
+                                            color: theme
+                                                .colorScheme.onSurfaceVariant,
+                                        ),
                                     ),
                                 ),
                                 const SizedBox(width: 8),

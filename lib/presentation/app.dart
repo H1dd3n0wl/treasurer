@@ -1,3 +1,5 @@
+import 'package:flutter_localizations/flutter_localizations.dart'
+    as flutter_localizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,7 +29,15 @@ class TreasurerApp extends ConsumerWidget {
             locale: const Locale('ru'),
             localizationsDelegates: const [
                 AppLocalizations.delegate,
+                // material_ui: свои типы MaterialLocalizations для его виджетов.
                 ...GlobalMaterialLocalizations.delegates,
+                // flutter_localizations: Flutter-типизованный делегат — нужен
+                // flutter-виджетам на ПУШНУТЫХ экранах (AppBar и пр.):
+                // debugCheckHasMaterialLocalizations ищет именно его тип.
+                // ignore: deprecated_member_use
+                flutter_localizations.GlobalMaterialLocalizations.delegate,
+                flutter_localizations.GlobalWidgetsLocalizations.delegate,
+                flutter_localizations.GlobalCupertinoLocalizations.delegate,
             ],
             supportedLocales: AppLocalizations.supportedLocales,
             home: const RootShell(),
