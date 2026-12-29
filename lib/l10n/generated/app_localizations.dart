@@ -829,11 +829,17 @@ abstract class AppLocalizations {
   /// **'Добавить счёт'**
   String get settingsAddAccount;
 
-  /// No description provided for @settingsAddCategory.
+  /// No description provided for @settingsAddExpenseCategory.
   ///
   /// In ru, this message translates to:
-  /// **'Добавить категорию'**
-  String get settingsAddCategory;
+  /// **'Добавить расходную категорию'**
+  String get settingsAddExpenseCategory;
+
+  /// No description provided for @settingsAddIncomeCategory.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить доходную категорию'**
+  String get settingsAddIncomeCategory;
 
   /// No description provided for @accountKindMain.
   ///

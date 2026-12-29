@@ -386,7 +386,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsAddAccount => 'Добавить счёт';
 
   @override
-  String get settingsAddCategory => 'Добавить категорию';
+  String get settingsAddExpenseCategory => 'Добавить расходную категорию';
+
+  @override
+  String get settingsAddIncomeCategory => 'Добавить доходную категорию';
 
   @override
   String get accountKindMain => 'Основной';

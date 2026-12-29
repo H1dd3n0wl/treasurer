@@ -232,6 +232,9 @@ Future<void> showCategoryDialog(
     BuildContext context,
     WidgetRef ref, {
     Category? category,
+    /// Тип новой категории при создании (решение владельца от 28.12:
+    /// две кнопки вместо выбора вида в диалоге).
+    CategoryKind? createKind,
 }) async {
     final l10n = AppLocalizations.of(context)!;
     final savedMessage = l10n.snackbarSaved;
@@ -239,7 +242,7 @@ Future<void> showCategoryDialog(
     final isCreating = category == null;
 
     final controller = TextEditingController(text: category?.name ?? '');
-    CategoryKind kind = category?.kind ?? CategoryKind.expense;
+    final kind = category?.kind ?? createKind ?? CategoryKind.expense;
     var color = category?.color ?? appPaletteColors.first;
     var hidden = category?.isHidden ?? false;
 
@@ -264,25 +267,17 @@ Future<void> showCategoryDialog(
                                 ),
                             ),
                             const SizedBox(height: 12),
-                            if (isCreating)
-                                SegmentedButton<CategoryKind>(
-                                    segments: [
-                                        ButtonSegment(
-                                            value: CategoryKind.expense,
-                                            label:
-                                                Text(dialogL10n.categoryKindExpense),
-                                        ),
-                                        ButtonSegment(
-                                            value: CategoryKind.income,
-                                            label:
-                                                Text(dialogL10n.categoryKindIncome),
-                                        ),
-                                    ],
-                                    selected: {kind},
-                                    onSelectionChanged: (selection) =>
-                                        setDialogState(() => kind = selection.first),
+                            // Свои: кнопка удаления; встроенные:
+                            // скрытие вместо удаления.
+                            if (!isCreating && category.isBuiltIn)
+                                SwitchListTile(
+                                    contentPadding: EdgeInsets.zero,
+                                    title: Text(dialogL10n.categoryHiddenMark),
+                                    value: hidden,
+                                    onChanged: (value) =>
+                                        setDialogState(() => hidden = value),
                                 )
-                            else if (!category.isBuiltIn)
+                            else if (!isCreating)
                                 TextButton(
                                     onPressed: () =>
                                         Navigator.of(dialogContext).pop('delete'),
@@ -294,14 +289,6 @@ Future<void> showCategoryDialog(
                                                 .error,
                                         ),
                                     ),
-                                )
-                            else
-                                SwitchListTile(
-                                    contentPadding: EdgeInsets.zero,
-                                    title: Text(dialogL10n.categoryHiddenMark),
-                                    value: hidden,
-                                    onChanged: (value) =>
-                                        setDialogState(() => hidden = value),
                                 ),
                             const SizedBox(height: 12),
                             Text(dialogL10n.categoryColorLabel),
