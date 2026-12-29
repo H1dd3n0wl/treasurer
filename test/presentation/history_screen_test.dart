@@ -63,7 +63,19 @@ void main() {
 
     testWidgets('выбор типа ограничивает категории, у перевода поля нет',
         (tester) async {
-        final harness = buildTestHarness(operations: []);
+        final noon = DateTime.now().millisecondsSinceEpoch;
+        final harness = buildTestHarness(operations: [
+            // Перевод буфер↔регулярный: с типом «Перевод» он виден.
+            TxOperation(
+                id: 't1',
+                type: OperationType.transfer,
+                amountMinor: 5000,
+                accountId: 'r1',
+                accountToId: 'b',
+                amountToMinor: 5000,
+                dateMs: noon,
+            ),
+        ]);
 
         await tester.pumpWidget(harness.wrap(const TreasurerApp()));
         await tester.pumpAndSettle();
@@ -87,13 +99,53 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Продукты'), findsOneWidget);
         expect(find.text('Зарплата'), findsNothing);
-        await tester.tapAt(const Offset(10, 100));
+        // Выбираем «Продукты» — выбранная категория в поле.
+        await tester.tap(find.text('Продукты'));
         await tester.pumpAndSettle();
+        expect(find.text('Продукты'), findsOneWidget);
 
-        // «Перевод»: категорий нет — поле скрыто целиком.
+        // «Перевод»: поле категорий скрыто, выбранная категория
+        // сброшена — иначе висящий фильтр отсекает все переводы
+        // (баг-репорт владельца от 29.12).
         await tester.tap(find.text('Перевод').first);
         await tester.pumpAndSettle();
         expect(find.text('Все категории'), findsNothing);
+
+        // Возврат к «Все»: поле снова на месте и БЕЗ выбранной ранее
+        // категории.
+        await tester.tap(find.text('Все').first);
+        await tester.pumpAndSettle();
+        expect(find.text('Все категории'), findsOneWidget);
+        expect(find.text('Продукты'), findsNothing);
+    });
+
+    testWidgets('фильтр «Перевод» показывает переводы', (tester) async {
+        final harness = buildTestHarness(operations: [
+            todayExpense(amountMinor: 20000, id: 'e1'),
+            TxOperation(
+                id: 't1',
+                type: OperationType.transfer,
+                amountMinor: 5000,
+                accountId: 'r1',
+                accountToId: 'b',
+                amountToMinor: 5000,
+                dateMs: DateTime.now().millisecondsSinceEpoch,
+            ),
+        ]);
+
+        await tester.pumpWidget(harness.wrap(const TreasurerApp()));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byIcon(Icons.receipt_long_outlined));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Фильтры'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Перевод').first);
+        await tester.pumpAndSettle();
+
+        // Перевод виден (метка суммы перевода — с «~»), расход скрыт.
+        expect(find.text('~50,00'), findsOneWidget);
+        expect(find.text('-200,00'), findsNothing);
     });
 }
 

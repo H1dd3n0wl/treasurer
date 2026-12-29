@@ -240,8 +240,9 @@ class HistoryScreen extends ConsumerWidget {
   }
 
   /// Смена фильтра типа операции: несовместимая категория сбрасывается
-  /// (решение владельца от 29.12). У «Перевода» категорий нет вообще,
-  /// у расхода и дохода — свои виды категорий.
+  /// (решение владельца от 29.12). У «Перевода» категорий нет вообще —
+  /// выбранная категория сбрасывается обязательно, иначе висящий
+  /// фильтр категории (у переводов он null) отсечёт все переводы.
   void _setType(
     WidgetRef ref,
     HistoryFilters filters,
@@ -255,12 +256,16 @@ class HistoryScreen extends ConsumerWidget {
         OperationType.income => CategoryKind.income,
         _ => null,
       };
+      // «Все» — совместима с любым типом; перевод — категорий нет;
+      // расход/доход — только свой вид категорий.
       final allowed =
-          allowedKind == null ||
-          liveCategories.any(
-            (category) =>
-                category.id == categoryId && category.kind == allowedKind,
-          );
+          newType == null ||
+          (allowedKind != null &&
+              liveCategories.any(
+                (category) =>
+                    category.id == categoryId &&
+                    category.kind == allowedKind,
+              ));
       if (!allowed) categoryId = null;
     }
     ref.read(historyFiltersProvider.notifier).state = filters.copyWith(
