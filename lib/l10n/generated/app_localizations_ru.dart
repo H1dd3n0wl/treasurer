@@ -10,9 +10,6 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
-  String get appTitle => 'Treasurer';
-
-  @override
   String get tabDashboard => 'Дашборд';
 
   @override
@@ -22,9 +19,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tabAnalytics => 'Аналитика';
 
   @override
-  String get tabBudget => 'Бюджет';
-
-  @override
   String get tabSettings => 'Настройки';
 
   @override
@@ -32,9 +26,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get fabTooltipAdd => 'Добавить операцию';
-
-  @override
-  String get screenPlaceholder => 'Экран в разработке';
 
   @override
   String get dashboardLocalBalance => 'Локальный баланс';
@@ -102,9 +93,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get errorAmountInvalid => 'Введите корректную сумму';
 
   @override
-  String get errorRateInvalid => 'Норма должна быть больше нуля';
-
-  @override
   String get quickAddTypeExpense => 'Расход';
 
   @override
@@ -133,9 +121,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get quickAddSelectAccounts => 'Выберите оба счёта';
-
-  @override
-  String get quickAddDateLabel => 'Дата';
 
   @override
   String get quickAddNoteLabel => 'Комментарий';
@@ -219,15 +204,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get snackbarDeleted => 'Удалено';
-
-  @override
-  String get budgetCurrentNorm => 'Текущая норма';
-
-  @override
-  String get budgetNormHistory => 'История нормы';
-
-  @override
-  String get budgetChangeNorm => 'Изменить норму';
 
   @override
   String get budgetThreshold => 'Допустимый минус';
@@ -399,9 +375,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get accountKindRegular => 'Обычный';
-
-  @override
-  String get archivedMark => 'в архиве';
 
   @override
   String get categoryHiddenMark => 'скрыта';

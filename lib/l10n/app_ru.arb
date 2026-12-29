@@ -1,14 +1,11 @@
 {
     "@@locale": "ru",
-    "appTitle": "Treasurer",
     "tabDashboard": "Дашборд",
     "tabHistory": "История",
     "tabAnalytics": "Аналитика",
-    "tabBudget": "Бюджет",
     "tabSettings": "Настройки",
     "quickAddTitle": "Быстрый ввод",
     "fabTooltipAdd": "Добавить операцию",
-    "screenPlaceholder": "Экран в разработке",
 
     "dashboardLocalBalance": "Локальный баланс",
     "dashboardNormPerDay": "Норма в день",
@@ -41,7 +38,6 @@
 
     "snackbarSaved": "Сохранено",
     "errorAmountInvalid": "Введите корректную сумму",
-    "errorRateInvalid": "Норма должна быть больше нуля",
 
     "quickAddTypeExpense": "Расход",
     "quickAddTypeIncome": "Доход",
@@ -53,7 +49,6 @@
     "quickAddTransferFrom": "Из счёта",
     "quickAddTransferTo": "На счёт",
     "quickAddSelectAccounts": "Выберите оба счёта",
-    "quickAddDateLabel": "Дата",
     "quickAddNoteLabel": "Комментарий",
     "quickAddNoteHint": "Необязательно",
     "quickAddSave": "Сохранить",
@@ -92,9 +87,6 @@
     "deleteOperationInfo": "Операция будет помечена удалённой",
     "snackbarDeleted": "Удалено",
 
-    "budgetCurrentNorm": "Текущая норма",
-    "budgetNormHistory": "История нормы",
-    "budgetChangeNorm": "Изменить норму",
     "budgetThreshold": "Допустимый минус",
     "budgetNoMinusAllowed": "Минус недопустим",
     "budgetRemaining": "Остаток до порога",
@@ -153,7 +145,6 @@
     "accountKindMain": "Основной",
     "accountKindBuffer": "Буфер",
     "accountKindRegular": "Обычный",
-    "archivedMark": "в архиве",
     "categoryHiddenMark": "скрыта",
     "accountNameLabel": "Название счёта",
     "categoryNameLabel": "Название категории",

@@ -91,12 +91,6 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('ru')];
 
-  /// No description provided for @appTitle.
-  ///
-  /// In ru, this message translates to:
-  /// **'Treasurer'**
-  String get appTitle;
-
   /// No description provided for @tabDashboard.
   ///
   /// In ru, this message translates to:
@@ -115,12 +109,6 @@ abstract class AppLocalizations {
   /// **'Аналитика'**
   String get tabAnalytics;
 
-  /// No description provided for @tabBudget.
-  ///
-  /// In ru, this message translates to:
-  /// **'Бюджет'**
-  String get tabBudget;
-
   /// No description provided for @tabSettings.
   ///
   /// In ru, this message translates to:
@@ -138,12 +126,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Добавить операцию'**
   String get fabTooltipAdd;
-
-  /// No description provided for @screenPlaceholder.
-  ///
-  /// In ru, this message translates to:
-  /// **'Экран в разработке'**
-  String get screenPlaceholder;
 
   /// No description provided for @dashboardLocalBalance.
   ///
@@ -271,12 +253,6 @@ abstract class AppLocalizations {
   /// **'Введите корректную сумму'**
   String get errorAmountInvalid;
 
-  /// No description provided for @errorRateInvalid.
-  ///
-  /// In ru, this message translates to:
-  /// **'Норма должна быть больше нуля'**
-  String get errorRateInvalid;
-
   /// No description provided for @quickAddTypeExpense.
   ///
   /// In ru, this message translates to:
@@ -336,12 +312,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Выберите оба счёта'**
   String get quickAddSelectAccounts;
-
-  /// No description provided for @quickAddDateLabel.
-  ///
-  /// In ru, this message translates to:
-  /// **'Дата'**
-  String get quickAddDateLabel;
 
   /// No description provided for @quickAddNoteLabel.
   ///
@@ -504,24 +474,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Удалено'**
   String get snackbarDeleted;
-
-  /// No description provided for @budgetCurrentNorm.
-  ///
-  /// In ru, this message translates to:
-  /// **'Текущая норма'**
-  String get budgetCurrentNorm;
-
-  /// No description provided for @budgetNormHistory.
-  ///
-  /// In ru, this message translates to:
-  /// **'История нормы'**
-  String get budgetNormHistory;
-
-  /// No description provided for @budgetChangeNorm.
-  ///
-  /// In ru, this message translates to:
-  /// **'Изменить норму'**
-  String get budgetChangeNorm;
 
   /// No description provided for @budgetThreshold.
   ///
@@ -858,12 +810,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Обычный'**
   String get accountKindRegular;
-
-  /// No description provided for @archivedMark.
-  ///
-  /// In ru, this message translates to:
-  /// **'в архиве'**
-  String get archivedMark;
 
   /// No description provided for @categoryHiddenMark.
   ///
