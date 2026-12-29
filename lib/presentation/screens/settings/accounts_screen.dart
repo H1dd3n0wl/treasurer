@@ -108,50 +108,80 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                                 ),
                             ),
                         ),
-                        Expanded(
-                            child: ReorderableListView(
-                                buildDefaultDragHandles: true,
-                                padding: const EdgeInsets
-                                    .fromLTRB(16, 0, 16, 8),
-                                children: [
-                                    for (final account in order)
-                                        ListTile(
-                                            key: ValueKey(account.id),
-                                            leading: Container(
-                                                width: 22,
-                                                height: 22,
-                                                decoration: BoxDecoration(
-                                                    color: Color(account.color),
-                                                    shape: BoxShape.circle,
-                                                ),
-                                            ),
-                                            title: Text(account.name),
-                                            subtitle: Text(
-                                                _kindLabel(l10n, account.kind),
-                                            ),
-                                            onTap: () => showAccountDialog(
-                                                context,
-                                                ref,
-                                                account: account,
-                                            ),
-                                        ),
-                                ],
-                                onReorderItem: (oldIndex, newIndex) async {
-                                    await _reorder(oldIndex, newIndex);
-                                },
-                            ),
-                        ),
-                        // SafeArea: кнопка не должна уходить под системную
-                        // панель жестов (замечание владельца от 29.12).
+                        // SafeArea: кнопка добавления не должна уходить
+                        // под системную панель жестов.
                         SafeArea(
                             top: false,
-                            child: ListTile(
-                                leading: const Icon(Icons.add),
-                                title: Text(l10n.settingsAddAccount),
-                                onTap: () async {
-                                    await showAccountDialog(context, ref);
-                                    await _reload();
-                                },
+                            child: SingleChildScrollView(
+                                child: Column(
+                                    children: [
+                                        ReorderableListView(
+                                            shrinkWrap: true,
+                                            buildDefaultDragHandles: true,
+                                            physics:
+                                                const NeverScrollableScrollPhysics(),
+                                            padding: const EdgeInsets
+                                                .fromLTRB(16, 0, 16, 8),
+                                            children: [
+                                                for (final account in order)
+                                                    ListTile(
+                                                        key: ValueKey(
+                                                            account.id,
+                                                        ),
+                                                        leading: Container(
+                                                            width: 22,
+                                                            height: 22,
+                                                            decoration:
+                                                                BoxDecoration(
+                                                                color: Color(
+                                                                    account.color,
+                                                                ),
+                                                                shape: BoxShape
+                                                                    .circle,
+                                                            ),
+                                                        ),
+                                                        title: Text(
+                                                            account.name,
+                                                        ),
+                                                        subtitle: Text(
+                                                            _kindLabel(
+                                                                l10n,
+                                                                account.kind,
+                                                            ),
+                                                        ),
+                                                        onTap: () =>
+                                                            showAccountDialog(
+                                                            context,
+                                                            ref,
+                                                            account: account,
+                                                        ),
+                                                    ),
+                                            ],
+                                            onReorderItem: (oldIndex,
+                                                newIndex) async {
+                                                await _reorder(
+                                                    oldIndex,
+                                                    newIndex,
+                                                );
+                                            },
+                                        ),
+                                        // Кнопка сразу под счетами
+                                        // (замечание владельца от 29.12).
+                                        ListTile(
+                                            leading: const Icon(Icons.add),
+                                            title: Text(
+                                                l10n.settingsAddAccount,
+                                            ),
+                                            onTap: () async {
+                                                await showAccountDialog(
+                                                    context,
+                                                    ref,
+                                                );
+                                                await _reload();
+                                            },
+                                        ),
+                                    ],
+                                ),
                             ),
                         ),
                     ],

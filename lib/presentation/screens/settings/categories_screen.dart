@@ -56,6 +56,15 @@ class CategoriesScreen extends ConsumerWidget {
                 data: (list) => ListView(
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
                     children: [
+                        Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                            child: Text(
+                                l10n.categoriesDeleteHint,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                            ),
+                        ),
                         // Секция РАСХОДНЫХ
                         _sectionTitle(context, l10n.categoryKindExpense),
                         for (final category
@@ -120,15 +129,6 @@ class CategoriesScreen extends ConsumerWidget {
                                 context,
                                 ref,
                                 createKind: CategoryKind.income,
-                            ),
-                        ),
-                        Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: Text(
-                                l10n.categoriesDeleteHint,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                    color: theme.colorScheme.onSurfaceVariant,
-                                ),
                             ),
                         ),
                     ],
