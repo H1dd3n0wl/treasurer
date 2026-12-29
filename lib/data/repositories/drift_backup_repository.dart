@@ -39,12 +39,25 @@ class DriftBackupRepository implements BackupRepository {
 
     @override
     Future<String> createBackup() async {
+        final json = await collectBackupData();
+
+        final dir = await exportsDirectory();
+        final fileName = backupFileName(DateTime.now());
+        final file = File('${dir.path}${Platform.pathSeparator}$fileName');
+        await file.writeAsString(_codec.encode(json), encoding: utf8);
+        return file.path;
+    }
+
+    /// Полный дамп данных для бэкапа (SPEC 8.2): все таблицы, ВКЛЮЧАЯ
+    /// мягко удалённые записи — восстановление не должно терять данные.
+    /// Отделён от файловой записи, чтобы тестироваться без path_provider.
+    Future<Map<String, dynamic>> collectBackupData() async {
         final accounts = await _db.accountsDao.getAllIncludingDeleted();
         final categories = await _db.categoriesDao.getAllIncludingDeleted();
-        final transactions = await _db.transactionsDao.getAllLive();
+        final transactions = await _db.transactionsDao.getAllIncludingDeleted();
         final rates = await _db.dailyRateDao.getAll();
         final settings = await _db.settingsDao.getAll();
-        final json = _codec.build(
+        return _codec.build(
             schemaVersion: _db.schemaVersion,
             accounts: accounts,
             categories: categories,
@@ -53,12 +66,6 @@ class DriftBackupRepository implements BackupRepository {
             settings: settings,
             exportedAt: DateTime.now(),
         );
-
-        final dir = await exportsDirectory();
-        final fileName = backupFileName(DateTime.now());
-        final file = File('${dir.path}${Platform.pathSeparator}$fileName');
-        await file.writeAsString(_codec.encode(json), encoding: utf8);
-        return file.path;
     }
 
     @override

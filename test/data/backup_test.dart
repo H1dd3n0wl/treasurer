@@ -169,6 +169,47 @@ void main() {
                 throwsA(isA<DomainException>()),
             );
         });
+
+        test('полный дамп включает мягко удалённые операции (SPEC 8.2)', () async {
+            final main = (await db.accountsDao.getAllLive()).firstWhere(
+                (a) => a.kind == 'main',
+            );
+            final category = (await db.categoriesDao.getAllLive()).first;
+
+            await transactions.add(
+                TxOperation(
+                    id: 'op-live',
+                    type: OperationType.expense,
+                    amountMinor: 12345,
+                    accountId: main.id,
+                    categoryId: category.id,
+                    dateMs: DateTime(2026, 12, 10).millisecondsSinceEpoch,
+                ),
+            );
+            await transactions.add(
+                TxOperation(
+                    id: 'op-deleted',
+                    type: OperationType.expense,
+                    amountMinor: 999,
+                    accountId: main.id,
+                    categoryId: category.id,
+                    dateMs: DateTime(2026, 12, 11).millisecondsSinceEpoch,
+                ),
+            );
+            await transactions.softDelete(
+                'op-deleted',
+                at: DateTime(2026, 12, 12),
+            );
+
+            final data = await backup.collectBackupData();
+            final dumped = (data['transactions'] as List).cast<Map>();
+
+            // Обе операции в дампе: восстановление не должно терять
+            // мягко удалённые записи.
+            expect(dumped, hasLength(2));
+            final deleted = dumped.firstWhere((t) => t['id'] == 'op-deleted');
+            expect(deleted['deletedAt'], isNotNull);
+        });
     });
 
     group('BackupRepository интерфейс через DriftBackupRepository', () {
