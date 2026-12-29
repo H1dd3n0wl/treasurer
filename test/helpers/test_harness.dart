@@ -27,6 +27,7 @@ class TestHarness {
         required this.transactions,
         required this.categories,
         required this.settings,
+        required this.backup,
     });
 
     final Widget Function(Widget child) _wrap;
@@ -38,6 +39,9 @@ class TestHarness {
     final FakeTransactionsRepository transactions;
     final FakeCategoriesRepository categories;
     final FakeSettingsRepository settings;
+
+    /// Для тестов полного сброса и экспорта/бэкапа.
+    final FakeBackupRepository backup;
 }
 
 const List<Category> _testCategories = [
@@ -164,6 +168,8 @@ TestHarness buildTestHarness({
         operations: snapshotOperations,
     );
 
+    final backup = FakeBackupRepository();
+
     return TestHarness._(
         (child) => ProviderScope(
             overrides: [
@@ -177,6 +183,7 @@ TestHarness buildTestHarness({
                 balanceRepositoryProvider.overrideWithValue(
                     FakeBalanceRepository(snapshot),
                 ),
+                backupRepositoryProvider.overrideWithValue(backup),
             ],
             child: child,
         ),
@@ -184,6 +191,7 @@ TestHarness buildTestHarness({
         transactions: transactions,
         categories: FakeCategoriesRepository(_testCategories),
         settings: settings,
+        backup: backup,
     );
 }
 

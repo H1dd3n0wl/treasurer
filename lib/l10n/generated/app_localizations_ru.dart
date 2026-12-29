@@ -333,6 +333,26 @@ class AppLocalizationsRu extends AppLocalizations {
   String get restoreDone => 'Данные восстановлены';
 
   @override
+  String get settingsFullReset => 'Полный сброс';
+
+  @override
+  String get settingsFullResetHint =>
+      'Удалить все операции, добавленные счета и категории, сбросить норму, порог и дату начала';
+
+  @override
+  String get resetConfirmTitle => 'Полный сброс данных?';
+
+  @override
+  String get resetConfirmInfo =>
+      'Будут удалены: все операции, добавленные счета и категории, история дневной нормы. Допустимый минус и дата начала начислений сбросятся к значениям по умолчанию. Действие необратимо.';
+
+  @override
+  String get resetConfirmButton => 'Сбросить';
+
+  @override
+  String get resetDone => 'Данные сброшены';
+
+  @override
   String get restoreError => 'Не удалось восстановить: файл повреждён';
 
   @override

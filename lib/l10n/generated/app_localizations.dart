@@ -727,6 +727,42 @@ abstract class AppLocalizations {
   /// **'Данные восстановлены'**
   String get restoreDone;
 
+  /// No description provided for @settingsFullReset.
+  ///
+  /// In ru, this message translates to:
+  /// **'Полный сброс'**
+  String get settingsFullReset;
+
+  /// No description provided for @settingsFullResetHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить все операции, добавленные счета и категории, сбросить норму, порог и дату начала'**
+  String get settingsFullResetHint;
+
+  /// No description provided for @resetConfirmTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Полный сброс данных?'**
+  String get resetConfirmTitle;
+
+  /// No description provided for @resetConfirmInfo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Будут удалены: все операции, добавленные счета и категории, история дневной нормы. Допустимый минус и дата начала начислений сбросятся к значениям по умолчанию. Действие необратимо.'**
+  String get resetConfirmInfo;
+
+  /// No description provided for @resetConfirmButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить'**
+  String get resetConfirmButton;
+
+  /// No description provided for @resetDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные сброшены'**
+  String get resetDone;
+
   /// No description provided for @restoreError.
   ///
   /// In ru, this message translates to:

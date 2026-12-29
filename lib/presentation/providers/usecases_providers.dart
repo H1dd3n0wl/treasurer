@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:treasurer/domain/usecases/backup_usecases.dart';
 import 'package:treasurer/domain/usecases/check_threshold_alert.dart';
 import 'package:treasurer/domain/usecases/modify_operations.dart';
+import 'package:treasurer/domain/usecases/reset_all_data.dart';
 import 'package:treasurer/domain/usecases/run_daily_accruals.dart';
 import 'package:treasurer/domain/usecases/save_category.dart';
 import 'package:treasurer/domain/usecases/save_expense.dart';
@@ -16,92 +17,95 @@ import 'repositories_providers.dart';
 
 /// DI-провайдеры usecases (SPEC 5).
 final runDailyAccrualsProvider = Provider<RunDailyAccruals>(
-    (ref) => RunDailyAccruals(
-        accountsRepository: ref.watch(accountsRepositoryProvider),
-        transactionsRepository: ref.watch(transactionsRepositoryProvider),
-        dailyRateRepository: ref.watch(dailyRateRepositoryProvider),
-        settingsRepository: ref.watch(settingsRepositoryProvider),
-    ),
+  (ref) => RunDailyAccruals(
+    accountsRepository: ref.watch(accountsRepositoryProvider),
+    transactionsRepository: ref.watch(transactionsRepositoryProvider),
+    dailyRateRepository: ref.watch(dailyRateRepositoryProvider),
+    settingsRepository: ref.watch(settingsRepositoryProvider),
+  ),
 );
 
 final checkThresholdAlertProvider = Provider<CheckThresholdAlert>(
-    (ref) => CheckThresholdAlert(
-        balanceRepository: ref.watch(balanceRepositoryProvider),
-        settingsRepository: ref.watch(settingsRepositoryProvider),
-        alertSender: ref.watch(thresholdAlertSenderProvider),
-    ),
+  (ref) => CheckThresholdAlert(
+    balanceRepository: ref.watch(balanceRepositoryProvider),
+    settingsRepository: ref.watch(settingsRepositoryProvider),
+    alertSender: ref.watch(thresholdAlertSenderProvider),
+  ),
 );
 
 final saveExpenseProvider = Provider<SaveExpense>(
-    (ref) => SaveExpense(
-        transactionsRepository: ref.watch(transactionsRepositoryProvider),
-        categoriesRepository: ref.watch(categoriesRepositoryProvider),
-        accountsRepository: ref.watch(accountsRepositoryProvider),
-    ),
+  (ref) => SaveExpense(
+    transactionsRepository: ref.watch(transactionsRepositoryProvider),
+    categoriesRepository: ref.watch(categoriesRepositoryProvider),
+    accountsRepository: ref.watch(accountsRepositoryProvider),
+  ),
 );
 
 final saveIncomeProvider = Provider<SaveIncome>(
-    (ref) => SaveIncome(
-        transactionsRepository: ref.watch(transactionsRepositoryProvider),
-        categoriesRepository: ref.watch(categoriesRepositoryProvider),
-        accountsRepository: ref.watch(accountsRepositoryProvider),
-    ),
+  (ref) => SaveIncome(
+    transactionsRepository: ref.watch(transactionsRepositoryProvider),
+    categoriesRepository: ref.watch(categoriesRepositoryProvider),
+    accountsRepository: ref.watch(accountsRepositoryProvider),
+  ),
 );
 
 final saveTransferProvider = Provider<SaveTransfer>(
-    (ref) => SaveTransfer(
-        transactionsRepository: ref.watch(transactionsRepositoryProvider),
-        accountsRepository: ref.watch(accountsRepositoryProvider),
-    ),
+  (ref) => SaveTransfer(
+    transactionsRepository: ref.watch(transactionsRepositoryProvider),
+    accountsRepository: ref.watch(accountsRepositoryProvider),
+  ),
 );
 
 final updateOperationProvider = Provider<UpdateOperation>(
-    (ref) => UpdateOperation(
-        transactionsRepository: ref.watch(transactionsRepositoryProvider),
-        categoriesRepository: ref.watch(categoriesRepositoryProvider),
-        accountsRepository: ref.watch(accountsRepositoryProvider),
-    ),
+  (ref) => UpdateOperation(
+    transactionsRepository: ref.watch(transactionsRepositoryProvider),
+    categoriesRepository: ref.watch(categoriesRepositoryProvider),
+    accountsRepository: ref.watch(accountsRepositoryProvider),
+  ),
 );
 
 final deleteOperationProvider = Provider<DeleteOperation>(
-    (ref) => DeleteOperation(
-        transactionsRepository: ref.watch(transactionsRepositoryProvider),
-    ),
+  (ref) => DeleteOperation(
+    transactionsRepository: ref.watch(transactionsRepositoryProvider),
+  ),
 );
 
 final setDailyRateProvider = Provider<SetDailyRate>(
-    (ref) => SetDailyRate(dailyRateRepository: ref.watch(dailyRateRepositoryProvider)),
+  (ref) =>
+      SetDailyRate(dailyRateRepository: ref.watch(dailyRateRepositoryProvider)),
 );
 
 final setNegativeThresholdProvider = Provider<SetNegativeThreshold>(
-    (ref) => SetNegativeThreshold(
-        settingsRepository: ref.watch(settingsRepositoryProvider),
-    ),
+  (ref) => SetNegativeThreshold(
+    settingsRepository: ref.watch(settingsRepositoryProvider),
+  ),
 );
 
 final saveCategoryProvider = Provider<SaveCategory>(
-    (ref) => SaveCategory(
-        categoriesRepository: ref.watch(categoriesRepositoryProvider),
-    ),
+  (ref) => SaveCategory(
+    categoriesRepository: ref.watch(categoriesRepositoryProvider),
+  ),
 );
 
 final deleteCategoryProvider = Provider<DeleteCategory>(
-    (ref) => DeleteCategory(
-        categoriesRepository: ref.watch(categoriesRepositoryProvider),
-        transactionsRepository: ref.watch(transactionsRepositoryProvider),
-    ),
+  (ref) => DeleteCategory(
+    categoriesRepository: ref.watch(categoriesRepositoryProvider),
+    transactionsRepository: ref.watch(transactionsRepositoryProvider),
+  ),
 );
 
-
-
 final exportCsvProvider = Provider<ExportCsv>(
-    (ref) => ExportCsv(backupRepository: ref.watch(backupRepositoryProvider)),
+  (ref) => ExportCsv(backupRepository: ref.watch(backupRepositoryProvider)),
 );
 
 final backupJsonProvider = Provider<BackupJson>(
-    (ref) => BackupJson(backupRepository: ref.watch(backupRepositoryProvider)),
+  (ref) => BackupJson(backupRepository: ref.watch(backupRepositoryProvider)),
 );
 
 final restoreJsonProvider = Provider<RestoreJson>(
-    (ref) => RestoreJson(backupRepository: ref.watch(backupRepositoryProvider)),
+  (ref) => RestoreJson(backupRepository: ref.watch(backupRepositoryProvider)),
+);
+
+final resetAllDataProvider = Provider<ResetAllData>(
+  (ref) => ResetAllData(backupRepository: ref.watch(backupRepositoryProvider)),
 );

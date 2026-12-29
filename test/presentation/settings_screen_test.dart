@@ -106,4 +106,33 @@ void main() {
         expect(find.text('Зарплата'), findsOneWidget);
         expect(find.text('Добавить категорию'), findsOneWidget);
     });
+
+    testWidgets('полный сброс: подтверждение вызывает ResetAllData',
+        (tester) async {
+        final harness = buildTestHarness(rateMinor: 70000, thresholdMinor: 0);
+        await tester.pumpWidget(harness.wrap(const TreasurerApp()));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byIcon(Icons.settings_outlined));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Настройки приложения'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Полный сброс'), findsOneWidget);
+
+        // Диалог подтверждения; отмена — сброс НЕ вызывается.
+        await tester.tap(find.text('Полный сброс'));
+        await tester.pumpAndSettle();
+        expect(find.text('Полный сброс данных?'), findsOneWidget);
+        await tester.tap(find.text('Отмена'));
+        await tester.pumpAndSettle();
+        expect(harness.backup.resetCount, 0);
+
+        // Подтверждение — сброс выполнен, показан тост.
+        await tester.tap(find.text('Полный сброс'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Сбросить'));
+        await tester.pumpAndSettle();
+        expect(harness.backup.resetCount, 1);
+        expect(find.text('Данные сброшены'), findsOneWidget);
+    });
 }
