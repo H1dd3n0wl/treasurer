@@ -1,3 +1,5 @@
+import 'package:treasurer/domain/entities/app_theme_mode.dart';
+
 /// Доступ к настройкам приложения (key-value, типизированный доступ).
 /// Реализация поверх drift — этап 4 (SPEC 5).
 abstract interface class SettingsRepository {
@@ -19,4 +21,8 @@ abstract interface class SettingsRepository {
     /// null — дата первого запуска приложения.
     Future<DateTime?> getAccrualStartDate();
     Future<void> setAccrualStartDate(DateTime date);
+
+    /// Режим темы: тёмная (по умолчанию) или светлая (PRD 7.6).
+    Future<AppThemeMode> getThemeMode();
+    Future<void> setThemeMode(AppThemeMode mode);
 }

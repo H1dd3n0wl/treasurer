@@ -649,6 +649,24 @@ abstract class AppLocalizations {
   /// **'Дата начала начислений'**
   String get settingsAccrualStart;
 
+  /// No description provided for @settingsTheme.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тема'**
+  String get settingsTheme;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тёмная'**
+  String get themeDark;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In ru, this message translates to:
+  /// **'Светлая'**
+  String get themeLight;
+
   /// No description provided for @exportBackupSection.
   ///
   /// In ru, this message translates to:

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:treasurer/domain/entities/account.dart';
+import 'package:treasurer/domain/entities/app_theme_mode.dart';
 import 'package:treasurer/domain/entities/category.dart';
 import 'package:treasurer/domain/entities/daily_rate.dart';
 
@@ -18,6 +19,7 @@ class SettingsData {
         required this.accounts,
         required this.categories,
         required this.accrualStartDate,
+        required this.themeMode,
     });
 
     final DailyRateRecord? currentRate;
@@ -28,6 +30,9 @@ class SettingsData {
 
     /// Дата начала начислений (null — день первого запуска).
     final DateTime? accrualStartDate;
+
+    /// Режим темы (тёмная/светлая).
+    final AppThemeMode themeMode;
 }
 
 final settingsDataProvider = FutureProvider<SettingsData>((ref) async {
@@ -43,6 +48,7 @@ final settingsDataProvider = FutureProvider<SettingsData>((ref) async {
         await ref.watch(categoriesRepositoryProvider).getAllLive();
     final accrualStartDate =
         await ref.watch(settingsRepositoryProvider).getAccrualStartDate();
+    final themeMode = await ref.watch(settingsRepositoryProvider).getThemeMode();
 
     return SettingsData(
         currentRate: currentRate,
@@ -51,6 +57,7 @@ final settingsDataProvider = FutureProvider<SettingsData>((ref) async {
         accounts: accounts,
         categories: categories,
         accrualStartDate: accrualStartDate,
+        themeMode: themeMode,
     );
 });
 

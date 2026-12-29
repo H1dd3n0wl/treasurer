@@ -9,18 +9,20 @@ import 'package:share_plus/share_plus.dart';
 import 'package:treasurer/core/errors/domain_exception.dart';
 import 'package:treasurer/core/utils/dates.dart';
 import 'package:treasurer/core/utils/money.dart';
+import 'package:treasurer/domain/entities/app_theme_mode.dart';
 import 'package:treasurer/l10n/generated/app_localizations.dart';
 
 import '../../providers/repositories_providers.dart';
 import '../../providers/settings_provider.dart';
+import '../../providers/theme_mode_provider.dart';
 import '../../providers/usecases_providers.dart';
 import '../../quick_add/set_rate_dialog.dart';
 import '../../settings/settings_dialogs.dart';
 import '../../widgets/toast.dart';
 
-/// Подэкран «Настройки приложения»: дневная норма, допустимый минус,
-/// уведомления, экспорт и бэкап (PRD 7.6, SPEC 8). Язык и тема — в будущих
-/// версиях.
+/// Подэкран «Настройки приложения»: тема, дневная норма, допустимый
+/// минус, уведомления, экспорт и бэкап (PRD 7.6, SPEC 8). Язык — в
+/// будущих версиях.
 class ApplicationSettingsScreen extends ConsumerWidget {
   const ApplicationSettingsScreen({super.key});
 
@@ -114,6 +116,39 @@ class ApplicationSettingsScreen extends ConsumerWidget {
                       refreshAfterSettingsChange(ref);
                       AppToast.show(l10n.snackbarSaved);
                     },
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            Card(
+              child: Column(
+                children: [
+                  _sectionTitle(context, l10n.settingsTheme),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                    child: SegmentedButton<AppThemeMode>(
+                      segments: [
+                        ButtonSegment(
+                          value: AppThemeMode.dark,
+                          label: Text(l10n.themeDark),
+                        ),
+                        ButtonSegment(
+                          value: AppThemeMode.light,
+                          label: Text(l10n.themeLight),
+                        ),
+                      ],
+                      selected: {
+                        ref.watch(themeModeProvider) == AppThemeMode.light
+                            ? AppThemeMode.light
+                            : AppThemeMode.dark,
+                      },
+                      onSelectionChanged: (selection) async {
+                        await ref
+                            .read(themeModeProvider.notifier)
+                            .set(selection.first);
+                      },
+                    ),
                   ),
                 ],
               ),

@@ -1,5 +1,6 @@
 import 'package:treasurer/core/utils/dates.dart';
 import 'package:treasurer/domain/entities/account.dart';
+import 'package:treasurer/domain/entities/app_theme_mode.dart';
 import 'package:treasurer/domain/entities/balance_snapshot.dart';
 import 'package:treasurer/domain/entities/category.dart';
 import 'package:treasurer/domain/entities/daily_rate.dart';
@@ -243,6 +244,7 @@ class FakeSettingsRepository implements SettingsRepository {    int negativeThre
     bool notificationsEnabled = true;
     DateTime? lastNegativeAlertDay;
     DateTime? accrualStartDate;
+    AppThemeMode themeMode = AppThemeMode.dark;
 
     @override
     Future<int> getNegativeThresholdMinor() async => negativeThresholdMinor;
@@ -271,6 +273,13 @@ class FakeSettingsRepository implements SettingsRepository {    int negativeThre
     @override
     Future<void> setAccrualStartDate(DateTime date) async =>
         accrualStartDate = localMidnight(date);
+
+    @override
+    Future<AppThemeMode> getThemeMode() async => themeMode;
+
+    @override
+    Future<void> setThemeMode(AppThemeMode mode) async =>
+        themeMode = mode;
 }
 
 /// Fake бэкап-репозитория: считает вызовы полного сброса.

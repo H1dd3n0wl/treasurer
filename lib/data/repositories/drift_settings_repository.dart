@@ -1,4 +1,5 @@
 import 'package:treasurer/core/utils/dates.dart';
+import 'package:treasurer/domain/entities/app_theme_mode.dart';
 import 'package:treasurer/domain/repositories/settings_repository.dart';
 
 import '../database/app_database.dart';
@@ -16,6 +17,7 @@ class DriftSettingsRepository implements SettingsRepository {
   static const keyNotificationsEnabled = 'notificationsEnabled';
   static const _keyLastNegativeAlertDay = 'lastNegativeAlertDay';
   static const _keyAccrualStartDate = 'accrualStartDate';
+  static const _keyThemeMode = 'themeMode';
 
   @override
   Future<int> getNegativeThresholdMinor() async {
@@ -73,4 +75,15 @@ class DriftSettingsRepository implements SettingsRepository {
     _keyAccrualStartDate,
     localMidnightMs(date).toString(),
   );
+
+  @override
+  Future<AppThemeMode> getThemeMode() async {
+    final raw = await _db.settingsDao.getValue(_keyThemeMode);
+    if (raw == AppThemeMode.light.name) return AppThemeMode.light;
+    return AppThemeMode.dark;
+  }
+
+  @override
+  Future<void> setThemeMode(AppThemeMode mode) =>
+      _db.settingsDao.setValue(_keyThemeMode, mode.name);
 }

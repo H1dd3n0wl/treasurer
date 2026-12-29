@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:treasurer/presentation/app.dart';
+import 'package:treasurer/presentation/screens/settings/application_settings_screen.dart';
 
 import '../helpers/test_harness.dart';
 
@@ -120,6 +121,19 @@ void main() {
         expect(find.text('Полный сброс'), findsOneWidget);
 
         // Диалог подтверждения; отмена — сброс НЕ вызывается.
+        // Кнопка «Полный сброс» ниже видимой области — прокручиваем к ней.
+        await tester.scrollUntilVisible(
+            find.text('Полный сброс'),
+            200,
+            scrollable: find
+                .descendant(
+                    of: find.byType(ApplicationSettingsScreen),
+                    matching: find.byType(Scrollable),
+                )
+                .first,
+        );
+        await tester.pumpAndSettle();
+
         await tester.tap(find.text('Полный сброс'));
         await tester.pumpAndSettle();
         expect(find.text('Полный сброс данных?'), findsOneWidget);

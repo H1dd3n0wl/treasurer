@@ -293,6 +293,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsAccrualStart => 'Дата начала начислений';
 
   @override
+  String get settingsTheme => 'Тема';
+
+  @override
+  String get themeDark => 'Тёмная';
+
+  @override
+  String get themeLight => 'Светлая';
+
+  @override
   String get exportBackupSection => 'Экспорт и бэкап';
 
   @override

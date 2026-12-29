@@ -2,8 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 /// Тема оформления приложения.
 ///
-/// В MVP — единственная тёмная тема (PRD раздел 8).
-/// Детальный визуальный стиль будет уточняться позже (SPEC этап 8).
+/// По умолчанию — тёмная (PRD 8); доступна светлая (переключатель
+/// в «Настройках приложения», PRD 7.6). Детальный визуальный стиль
+/// уточняется позже (SPEC 8).
 final class AppTheme {
     AppTheme._();
 
@@ -16,10 +17,21 @@ final class AppTheme {
             seedColor: _seedColor,
             brightness: Brightness.dark,
         );
-        return ThemeData(
-            useMaterial3: true,
-            colorScheme: colorScheme,
-            scaffoldBackgroundColor: colorScheme.surface,
-        );
+        return _build(colorScheme);
     }
+
+    /// Светлая тема приложения.
+    static ThemeData get light {
+        final ColorScheme colorScheme = ColorScheme.fromSeed(
+            seedColor: _seedColor,
+            brightness: Brightness.light,
+        );
+        return _build(colorScheme);
+    }
+
+    static ThemeData _build(ColorScheme colorScheme) => ThemeData(
+        useMaterial3: true,
+        colorScheme: colorScheme,
+        scaffoldBackgroundColor: colorScheme.surface,
+    );
 }
