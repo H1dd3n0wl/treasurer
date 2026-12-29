@@ -4,13 +4,13 @@ import '../services/balance_calculator.dart';
 
 /// Нарушение целостности журнала: сальдо счёта ушло в минус.
 class LedgerViolation {
-  const LedgerViolation({
-    required this.accountName,
-    required this.balanceMinor,
-  });
+    const LedgerViolation({
+        required this.accountName,
+        required this.balanceMinor,
+    });
 
-  final String accountName;
-  final int balanceMinor;
+    final String accountName;
+    final int balanceMinor;
 }
 
 /// Целостность журнала после удаления/правки (PRD 5.2, решение владельца
@@ -26,22 +26,22 @@ class LedgerViolation {
 /// Возвращает список нарушений (по одному на счёт); пустой список —
 /// состояние журнала валидно.
 List<LedgerViolation> ledgerBalanceViolations({
-  required List<Account> accounts,
-  required List<TxOperation> operations,
+    required List<Account> accounts,
+    required List<TxOperation> operations,
 }) {
-  final balances = BalanceCalculator.allAccountBalances(
-    accounts: accounts,
-    operations: operations,
-  );
-  final violations = <LedgerViolation>[];
-  for (final account in accounts) {
-    if (account.kind == AccountKind.main) continue;
-    final balance = balances[account.id] ?? 0;
-    if (balance < 0) {
-      violations.add(
-        LedgerViolation(accountName: account.name, balanceMinor: balance),
-      );
+    final balances = BalanceCalculator.allAccountBalances(
+        accounts: accounts,
+        operations: operations,
+    );
+    final violations = <LedgerViolation>[];
+    for (final account in accounts) {
+        if (account.kind == AccountKind.main) continue;
+        final balance = balances[account.id] ?? 0;
+        if (balance < 0) {
+            violations.add(
+                LedgerViolation(accountName: account.name, balanceMinor: balance),
+            );
+        }
     }
-  }
-  return violations;
+    return violations;
 }

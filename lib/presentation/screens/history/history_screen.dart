@@ -20,573 +20,573 @@ import '../../widgets/toast.dart';
 /// История операций (PRD 7.2): группы по дням с итогом расходов,
 /// начисления — отдельной свёрнутой секцией; фильтры и поиск.
 class HistoryScreen extends ConsumerWidget {
-  const HistoryScreen({super.key});
+    const HistoryScreen({super.key});
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final operationsAsync = ref.watch(operationsProvider);
-    final view = ref.watch(historyViewProvider);
-    final accounts = ref.watch(liveAccountsProvider).value ?? const <Account>[];
-    final categoryNames =
-        ref.watch(categoryNamesProvider).value ?? const <String, String>{};
-    // В фильтре — только ЖИВЫЕ категории: удалённые не показываем
-    // (замечание владельца от 28.12).
-    final liveCategories =
-        ref.watch(allCategoriesProvider).value ?? const <Category>[];
-    final filters = ref.watch(historyFiltersProvider);
+    @override
+    Widget build(BuildContext context, WidgetRef ref) {
+        final l10n = AppLocalizations.of(context)!;
+        final theme = Theme.of(context);
+        final operationsAsync = ref.watch(operationsProvider);
+        final view = ref.watch(historyViewProvider);
+        final accounts = ref.watch(liveAccountsProvider).value ?? const <Account>[];
+        final categoryNames =
+                ref.watch(categoryNamesProvider).value ?? const <String, String>{};
+        // В фильтре — только ЖИВЫЕ категории: удалённые не показываем
+        // (замечание владельца от 28.12).
+        final liveCategories =
+                ref.watch(allCategoriesProvider).value ?? const <Category>[];
+        final filters = ref.watch(historyFiltersProvider);
 
-    final accountNames = {for (final a in accounts) a.id: a.name};
+        final accountNames = {for (final a in accounts) a.id: a.name};
 
-    return Column(
-      children: [
-        Theme(
-          data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-          child: ExpansionTile(
-            title: Text(l10n.historyFilters),
+        return Column(
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    TextField(
-                      key: const Key('history-search'),
-                      decoration: InputDecoration(
-                        hintText: l10n.historySearchHint,
-                        prefixIcon: const Icon(Icons.search),
-                        border: const OutlineInputBorder(),
-                        isDense: true,
-                      ),
-                      onChanged: (value) =>
-                          ref.read(historyFiltersProvider.notifier).state =
-                              filters.copyWith(query: value),
-                    ),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
-                      children: [
-                        ChoiceChip(
-                          label: Text(l10n.historyTypeAll),
-                          selected: filters.type == null,
-                          onSelected: (_) =>
-                              _setType(ref, filters, liveCategories, null),
-                        ),
-                        ChoiceChip(
-                          label: Text(l10n.quickAddTypeExpense),
-                          selected: filters.type == OperationType.expense,
-                          onSelected: (_) => _setType(
-                            ref,
-                            filters,
-                            liveCategories,
-                            OperationType.expense,
-                          ),
-                        ),
-                        ChoiceChip(
-                          label: Text(l10n.quickAddTypeIncome),
-                          selected: filters.type == OperationType.income,
-                          onSelected: (_) => _setType(
-                            ref,
-                            filters,
-                            liveCategories,
-                            OperationType.income,
-                          ),
-                        ),
-                        ChoiceChip(
-                          label: Text(l10n.quickAddTypeTransfer),
-                          selected: filters.type == OperationType.transfer,
-                          onSelected: (_) => _setType(
-                            ref,
-                            filters,
-                            liveCategories,
-                            OperationType.transfer,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    DropdownButtonFormField<String?>(
-                      initialValue: filters.accountId,
-                      decoration: InputDecoration(
-                        labelText: l10n.historyAllAccounts,
-                        border: const OutlineInputBorder(),
-                        isDense: true,
-                      ),
-                      items: [
-                        DropdownMenuItem<String?>(
-                          value: null,
-                          child: Text(l10n.historyTypeAll),
-                        ),
-                        for (final account in accounts)
-                          DropdownMenuItem<String?>(
-                            value: account.id,
-                            child: Text(account.name),
-                          ),
-                      ],
-                      onChanged: (value) =>
-                          ref
-                              .read(historyFiltersProvider.notifier)
-                              .state = filters.copyWith(
-                            accountId: value,
-                            clearAccount: value == null,
-                          ),
-                    ),
-                    const SizedBox(height: 12),
-                    // У переводов категорий нет (решение владельца
-                    // от 29.12) — поле скрывается целиком.
-                    if (filters.type != OperationType.transfer)
-                      DropdownButtonFormField<String?>(
-                        initialValue: filters.categoryId,
-                        decoration: InputDecoration(
-                          labelText: l10n.historyAllCategories,
-                          border: const OutlineInputBorder(),
-                          isDense: true,
-                        ),
-                        items: [
-                          DropdownMenuItem<String?>(
-                            value: null,
-                            child: Text(l10n.historyTypeAll),
-                          ),
-                          // Без типа — обе секции с заголовками: сразу
-                          // видно, что расходное, а что доходное
-                          // (замечание владельца от 29.12). С выбранным
-                          // типом — только его категории.
-                          if (filters.type == null) ...[
-                            _categoryHeader(theme, l10n.categoryKindExpense),
-                            for (final category in liveCategories.where(
-                              (category) =>
-                                  category.kind == CategoryKind.expense,
-                            ))
-                              _categoryItem(category),
-                            _categoryHeader(theme, l10n.categoryKindIncome),
-                            for (final category in liveCategories.where(
-                              (category) =>
-                                  category.kind == CategoryKind.income,
-                            ))
-                              _categoryItem(category),
-                          ] else
-                            for (final category in liveCategories.where(
-                              (category) =>
-                                  category.kind ==
-                                  (filters.type == OperationType.expense
-                                      ? CategoryKind.expense
-                                      : CategoryKind.income),
-                            ))
-                              _categoryItem(category),
-                        ],
-                        onChanged: (value) =>
-                            ref
-                                .read(historyFiltersProvider.notifier)
-                                .state = filters.copyWith(
-                              categoryId: value,
-                              clearCategory: value == null,
-                            ),
-                      ),
-                    if (filters.type != OperationType.transfer)
-                      const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        ActionChip(
-                          avatar: const Icon(Icons.date_range, size: 18),
-                          label: Text(
-                            filters.period == null
-                                ? l10n.historyPeriodAll
-                                : '${formatDate(filters.period!.start)} – ${formatDate(filters.period!.end)}',
-                          ),
-                          onPressed: () async {
-                            final picked = await showDateRangePicker(
-                              context: context,
-                              firstDate: DateTime(2020),
-                              lastDate: DateTime.now(),
-                            );
-                            if (picked != null) {
-                              ref.read(historyFiltersProvider.notifier).state =
-                                  filters.copyWith(period: picked);
-                            }
-                          },
-                        ),
-                        if (filters.period != null)
-                          IconButton(
-                            onPressed: () =>
-                                ref
-                                    .read(historyFiltersProvider.notifier)
-                                    .state = filters.copyWith(
-                                  clearPeriod: true,
+                Theme(
+                    data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+                    child: ExpansionTile(
+                        title: Text(l10n.historyFilters),
+                        children: [
+                            Padding(
+                                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                                child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: [
+                                        TextField(
+                                            key: const Key('history-search'),
+                                            decoration: InputDecoration(
+                                                hintText: l10n.historySearchHint,
+                                                prefixIcon: const Icon(Icons.search),
+                                                border: const OutlineInputBorder(),
+                                                isDense: true,
+                                            ),
+                                            onChanged: (value) =>
+                                                    ref.read(historyFiltersProvider.notifier).state =
+                                                            filters.copyWith(query: value),
+                                        ),
+                                        const SizedBox(height: 12),
+                                        Wrap(
+                                            spacing: 8,
+                                            children: [
+                                                ChoiceChip(
+                                                    label: Text(l10n.historyTypeAll),
+                                                    selected: filters.type == null,
+                                                    onSelected: (_) =>
+                                                            _setType(ref, filters, liveCategories, null),
+                                                ),
+                                                ChoiceChip(
+                                                    label: Text(l10n.quickAddTypeExpense),
+                                                    selected: filters.type == OperationType.expense,
+                                                    onSelected: (_) => _setType(
+                                                        ref,
+                                                        filters,
+                                                        liveCategories,
+                                                        OperationType.expense,
+                                                    ),
+                                                ),
+                                                ChoiceChip(
+                                                    label: Text(l10n.quickAddTypeIncome),
+                                                    selected: filters.type == OperationType.income,
+                                                    onSelected: (_) => _setType(
+                                                        ref,
+                                                        filters,
+                                                        liveCategories,
+                                                        OperationType.income,
+                                                    ),
+                                                ),
+                                                ChoiceChip(
+                                                    label: Text(l10n.quickAddTypeTransfer),
+                                                    selected: filters.type == OperationType.transfer,
+                                                    onSelected: (_) => _setType(
+                                                        ref,
+                                                        filters,
+                                                        liveCategories,
+                                                        OperationType.transfer,
+                                                    ),
+                                                ),
+                                            ],
+                                        ),
+                                        const SizedBox(height: 12),
+                                        DropdownButtonFormField<String?>(
+                                            initialValue: filters.accountId,
+                                            decoration: InputDecoration(
+                                                labelText: l10n.historyAllAccounts,
+                                                border: const OutlineInputBorder(),
+                                                isDense: true,
+                                            ),
+                                            items: [
+                                                DropdownMenuItem<String?>(
+                                                    value: null,
+                                                    child: Text(l10n.historyTypeAll),
+                                                ),
+                                                for (final account in accounts)
+                                                    DropdownMenuItem<String?>(
+                                                        value: account.id,
+                                                        child: Text(account.name),
+                                                    ),
+                                            ],
+                                            onChanged: (value) =>
+                                                    ref
+                                                            .read(historyFiltersProvider.notifier)
+                                                            .state = filters.copyWith(
+                                                        accountId: value,
+                                                        clearAccount: value == null,
+                                                    ),
+                                        ),
+                                        const SizedBox(height: 12),
+                                        // У переводов категорий нет (решение владельца
+                                        // от 29.12) — поле скрывается целиком.
+                                        if (filters.type != OperationType.transfer)
+                                            DropdownButtonFormField<String?>(
+                                                initialValue: filters.categoryId,
+                                                decoration: InputDecoration(
+                                                    labelText: l10n.historyAllCategories,
+                                                    border: const OutlineInputBorder(),
+                                                    isDense: true,
+                                                ),
+                                                items: [
+                                                    DropdownMenuItem<String?>(
+                                                        value: null,
+                                                        child: Text(l10n.historyTypeAll),
+                                                    ),
+                                                    // Без типа — обе секции с заголовками: сразу
+                                                    // видно, что расходное, а что доходное
+                                                    // (замечание владельца от 29.12). С выбранным
+                                                    // типом — только его категории.
+                                                    if (filters.type == null) ...[
+                                                        _categoryHeader(theme, l10n.categoryKindExpense),
+                                                        for (final category in liveCategories.where(
+                                                            (category) =>
+                                                                    category.kind == CategoryKind.expense,
+                                                        ))
+                                                            _categoryItem(category),
+                                                        _categoryHeader(theme, l10n.categoryKindIncome),
+                                                        for (final category in liveCategories.where(
+                                                            (category) =>
+                                                                    category.kind == CategoryKind.income,
+                                                        ))
+                                                            _categoryItem(category),
+                                                    ] else
+                                                        for (final category in liveCategories.where(
+                                                            (category) =>
+                                                                    category.kind ==
+                                                                    (filters.type == OperationType.expense
+                                                                            ? CategoryKind.expense
+                                                                            : CategoryKind.income),
+                                                        ))
+                                                            _categoryItem(category),
+                                                ],
+                                                onChanged: (value) =>
+                                                        ref
+                                                                .read(historyFiltersProvider.notifier)
+                                                                .state = filters.copyWith(
+                                                            categoryId: value,
+                                                            clearCategory: value == null,
+                                                        ),
+                                            ),
+                                        if (filters.type != OperationType.transfer)
+                                            const SizedBox(height: 12),
+                                        Row(
+                                            children: [
+                                                ActionChip(
+                                                    avatar: const Icon(Icons.date_range, size: 18),
+                                                    label: Text(
+                                                        filters.period == null
+                                                                ? l10n.historyPeriodAll
+                                                                : '${formatDate(filters.period!.start)} – ${formatDate(filters.period!.end)}',
+                                                    ),
+                                                    onPressed: () async {
+                                                        final picked = await showDateRangePicker(
+                                                            context: context,
+                                                            firstDate: DateTime(2020),
+                                                            lastDate: DateTime.now(),
+                                                        );
+                                                        if (picked != null) {
+                                                            ref.read(historyFiltersProvider.notifier).state =
+                                                                    filters.copyWith(period: picked);
+                                                        }
+                                                    },
+                                                ),
+                                                if (filters.period != null)
+                                                    IconButton(
+                                                        onPressed: () =>
+                                                                ref
+                                                                        .read(historyFiltersProvider.notifier)
+                                                                        .state = filters.copyWith(
+                                                                    clearPeriod: true,
+                                                                ),
+                                                        icon: const Icon(Icons.close),
+                                                    ),
+                                            ],
+                                        ),
+                                    ],
                                 ),
-                            icon: const Icon(Icons.close),
-                          ),
-                      ],
+                            ),
+                        ],
                     ),
-                  ],
                 ),
-              ),
+                Expanded(
+                    child: operationsAsync.when(
+                        loading: () => const Center(child: CircularProgressIndicator()),
+                        error: (error, _) => Center(child: Text(l10n.dashboardLoadError)),
+                        data: (_) => _HistoryList(
+                            view: view,
+                            accountNames: accountNames,
+                            categoryNames: categoryNames,
+                        ),
+                    ),
+                ),
             ],
-          ),
-        ),
-        Expanded(
-          child: operationsAsync.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, _) => Center(child: Text(l10n.dashboardLoadError)),
-            data: (_) => _HistoryList(
-              view: view,
-              accountNames: accountNames,
-              categoryNames: categoryNames,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  /// Смена фильтра типа операции: несовместимая категория сбрасывается
-  /// (решение владельца от 29.12). У «Перевода» категорий нет вообще —
-  /// выбранная категория сбрасывается обязательно, иначе висящий
-  /// фильтр категории (у переводов он null) отсечёт все переводы.
-  void _setType(
-    WidgetRef ref,
-    HistoryFilters filters,
-    List<Category> liveCategories,
-    OperationType? newType,
-  ) {
-    var categoryId = filters.categoryId;
-    if (categoryId != null) {
-      final CategoryKind? allowedKind = switch (newType) {
-        OperationType.expense => CategoryKind.expense,
-        OperationType.income => CategoryKind.income,
-        _ => null,
-      };
-      // «Все» — совместима с любым типом; перевод — категорий нет;
-      // расход/доход — только свой вид категорий.
-      final allowed =
-          newType == null ||
-          (allowedKind != null &&
-              liveCategories.any(
-                (category) =>
-                    category.id == categoryId &&
-                    category.kind == allowedKind,
-              ));
-      if (!allowed) categoryId = null;
+        );
     }
-    ref.read(historyFiltersProvider.notifier).state = filters.copyWith(
-      type: newType,
-      clearType: newType == null,
-      categoryId: categoryId,
-      clearCategory: categoryId == null,
-    );
-  }
 
-  /// Заголовок секции в выпадающем списке категорий (не выбирается).
-  DropdownMenuItem<String?> _categoryHeader(ThemeData theme, String title) =>
-      DropdownMenuItem<String?>(
-        enabled: false,
-        value: '__header_$title',
-        child: Text(
-          title,
-          style: theme.textTheme.labelLarge?.copyWith(
-            color: theme.colorScheme.primary,
-          ),
-        ),
-      );
+    /// Смена фильтра типа операции: несовместимая категория сбрасывается
+    /// (решение владельца от 29.12). У «Перевода» категорий нет вообще —
+    /// выбранная категория сбрасывается обязательно, иначе висящий
+    /// фильтр категории (у переводов он null) отсечёт все переводы.
+    void _setType(
+        WidgetRef ref,
+        HistoryFilters filters,
+        List<Category> liveCategories,
+        OperationType? newType,
+    ) {
+        var categoryId = filters.categoryId;
+        if (categoryId != null) {
+            final CategoryKind? allowedKind = switch (newType) {
+                OperationType.expense => CategoryKind.expense,
+                OperationType.income => CategoryKind.income,
+                _ => null,
+            };
+            // «Все» — совместима с любым типом; перевод — категорий нет;
+            // расход/доход — только свой вид категорий.
+            final allowed =
+                    newType == null ||
+                    (allowedKind != null &&
+                            liveCategories.any(
+                                (category) =>
+                                        category.id == categoryId &&
+                                        category.kind == allowedKind,
+                            ));
+            if (!allowed) categoryId = null;
+        }
+        ref.read(historyFiltersProvider.notifier).state = filters.copyWith(
+            type: newType,
+            clearType: newType == null,
+            categoryId: categoryId,
+            clearCategory: categoryId == null,
+        );
+    }
 
-  /// Пункт категории с цветной точкой — категории доходов и расходов
-  /// могут совпадать по названию («Подарки», «Прочее»).
-  DropdownMenuItem<String?> _categoryItem(Category category) =>
-      DropdownMenuItem<String?>(
-        value: category.id,
-        child: Row(
-          children: [
-            Container(
-              width: 14,
-              height: 14,
-              decoration: BoxDecoration(
-                color: Color(category.color),
-                shape: BoxShape.circle,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Text(category.name),
-          ],
-        ),
-      );
+    /// Заголовок секции в выпадающем списке категорий (не выбирается).
+    DropdownMenuItem<String?> _categoryHeader(ThemeData theme, String title) =>
+            DropdownMenuItem<String?>(
+                enabled: false,
+                value: '__header_$title',
+                child: Text(
+                    title,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                        color: theme.colorScheme.primary,
+                    ),
+                ),
+            );
+
+    /// Пункт категории с цветной точкой — категории доходов и расходов
+    /// могут совпадать по названию («Подарки», «Прочее»).
+    DropdownMenuItem<String?> _categoryItem(Category category) =>
+            DropdownMenuItem<String?>(
+                value: category.id,
+                child: Row(
+                    children: [
+                        Container(
+                            width: 14,
+                            height: 14,
+                            decoration: BoxDecoration(
+                                color: Color(category.color),
+                                shape: BoxShape.circle,
+                            ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(category.name),
+                    ],
+                ),
+            );
 }
 
 class _HistoryList extends ConsumerWidget {
-  const _HistoryList({
-    required this.view,
-    required this.accountNames,
-    required this.categoryNames,
-  });
+    const _HistoryList({
+        required this.view,
+        required this.accountNames,
+        required this.categoryNames,
+    });
 
-  final HistoryView view;
-  final Map<String, String> accountNames;
-  final Map<String, String> categoryNames;
+    final HistoryView view;
+    final Map<String, String> accountNames;
+    final Map<String, String> categoryNames;
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
+    @override
+    Widget build(BuildContext context, WidgetRef ref) {
+        final l10n = AppLocalizations.of(context)!;
+        final theme = Theme.of(context);
 
-    if (view.groups.isEmpty && view.accruals.isEmpty) {
-      return Center(child: Text(l10n.historyEmpty));
-    }
+        if (view.groups.isEmpty && view.accruals.isEmpty) {
+            return Center(child: Text(l10n.historyEmpty));
+        }
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-      children: [
-        if (view.accruals.isNotEmpty)
-          Theme(
-            data: theme.copyWith(dividerColor: Colors.transparent),
-            child: ExpansionTile(
-              tilePadding: EdgeInsets.zero,
-              childrenPadding: EdgeInsets.zero,
-              title: Text(
-                '${l10n.historyAccrualsSection} (${view.accruals.length})',
-                style: theme.textTheme.titleSmall,
-              ),
-              children: [
-                for (final accrual in view.accruals)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    dense: true,
-                    leading: const Icon(Icons.autorenew, color: Colors.teal),
-                    title: Text(l10n.opTypeAccrual),
-                    subtitle: Text(accrualSubtitle(l10n, accrual)),
-                    trailing: Text(
-                      '+${formatMinor(accrual.amountMinor)}',
-                      style: theme.textTheme.titleSmall,
+        return ListView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+            children: [
+                if (view.accruals.isNotEmpty)
+                    Theme(
+                        data: theme.copyWith(dividerColor: Colors.transparent),
+                        child: ExpansionTile(
+                            tilePadding: EdgeInsets.zero,
+                            childrenPadding: EdgeInsets.zero,
+                            title: Text(
+                                '${l10n.historyAccrualsSection} (${view.accruals.length})',
+                                style: theme.textTheme.titleSmall,
+                            ),
+                            children: [
+                                for (final accrual in view.accruals)
+                                    ListTile(
+                                        contentPadding: EdgeInsets.zero,
+                                        dense: true,
+                                        leading: const Icon(Icons.autorenew, color: Colors.teal),
+                                        title: Text(l10n.opTypeAccrual),
+                                        subtitle: Text(accrualSubtitle(l10n, accrual)),
+                                        trailing: Text(
+                                            '+${formatMinor(accrual.amountMinor)}',
+                                            style: theme.textTheme.titleSmall,
+                                        ),
+                                    ),
+                            ],
+                        ),
                     ),
-                  ),
-              ],
-            ),
-          ),
-        for (final group in view.groups) ...[
-          Padding(
-            padding: const EdgeInsets.only(top: 12, bottom: 4),
-            child: Row(
-              children: [
-                Text(
-                  formatDayMonth(group.day),
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const Spacer(),
-                Text(
-                  '-${formatMinor(group.expenseTotalMinor)}',
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    color: theme.colorScheme.error,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          for (final operation in group.operations)
-            _HistoryTile(
-              operation: operation,
-              accountNames: accountNames,
-              categoryNames: categoryNames,
-            ),
-        ],
-      ],
-    );
-  }
+                for (final group in view.groups) ...[
+                    Padding(
+                        padding: const EdgeInsets.only(top: 12, bottom: 4),
+                        child: Row(
+                            children: [
+                                Text(
+                                    formatDayMonth(group.day),
+                                    style: theme.textTheme.titleSmall?.copyWith(
+                                        fontWeight: FontWeight.bold,
+                                    ),
+                                ),
+                                const Spacer(),
+                                Text(
+                                    '-${formatMinor(group.expenseTotalMinor)}',
+                                    style: theme.textTheme.titleSmall?.copyWith(
+                                        color: theme.colorScheme.error,
+                                        fontWeight: FontWeight.bold,
+                                    ),
+                                ),
+                            ],
+                        ),
+                    ),
+                    for (final operation in group.operations)
+                        _HistoryTile(
+                            operation: operation,
+                            accountNames: accountNames,
+                            categoryNames: categoryNames,
+                        ),
+                ],
+            ],
+        );
+    }
 }
 
 class _HistoryTile extends ConsumerWidget {
-  const _HistoryTile({
-    required this.operation,
-    required this.accountNames,
-    required this.categoryNames,
-  });
+    const _HistoryTile({
+        required this.operation,
+        required this.accountNames,
+        required this.categoryNames,
+    });
 
-  final TxOperation operation;
-  final Map<String, String> accountNames;
-  final Map<String, String> categoryNames;
+    final TxOperation operation;
+    final Map<String, String> accountNames;
+    final Map<String, String> categoryNames;
 
-  String get _accountName => accountNames[operation.accountId] ?? '';
+    String get _accountName => accountNames[operation.accountId] ?? '';
 
-  /// Перевод показывает ОБА счёта (замечание владельца от 28.12).
-  String _title(AppLocalizations l10n) => switch (operation.type) {
-    OperationType.expense => l10n.opTypeExpense,
-    OperationType.income => l10n.opTypeIncome,
-    OperationType.transfer =>
-      '${accountNames[operation.accountId] ?? '?'} → '
-          '${accountNames[operation.accountToId] ?? '?'}',
-    OperationType.accrual => l10n.opTypeAccrual,
-  };
-
-  IconData get _icon => switch (operation.type) {
-    OperationType.expense => Icons.arrow_downward,
-    OperationType.income => Icons.arrow_upward,
-    OperationType.transfer => Icons.swap_horiz,
-    OperationType.accrual => Icons.autorenew,
-  };
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-
-    final subtitleParts = <String>[
-      formatDayMonth(DateTime.fromMillisecondsSinceEpoch(operation.dateMs)),
-      if (operation.type != OperationType.transfer) _accountName,
-      if (operation.categoryId != null)
-        categoryNames[operation.categoryId] ?? '',
-      if (operation.note != null && operation.note!.isNotEmpty) operation.note!,
-    ];
-    final amountLabel = switch (operation.type) {
-      OperationType.expense => '-${formatMinor(operation.amountMinor)}',
-      OperationType.income ||
-      OperationType.accrual => '+${formatMinor(operation.amountMinor)}',
-      OperationType.transfer => '~${formatMinor(operation.amountMinor)}',
+    /// Перевод показывает ОБА счёта (замечание владельца от 28.12).
+    String _title(AppLocalizations l10n) => switch (operation.type) {
+        OperationType.expense => l10n.opTypeExpense,
+        OperationType.income => l10n.opTypeIncome,
+        OperationType.transfer =>
+            '${accountNames[operation.accountId] ?? '?'} → '
+                    '${accountNames[operation.accountToId] ?? '?'}',
+        OperationType.accrual => l10n.opTypeAccrual,
     };
 
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      dense: true,
-      leading: Icon(_icon),
-      title: Text(_title(l10n), maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text(
-        subtitleParts.where((part) => part.isNotEmpty).join(' · '),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      trailing: Text(amountLabel, style: theme.textTheme.titleSmall),
-      onTap: () => _showDetails(context, ref),
-    );
-  }
+    IconData get _icon => switch (operation.type) {
+        OperationType.expense => Icons.arrow_downward,
+        OperationType.income => Icons.arrow_upward,
+        OperationType.transfer => Icons.swap_horiz,
+        OperationType.accrual => Icons.autorenew,
+    };
 
-  Future<void> _showDetails(BuildContext context, WidgetRef ref) async {
-    final theme = Theme.of(context);
+    @override
+    Widget build(BuildContext context, WidgetRef ref) {
+        final l10n = AppLocalizations.of(context)!;
+        final theme = Theme.of(context);
 
-    await showModalBottomSheet<void>(
-      context: context,
-      builder: (sheetContext) {
-        final sheetL10n = AppLocalizations.of(sheetContext)!;
-        final rows = <(String, String)>[
-          (sheetL10n.detailAccount, _accountName),
-          if (operation.type == OperationType.transfer &&
-              operation.accountToId != null)
-            (
-              sheetL10n.detailTransferTo,
-              accountNames[operation.accountToId!] ?? '',
-            ),
-          if (operation.categoryId != null)
-            (
-              sheetL10n.detailCategory,
-              categoryNames[operation.categoryId] ?? '',
-            ),
-          (
-            sheetL10n.detailDate,
-            formatDate(DateTime.fromMillisecondsSinceEpoch(operation.dateMs)),
-          ),
-          if (operation.note != null && operation.note!.isNotEmpty)
-            (sheetL10n.detailNote, operation.note!),
+        final subtitleParts = <String>[
+            formatDayMonth(DateTime.fromMillisecondsSinceEpoch(operation.dateMs)),
+            if (operation.type != OperationType.transfer) _accountName,
+            if (operation.categoryId != null)
+                categoryNames[operation.categoryId] ?? '',
+            if (operation.note != null && operation.note!.isNotEmpty) operation.note!,
         ];
+        final amountLabel = switch (operation.type) {
+            OperationType.expense => '-${formatMinor(operation.amountMinor)}',
+            OperationType.income ||
+            OperationType.accrual => '+${formatMinor(operation.amountMinor)}',
+            OperationType.transfer => '~${formatMinor(operation.amountMinor)}',
+        };
 
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  formatMinor(operation.amountMinor),
-                  style: theme.textTheme.headlineSmall,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 16),
-                for (final (label, value) in rows)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SizedBox(
-                          width: 110,
-                          child: Text(
-                            label,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ),
-                        Expanded(child: Text(value)),
-                      ],
-                    ),
-                  ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () {
-                          // Закрываем шит деталей,
-                          // редактирование открываем
-                          // на контексте экрана.
-                          Navigator.of(sheetContext).pop();
-                          showQuickAddSheet(context, initial: operation);
-                        },
-                        icon: const Icon(Icons.edit),
-                        label: Text(sheetL10n.edit),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: theme.colorScheme.error,
-                        ),
-                        onPressed: () async {
-                          final deletedMessage = sheetL10n.snackbarDeleted;
-                          final confirmed = await showDialog<bool>(
-                            context: sheetContext,
-                            builder: (dialogContext) => AlertDialog(
-                              title: Text(sheetL10n.deleteOperationTitle),
-                              content: Text(sheetL10n.deleteOperationInfo),
-                              actions: [
-                                TextButton(
-                                  onPressed: () =>
-                                      Navigator.of(dialogContext).pop(false),
-                                  child: Text(sheetL10n.cancel),
-                                ),
-                                FilledButton(
-                                  onPressed: () =>
-                                      Navigator.of(dialogContext).pop(true),
-                                  child: Text(sheetL10n.delete),
-                                ),
-                              ],
-                            ),
-                          );
-                          if (confirmed != true) return;
-                          try {
-                            await ref.read(deleteOperationProvider)(
-                              operation.id,
-                            );
-                            ref.invalidate(operationsProvider);
-                            ref.invalidate(dashboardProvider);
-                            AppToast.show(deletedMessage);
-                            if (sheetContext.mounted) {
-                              Navigator.of(sheetContext).pop();
-                            }
-                          } on DomainException catch (error) {
-                            AppToast.show(error.message, error: true);
-                          }
-                        },
-                        icon: const Icon(Icons.delete),
-                        label: Text(sheetL10n.delete),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+        return ListTile(
+            contentPadding: EdgeInsets.zero,
+            dense: true,
+            leading: Icon(_icon),
+            title: Text(_title(l10n), maxLines: 1, overflow: TextOverflow.ellipsis),
+            subtitle: Text(
+                subtitleParts.where((part) => part.isNotEmpty).join(' · '),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
             ),
-          ),
+            trailing: Text(amountLabel, style: theme.textTheme.titleSmall),
+            onTap: () => _showDetails(context, ref),
         );
-      },
-    );
-  }
+    }
+
+    Future<void> _showDetails(BuildContext context, WidgetRef ref) async {
+        final theme = Theme.of(context);
+
+        await showModalBottomSheet<void>(
+            context: context,
+            builder: (sheetContext) {
+                final sheetL10n = AppLocalizations.of(sheetContext)!;
+                final rows = <(String, String)>[
+                    (sheetL10n.detailAccount, _accountName),
+                    if (operation.type == OperationType.transfer &&
+                            operation.accountToId != null)
+                        (
+                            sheetL10n.detailTransferTo,
+                            accountNames[operation.accountToId!] ?? '',
+                        ),
+                    if (operation.categoryId != null)
+                        (
+                            sheetL10n.detailCategory,
+                            categoryNames[operation.categoryId] ?? '',
+                        ),
+                    (
+                        sheetL10n.detailDate,
+                        formatDate(DateTime.fromMillisecondsSinceEpoch(operation.dateMs)),
+                    ),
+                    if (operation.note != null && operation.note!.isNotEmpty)
+                        (sheetL10n.detailNote, operation.note!),
+                ];
+
+                return SafeArea(
+                    child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                                Text(
+                                    formatMinor(operation.amountMinor),
+                                    style: theme.textTheme.headlineSmall,
+                                    textAlign: TextAlign.center,
+                                ),
+                                const SizedBox(height: 16),
+                                for (final (label, value) in rows)
+                                    Padding(
+                                        padding: const EdgeInsets.symmetric(vertical: 4),
+                                        child: Row(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                                SizedBox(
+                                                    width: 110,
+                                                    child: Text(
+                                                        label,
+                                                        style: theme.textTheme.bodySmall?.copyWith(
+                                                            color: theme.colorScheme.onSurfaceVariant,
+                                                        ),
+                                                    ),
+                                                ),
+                                                Expanded(child: Text(value)),
+                                            ],
+                                        ),
+                                    ),
+                                const SizedBox(height: 16),
+                                Row(
+                                    children: [
+                                        Expanded(
+                                            child: OutlinedButton.icon(
+                                                onPressed: () {
+                                                    // Закрываем шит деталей,
+                                                    // редактирование открываем
+                                                    // на контексте экрана.
+                                                    Navigator.of(sheetContext).pop();
+                                                    showQuickAddSheet(context, initial: operation);
+                                                },
+                                                icon: const Icon(Icons.edit),
+                                                label: Text(sheetL10n.edit),
+                                            ),
+                                        ),
+                                        const SizedBox(width: 12),
+                                        Expanded(
+                                            child: OutlinedButton.icon(
+                                                style: OutlinedButton.styleFrom(
+                                                    foregroundColor: theme.colorScheme.error,
+                                                ),
+                                                onPressed: () async {
+                                                    final deletedMessage = sheetL10n.snackbarDeleted;
+                                                    final confirmed = await showDialog<bool>(
+                                                        context: sheetContext,
+                                                        builder: (dialogContext) => AlertDialog(
+                                                            title: Text(sheetL10n.deleteOperationTitle),
+                                                            content: Text(sheetL10n.deleteOperationInfo),
+                                                            actions: [
+                                                                TextButton(
+                                                                    onPressed: () =>
+                                                                            Navigator.of(dialogContext).pop(false),
+                                                                    child: Text(sheetL10n.cancel),
+                                                                ),
+                                                                FilledButton(
+                                                                    onPressed: () =>
+                                                                            Navigator.of(dialogContext).pop(true),
+                                                                    child: Text(sheetL10n.delete),
+                                                                ),
+                                                            ],
+                                                        ),
+                                                    );
+                                                    if (confirmed != true) return;
+                                                    try {
+                                                        await ref.read(deleteOperationProvider)(
+                                                            operation.id,
+                                                        );
+                                                        ref.invalidate(operationsProvider);
+                                                        ref.invalidate(dashboardProvider);
+                                                        AppToast.show(deletedMessage);
+                                                        if (sheetContext.mounted) {
+                                                            Navigator.of(sheetContext).pop();
+                                                        }
+                                                    } on DomainException catch (error) {
+                                                        AppToast.show(error.message, error: true);
+                                                    }
+                                                },
+                                                icon: const Icon(Icons.delete),
+                                                label: Text(sheetL10n.delete),
+                                            ),
+                                        ),
+                                    ],
+                                ),
+                            ],
+                        ),
+                    ),
+                );
+            },
+        );
+    }
 }

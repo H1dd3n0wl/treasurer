@@ -6,10 +6,10 @@ import '../repositories/backup_repository.dart';
 /// допустимого минуса — 0, дата начала начислений — не задана.
 /// Выполняется одной транзакцией в data-слое (BackupRepository).
 class ResetAllData {
-  ResetAllData({required BackupRepository backupRepository})
-    : _backup = backupRepository;
+    ResetAllData({required BackupRepository backupRepository})
+        : _backup = backupRepository;
 
-  final BackupRepository _backup;
+    final BackupRepository _backup;
 
-  Future<RestoreSummary> call() => _backup.resetToSeed();
+    Future<RestoreSummary> call() => _backup.resetToSeed();
 }
