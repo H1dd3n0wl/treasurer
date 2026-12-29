@@ -18,14 +18,53 @@ import '../widgets/toast.dart';
 
 const _uuid = Uuid();
 
-/// Держит диалог над клавиатурой: нижний отступ = высота клавиатуры
-/// (замечание владельца от 28.12: overflow при вводе в диалогах).
-Widget _dialogAboveKeyboard(Widget dialog, BuildContext dialogContext) {
-    return Padding(
-        padding: EdgeInsets.only(
-            bottom: MediaQuery.viewInsetsOf(dialogContext).bottom,
+/// Диалоги приложения (порог, счёт, категория) — «листочки», прижатые
+/// к верху экрана с прокручиваемым содержимым: клавиатура физически
+/// не может их накрыть (решение владельца от 28.12 после неудачи
+/// с viewInsets-подходом).
+Widget _dialogCard({
+    required BuildContext dialogContext,
+    required String title,
+    required List<Widget> children,
+    required List<Widget> actions,
+}) {
+    final dialogTheme = Theme.of(dialogContext);
+    return Align(
+        alignment: Alignment.topCenter,
+        child: Padding(
+            padding: EdgeInsets.fromLTRB(
+                16,
+                MediaQuery.paddingOf(dialogContext).top + 8,
+                16,
+                16,
+            ),
+            child: Material(
+                type: MaterialType.card,
+                borderRadius: BorderRadius.circular(16),
+                elevation: 6,
+                color: dialogTheme.colorScheme.surface,
+                child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                            Text(
+                                title,
+                                style: dialogTheme.textTheme.titleLarge,
+                            ),
+                            const SizedBox(height: 16),
+                            ...children,
+                            const SizedBox(height: 20),
+                            Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: actions,
+                            ),
+                        ],
+                    ),
+                ),
+            ),
         ),
-        child: dialog,
     );
 }
 
@@ -43,48 +82,39 @@ Future<void> showThresholdDialog(BuildContext context, WidgetRef ref) async {
         context: context,
         builder: (dialogContext) {
             final dialogL10n = AppLocalizations.of(dialogContext)!;
-            return _dialogAboveKeyboard(
-                AlertDialog(
-                    title: Text(dialogL10n.thresholdDialogTitle),
-                    content: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                            Text(dialogL10n.thresholdDialogHint),
-                            const SizedBox(height: 12),
-                            TextField(
-                                key: const Key('threshold-field'),
-                                controller: controller,
-                                autofocus: true,
-                                keyboardType:
-                                    const TextInputType.numberWithOptions(
-                                        decimal: true,
-                                    ),
-                                inputFormatters: [
-                                    FilteringTextInputFormatter.allow(
-                                        RegExp(r'[0-9.,]'),
-                                    ),
-                                ],
-                                decoration: const InputDecoration(
-                                    border: OutlineInputBorder(),
-                                ),
+            return _dialogCard(
+                dialogContext: dialogContext,
+                title: dialogL10n.thresholdDialogTitle,
+                children: [
+                    Text(dialogL10n.thresholdDialogHint),
+                    const SizedBox(height: 12),
+                    TextField(
+                        key: const Key('threshold-field'),
+                        controller: controller,
+                        autofocus: true,
+                        keyboardType:
+                            const TextInputType.numberWithOptions(decimal: true),
+                        inputFormatters: [
+                            FilteringTextInputFormatter.allow(
+                                RegExp(r'[0-9.,]'),
                             ),
                         ],
+                        decoration: const InputDecoration(
+                            border: OutlineInputBorder(),
+                        ),
                     ),
-                    actions: [
-                        TextButton(
-                            onPressed: () =>
-                                Navigator.of(dialogContext).pop(false),
-                            child: Text(dialogL10n.cancel),
-                        ),
-                        FilledButton(
-                            onPressed: () =>
-                                Navigator.of(dialogContext).pop(true),
-                            child: Text(dialogL10n.save),
-                        ),
-                    ],
-                ),
-                dialogContext,
+                ],
+                actions: [
+                    TextButton(
+                        onPressed: () => Navigator.of(dialogContext).pop(false),
+                        child: Text(dialogL10n.cancel),
+                    ),
+                    const SizedBox(width: 8),
+                    FilledButton(
+                        onPressed: () => Navigator.of(dialogContext).pop(true),
+                        child: Text(dialogL10n.save),
+                    ),
+                ],
             );
         },
     );
@@ -138,68 +168,55 @@ Future<void> showAccountDialog(
             final dialogL10n = AppLocalizations.of(dialogContext)!;
             return StatefulBuilder(
                 builder: (dialogContext, setDialogState) {
-                    return _dialogAboveKeyboard(
-                        AlertDialog(
-                            title: Text(dialogL10n.accountTitle),
-                            content: SingleChildScrollView(
-                                child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                        TextField(
-                                            controller: controller,
-                                            autofocus: true,
-                                            decoration: InputDecoration(
-                                                labelText: dialogL10n
-                                                    .accountNameLabel,
-                                                border:
-                                                    const OutlineInputBorder(),
-                                            ),
-                                        ),
-                                        const SizedBox(height: 12),
-                                        Text(dialogL10n.categoryColorLabel),
-                                        const SizedBox(height: 8),
-                                        ColorPalettePicker(
-                                            selectedColor: color,
-                                            onChanged: (value) =>
-                                                setDialogState(
-                                                    () => color = value,
-                                                ),
-                                        ),
-                                    ],
+                    return _dialogCard(
+                        dialogContext: dialogContext,
+                        title: dialogL10n.accountTitle,
+                        children: [
+                            TextField(
+                                controller: controller,
+                                decoration: InputDecoration(
+                                    labelText: dialogL10n.accountNameLabel,
+                                    border: const OutlineInputBorder(),
                                 ),
                             ),
-                            actions: [
-                                if (!isCreating &&
-                                    account.kind == AccountKind.regular &&
-                                    !hasOperations)
-                                    TextButton(
-                                        onPressed: () => Navigator.of(
-                                            dialogContext,
-                                        ).pop('delete'),
-                                        child: Text(
-                                            dialogL10n.delete,
-                                            style: TextStyle(
-                                                color: Theme.of(dialogContext)
-                                                    .colorScheme
-                                                    .error,
-                                            ),
+                            const SizedBox(height: 12),
+                            Text(dialogL10n.categoryColorLabel),
+                            const SizedBox(height: 8),
+                            ColorPalettePicker(
+                                selectedColor: color,
+                                onChanged: (value) =>
+                                    setDialogState(() => color = value),
+                            ),
+                        ],
+                        actions: [
+                            if (!isCreating &&
+                                account.kind == AccountKind.regular &&
+                                !hasOperations)
+                                TextButton(
+                                    onPressed: () => Navigator.of(
+                                        dialogContext,
+                                    ).pop('delete'),
+                                    child: Text(
+                                        dialogL10n.delete,
+                                        style: TextStyle(
+                                            color: Theme.of(dialogContext)
+                                                .colorScheme
+                                                .error,
                                         ),
                                     ),
-                                TextButton(
-                                    onPressed: () =>
-                                        Navigator.of(dialogContext).pop(null),
-                                    child: Text(dialogL10n.cancel),
                                 ),
-                                FilledButton(
-                                    onPressed: () =>
-                                        Navigator.of(dialogContext).pop('save'),
-                                    child: Text(dialogL10n.save),
-                                ),
-                            ],
-                        ),
-                        dialogContext,
+                            TextButton(
+                                onPressed: () =>
+                                    Navigator.of(dialogContext).pop(null),
+                                child: Text(dialogL10n.cancel),
+                            ),
+                            const SizedBox(width: 8),
+                            FilledButton(
+                                onPressed: () =>
+                                    Navigator.of(dialogContext).pop('save'),
+                                child: Text(dialogL10n.save),
+                            ),
+                        ],
                     );
                 },
             );
@@ -296,83 +313,64 @@ Future<void> showCategoryDialog(
             final dialogL10n = AppLocalizations.of(dialogContext)!;
             return StatefulBuilder(
                 builder: (dialogContext, setDialogState) {
-                    return _dialogAboveKeyboard(
-                        AlertDialog(
-                            title: Text(dialogL10n.categoryTitle),
-                            content: SingleChildScrollView(
-                                child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                        TextField(
-                                            controller: controller,
-                                            autofocus: true,
-                                            decoration: InputDecoration(
-                                                labelText: dialogL10n
-                                                    .categoryNameLabel,
-                                                border:
-                                                    const OutlineInputBorder(),
-                                            ),
-                                        ),
-                                        const SizedBox(height: 12),
-                                        // Свои: кнопка удаления; встроенные:
-                                        // скрытие вместо удаления.
-                                        if (!isCreating &&
-                                            category.isBuiltIn)
-                                            SwitchListTile(
-                                                contentPadding: EdgeInsets.zero,
-                                                title: Text(dialogL10n
-                                                    .categoryHiddenMark),
-                                                value: hidden,
-                                                onChanged: (value) =>
-                                                    setDialogState(
-                                                        () => hidden = value,
-                                                    ),
-                                            )
-                                        else if (!isCreating)
-                                            TextButton(
-                                                onPressed: () => Navigator.of(
-                                                    dialogContext,
-                                                ).pop('delete'),
-                                                child: Text(
-                                                    dialogL10n.delete,
-                                                    style: TextStyle(
-                                                        color: Theme.of(
-                                                            dialogContext,
-                                                        ).colorScheme.error,
-                                                    ),
-                                                ),
-                                            ),
-                                        const SizedBox(height: 12),
-                                        Text(dialogL10n.categoryColorLabel),
-                                        const SizedBox(height: 8),
-                                        ColorPalettePicker(
-                                            selectedColor: color,
-                                            onChanged: (value) =>
-                                                setDialogState(
-                                                    () => color = value,
-                                                ),
-                                        ),
-                                    ],
+                    return _dialogCard(
+                        dialogContext: dialogContext,
+                        title: dialogL10n.categoryTitle,
+                        children: [
+                            TextField(
+                                controller: controller,
+                                decoration: InputDecoration(
+                                    labelText: dialogL10n.categoryNameLabel,
+                                    border: const OutlineInputBorder(),
                                 ),
                             ),
-                            actions: [
+                            const SizedBox(height: 12),
+                            // Свои: кнопка удаления; встроенные:
+                            // скрытие вместо удаления.
+                            if (!isCreating && category.isBuiltIn)
+                                SwitchListTile(
+                                    contentPadding: EdgeInsets.zero,
+                                    title: Text(dialogL10n.categoryHiddenMark),
+                                    value: hidden,
+                                    onChanged: (value) =>
+                                        setDialogState(() => hidden = value),
+                                )
+                            else if (!isCreating)
                                 TextButton(
                                     onPressed: () => Navigator.of(
                                         dialogContext,
-                                    ).pop(null),
-                                    child: Text(dialogL10n.cancel),
+                                    ).pop('delete'),
+                                    child: Text(
+                                        dialogL10n.delete,
+                                        style: TextStyle(
+                                            color: Theme.of(dialogContext)
+                                                .colorScheme
+                                                .error,
+                                        ),
+                                    ),
                                 ),
-                                FilledButton(
-                                    onPressed: () => Navigator.of(
-                                        dialogContext,
-                                    ).pop('save'),
-                                    child: Text(dialogL10n.save),
-                                ),
-                            ],
-                        ),
-                        dialogContext,
+                            const SizedBox(height: 12),
+                            Text(dialogL10n.categoryColorLabel),
+                            const SizedBox(height: 8),
+                            ColorPalettePicker(
+                                selectedColor: color,
+                                onChanged: (value) =>
+                                    setDialogState(() => color = value),
+                            ),
+                        ],
+                        actions: [
+                            TextButton(
+                                onPressed: () =>
+                                    Navigator.of(dialogContext).pop(null),
+                                child: Text(dialogL10n.cancel),
+                            ),
+                            const SizedBox(width: 8),
+                            FilledButton(
+                                onPressed: () =>
+                                    Navigator.of(dialogContext).pop('save'),
+                                child: Text(dialogL10n.save),
+                            ),
+                        ],
                     );
                 },
             );
