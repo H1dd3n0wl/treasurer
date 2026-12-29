@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.treasurer"
+    namespace = "io.github.h1dd3nw0wl.treasurer"
     // flutter_local_notifications требует compileSdk >= 37 (SPEC 9).
     compileSdk = 37
     ndkVersion = flutter.ndkVersion
@@ -18,8 +18,7 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.treasurer"
+        applicationId = "io.github.h1dd3nw0wl.treasurer"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
