@@ -63,7 +63,9 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
     Future<void> _reorder(int oldIndex, int newIndex) async {
         final order = _order;
         if (order == null) return;
-        if (oldIndex < newIndex) newIndex -= 1;
+        // onReorderItem (новый API) отдаёт УЖЕ скорректированный newIndex —
+        // классическая поправка newIndex -= 1 здесь НЕ нужна (и вызывала
+        // «перескок» при перетаскивании вниз).
         if (oldIndex == newIndex) return;
 
         final reordered = [...order];
