@@ -2,18 +2,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:treasurer/core/errors/domain_exception.dart';
-import 'package:treasurer/core/utils/dates.dart';
 import 'package:treasurer/core/utils/money.dart';
 import 'package:treasurer/domain/entities/account.dart';
-import 'package:treasurer/domain/entities/operation.dart';
 import 'package:treasurer/l10n/generated/app_localizations.dart';
 
 import 'package:treasurer/presentation/providers/catalog_providers.dart';
 import 'package:treasurer/presentation/providers/dashboard_provider.dart';
-import 'package:treasurer/presentation/widgets/accrual_label.dart';
 import 'package:treasurer/presentation/providers/history_provider.dart';
 import 'package:treasurer/presentation/providers/usecases_providers.dart';
 import 'package:treasurer/presentation/quick_add/set_rate_dialog.dart';
+import 'package:treasurer/presentation/widgets/operation_tile.dart';
 import 'package:treasurer/presentation/widgets/toast.dart';
 
 /// Главный экран (PRD 7.1): локальный баланс, норма, буфер, итоги
@@ -77,7 +75,7 @@ class DashboardScreen extends ConsumerWidget {
                                 Text(l10n.dashboardEmptyOperations)
                             else
                                 for (final operation in data.lastOperations)
-                                    _OperationTile(
+                                    OperationTile(
                                         operation: operation,
                                         accountNames: accountNames,
                                     ),
@@ -361,73 +359,6 @@ class _BufferCard extends ConsumerWidget {
                             ),
                         ),
                     ],
-                ),
-            ),
-        );
-    }
-}
-
-class _OperationTile extends StatelessWidget {
-    const _OperationTile({
-        required this.operation,
-        required this.accountNames,
-    });
-
-    final TxOperation operation;
-    final Map<String, String> accountNames;
-
-    IconData get _icon => switch (operation.type) {
-        OperationType.expense => Icons.arrow_downward,
-        OperationType.income => Icons.arrow_upward,
-        OperationType.transfer => Icons.swap_horiz,
-        OperationType.accrual => Icons.autorenew,
-    };
-
-    Color _amountColor(ColorScheme colors) => switch (operation.type) {
-        OperationType.expense => colors.error,
-        OperationType.income || OperationType.accrual => colors.primary,
-        OperationType.transfer => colors.onSurfaceVariant,
-    };
-
-    @override
-    Widget build(BuildContext context) {
-        final l10n = AppLocalizations.of(context)!;
-        final theme = Theme.of(context);
-
-        // Перевод показывает ОБА счёта (замечание владельца от 28.12).
-        final title = switch (operation.type) {
-            OperationType.expense => l10n.opTypeExpense,
-            OperationType.income => l10n.opTypeIncome,
-            OperationType.transfer =>
-                '${accountNames[operation.accountId] ?? '?'} → '
-                    '${accountNames[operation.accountToId] ?? '?'}',
-            OperationType.accrual => l10n.opTypeAccrual,
-        };
-        final amountLabel = switch (operation.type) {
-            OperationType.expense => '-${formatMinor(operation.amountMinor)}',
-            OperationType.income ||
-            OperationType.accrual => '+${formatMinor(operation.amountMinor)}',
-            OperationType.transfer => '~${formatMinor(operation.amountMinor)}',
-        };
-        // Начисление — с явным периодом (решение владельца от 29.12),
-        // остальные — дата и комментарий.
-        final subtitle = operation.type == OperationType.accrual
-            ? accrualSubtitle(l10n, operation)
-            : operation.note == null
-                ? formatDayMonth(
-                    DateTime.fromMillisecondsSinceEpoch(operation.dateMs),
-                )
-                : '${formatDayMonth(DateTime.fromMillisecondsSinceEpoch(operation.dateMs))} · ${operation.note}';
-
-        return ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(_icon, color: _amountColor(theme.colorScheme)),
-            title: Text(title),
-            subtitle: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
-            trailing: Text(
-                amountLabel,
-                style: theme.textTheme.titleMedium?.copyWith(
-                    color: _amountColor(theme.colorScheme),
                 ),
             ),
         );

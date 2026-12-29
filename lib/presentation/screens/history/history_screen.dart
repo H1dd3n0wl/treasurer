@@ -15,6 +15,7 @@ import 'package:treasurer/presentation/providers/history_provider.dart';
 import 'package:treasurer/presentation/providers/usecases_providers.dart';
 import 'package:treasurer/presentation/widgets/accrual_label.dart';
 import 'package:treasurer/presentation/quick_add/quick_add_sheet.dart';
+import 'package:treasurer/presentation/widgets/operation_tile.dart';
 import 'package:treasurer/presentation/widgets/toast.dart';
 
 /// История операций (PRD 7.2): группы по дням с итогом расходов,
@@ -383,82 +384,28 @@ class _HistoryList extends ConsumerWidget {
                         ),
                     ),
                     for (final operation in group.operations)
-                        _HistoryTile(
+                        OperationTile(
                             operation: operation,
                             accountNames: accountNames,
                             categoryNames: categoryNames,
+                            variant: OperationTileVariant.detailed,
+                            onTap: () => _showOperationDetails(
+                                context,
+                                ref,
+                                operation,
+                            ),
                         ),
                 ],
             ],
         );
     }
-}
 
-class _HistoryTile extends ConsumerWidget {
-    const _HistoryTile({
-        required this.operation,
-        required this.accountNames,
-        required this.categoryNames,
-    });
-
-    final TxOperation operation;
-    final Map<String, String> accountNames;
-    final Map<String, String> categoryNames;
-
-    String get _accountName => accountNames[operation.accountId] ?? '';
-
-    /// Перевод показывает ОБА счёта (замечание владельца от 28.12).
-    String _title(AppLocalizations l10n) => switch (operation.type) {
-        OperationType.expense => l10n.opTypeExpense,
-        OperationType.income => l10n.opTypeIncome,
-        OperationType.transfer =>
-            '${accountNames[operation.accountId] ?? '?'} → '
-                    '${accountNames[operation.accountToId] ?? '?'}',
-        OperationType.accrual => l10n.opTypeAccrual,
-    };
-
-    IconData get _icon => switch (operation.type) {
-        OperationType.expense => Icons.arrow_downward,
-        OperationType.income => Icons.arrow_upward,
-        OperationType.transfer => Icons.swap_horiz,
-        OperationType.accrual => Icons.autorenew,
-    };
-
-    @override
-    Widget build(BuildContext context, WidgetRef ref) {
-        final l10n = AppLocalizations.of(context)!;
-        final theme = Theme.of(context);
-
-        final subtitleParts = <String>[
-            formatDayMonth(DateTime.fromMillisecondsSinceEpoch(operation.dateMs)),
-            if (operation.type != OperationType.transfer) _accountName,
-            if (operation.categoryId != null)
-                categoryNames[operation.categoryId] ?? '',
-            if (operation.note != null && operation.note!.isNotEmpty) operation.note!,
-        ];
-        final amountLabel = switch (operation.type) {
-            OperationType.expense => '-${formatMinor(operation.amountMinor)}',
-            OperationType.income ||
-            OperationType.accrual => '+${formatMinor(operation.amountMinor)}',
-            OperationType.transfer => '~${formatMinor(operation.amountMinor)}',
-        };
-
-        return ListTile(
-            contentPadding: EdgeInsets.zero,
-            dense: true,
-            leading: Icon(_icon),
-            title: Text(_title(l10n), maxLines: 1, overflow: TextOverflow.ellipsis),
-            subtitle: Text(
-                subtitleParts.where((part) => part.isNotEmpty).join(' · '),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-            ),
-            trailing: Text(amountLabel, style: theme.textTheme.titleSmall),
-            onTap: () => _showDetails(context, ref),
-        );
-    }
-
-    Future<void> _showDetails(BuildContext context, WidgetRef ref) async {
+    /// Шит деталей операции: просмотр полей, редактирование и удаление.
+    Future<void> _showOperationDetails(
+        BuildContext context,
+        WidgetRef ref,
+        TxOperation operation,
+    ) async {
         final theme = Theme.of(context);
 
         await showModalBottomSheet<void>(
@@ -466,7 +413,7 @@ class _HistoryTile extends ConsumerWidget {
             builder: (sheetContext) {
                 final sheetL10n = AppLocalizations.of(sheetContext)!;
                 final rows = <(String, String)>[
-                    (sheetL10n.detailAccount, _accountName),
+                    (sheetL10n.detailAccount, accountNames[operation.accountId] ?? ''),
                     if (operation.type == OperationType.transfer &&
                             operation.accountToId != null)
                         (
