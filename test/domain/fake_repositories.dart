@@ -5,6 +5,7 @@ import 'package:treasurer/domain/entities/category.dart';
 import 'package:treasurer/domain/entities/daily_rate.dart';
 import 'package:treasurer/domain/entities/operation.dart';
 import 'package:treasurer/domain/repositories/accounts_repository.dart';
+import 'package:treasurer/domain/repositories/backup_repository.dart';
 import 'package:treasurer/domain/repositories/balance_repository.dart';
 import 'package:treasurer/domain/repositories/categories_repository.dart';
 import 'package:treasurer/domain/repositories/daily_rate_repository.dart';
@@ -270,6 +271,36 @@ class FakeSettingsRepository implements SettingsRepository {    int negativeThre
     @override
     Future<void> setAccrualStartDate(DateTime date) async =>
         accrualStartDate = localMidnight(date);
+}
+
+/// Fake бэкап-репозитория: считает вызовы полного сброса.
+class FakeBackupRepository implements BackupRepository {
+    int resetCount = 0;
+
+    @override
+    Future<RestoreSummary> resetToSeed() async {
+        resetCount++;
+        return const RestoreSummary(
+            schemaVersion: 1,
+            accountCount: 3,
+            categoryCount: 19,
+            transactionCount: 0,
+        );
+    }
+
+    @override
+    Future<String> exportCsv() => throw UnimplementedError();
+
+    @override
+    Future<String> createBackup() => throw UnimplementedError();
+
+    @override
+    Future<RestoreSummary> restore(String filePath) =>
+        throw UnimplementedError();
+
+    @override
+    Future<RestoreSummary> restoreFromContent(String content) =>
+        throw UnimplementedError();
 }
 
 class FakeBalanceRepository implements BalanceRepository {
