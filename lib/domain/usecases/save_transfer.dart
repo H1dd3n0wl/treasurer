@@ -45,9 +45,15 @@ class SaveTransfer {
         if (from == null) {
             throw const DomainException('Счёт списания не найден');
         }
+        if (!from.isLive) {
+            throw const DomainException('Счёт списания удалён');
+        }
         final to = await _accounts.getById(toAccountId);
         if (to == null) {
             throw const DomainException('Счёт зачисления не найден');
+        }
+        if (!to.isLive) {
+            throw const DomainException('Счёт зачисления удалён');
         }
         if (!isTransferAllowed(
             fromKind: from.kind,

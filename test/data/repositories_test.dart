@@ -13,6 +13,7 @@ import 'package:treasurer/domain/entities/account.dart';
 import 'package:treasurer/domain/entities/category.dart';
 import 'package:treasurer/domain/entities/operation.dart';
 import 'package:treasurer/domain/usecases/save_category.dart';
+import 'package:treasurer/domain/usecases/save_expense.dart';
 
 /// Интеграционные тесты drift-репозиториев на in-memory БД (SPEC 11):
 /// маппинг строк ↔ домен, CRUD, мягкое удаление, настройки и балансы.
@@ -251,6 +252,31 @@ void main() {
             // физическое удаление строки нарушило бы внешний ключ.
             await transactions.softDelete('op-c', at: DateTime.now());
             expect(await transactions.hasAnyForCategory(category.id), isTrue);
+        });
+
+        test('операции не принимают мягко удалённый счёт (SPEC 3.4)', () async {
+            final saveExpense = SaveExpense(
+                transactionsRepository: transactions,
+                categoriesRepository: categories,
+                accountsRepository: accounts,
+            );
+            final category =
+                (await categories.getByKind(CategoryKind.expense)).first;
+
+            await accounts.add(newAccount(id: 'dead', name: 'Закрытая карта'));
+            await accounts.softDelete('dead', at: DateTime(2026, 1, 2));
+
+            // getById возвращает и удалённые, но домен обязан отвергнуть.
+            expect(await accounts.getById('dead'), isNotNull);
+            await expectLater(
+                saveExpense.call(
+                    amountMinor: 1000,
+                    accountId: 'dead',
+                    categoryId: category.id,
+                ),
+                throwsA(isA<DomainException>()),
+            );
+            expect(await transactions.hasAnyForAccount('dead'), isFalse);
         });
 
         test('начисления: lastAccrual, hasAccrualForDay и освобождение дня', () async {

@@ -46,6 +46,9 @@ class UpdateOperation {
         if (account == null) {
             throw const DomainException('Счёт не найден');
         }
+        if (!account.isLive) {
+            throw const DomainException('Счёт удалён');
+        }
 
         switch (operation.type) {
             case OperationType.expense:
@@ -63,6 +66,9 @@ class UpdateOperation {
                 final to = await _accounts.getById(operation.accountToId ?? '');
                 if (to == null) {
                     throw const DomainException('Счёт зачисления не найден');
+                }
+                if (!to.isLive) {
+                    throw const DomainException('Счёт зачисления удалён');
                 }
                 if (!isTransferAllowed(
                     fromKind: account.kind,

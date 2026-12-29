@@ -48,6 +48,9 @@ class SaveExpense {
         if (account == null) {
             throw const DomainException('Счёт не найден');
         }
+        if (!account.isLive) {
+            throw const DomainException('Счёт удалён');
+        }
         final category = await _categories.getById(categoryId);
         if (category == null || category.kind != CategoryKind.expense) {
             throw const DomainException('Нужна расходная категория');

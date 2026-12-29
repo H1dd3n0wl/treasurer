@@ -19,6 +19,7 @@ extension AccountRowMapping on AccountRow {
         isArchived: isArchived,
         sortOrder: sortOrder,
         createdAtMs: createdAt,
+        deletedAt: deletedAt,
     );
 }
 

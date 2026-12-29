@@ -13,6 +13,7 @@ class Account {
         required this.isArchived,
         required this.sortOrder,
         required this.createdAtMs,
+        this.deletedAt,
     });
 
     final String id;
@@ -30,6 +31,13 @@ class Account {
     /// Момент создания (epoch ms). Для основного счёта это точка старта
     /// начислений дневной нормы (SPEC 4.2).
     final int createdAtMs;
+
+    /// Момент мягкого удаления (epoch ms) или null — счёт живой.
+    /// Операции можно проводить только по живым счетам (SPEC 3.4).
+    final int? deletedAt;
+
+    /// Живой ли счёт (не удалён мягко).
+    bool get isLive => deletedAt == null;
 
     bool get isMain => kind == AccountKind.main;
     bool get isBuffer => kind == AccountKind.buffer;
