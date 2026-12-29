@@ -32,12 +32,6 @@ class AccountsDao {
             .getSingleOrNull();
     }
 
-    /// Количество живых счетов.
-    Future<int> countLive() async {
-        final rows = await getAllLive();
-        return rows.length;
-    }
-
     /// Добавление счёта.
     Future<void> insert(AccountsCompanion entry) =>
         _db.into(_db.accounts).insert(entry);

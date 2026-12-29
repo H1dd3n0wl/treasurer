@@ -8,13 +8,6 @@ abstract interface class TransactionsRepository {
     /// Операция по id, включая «мягко удалённую».
     Future<TxOperation?> getById(String id);
 
-    /// Epoch ms локальной полуночи позднейшего живого начисления
-    /// или null, если начислений ещё не было (SPEC 4.2).
-    Future<int?> getLastAccrualDateMs();
-
-    /// Есть ли живое начисление за указанный локальный день.
-    Future<bool> hasAccrualForDay(DateTime localDay);
-
     /// Есть ли ЛЮБЫЕ операции по счёту (включая удалённые) — запрет
     /// удаления счёта с операциями (PRD 6.2).
     Future<bool> hasAnyForAccount(String accountId);

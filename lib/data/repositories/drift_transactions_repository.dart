@@ -1,6 +1,5 @@
 import 'package:drift/drift.dart';
 
-import 'package:treasurer/core/utils/dates.dart';
 import 'package:treasurer/domain/entities/operation.dart';
 import 'package:treasurer/domain/repositories/transactions_repository.dart';
 
@@ -20,13 +19,6 @@ class DriftTransactionsRepository implements TransactionsRepository {
     @override
     Future<TxOperation?> getById(String id) async =>
         (await _db.transactionsDao.getById(id))?.toDomain();
-
-    @override
-    Future<int?> getLastAccrualDateMs() => _db.transactionsDao.getLastAccrualDate();
-
-    @override
-    Future<bool> hasAccrualForDay(DateTime localDay) =>
-        _db.transactionsDao.hasLiveAccrualForDay(localMidnightMs(localDay));
 
     @override
     Future<bool> hasAnyForAccount(String accountId) =>

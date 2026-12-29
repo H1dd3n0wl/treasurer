@@ -26,35 +26,6 @@ class TransactionsDao {
     Future<List<TransactionRow>> getAllIncludingDeleted() =>
         _db.select(_db.transactions).get();
 
-    /// Дата позднейшего живого начисления (epoch ms) или null,
-    /// если начислений ещё не было. Используется алгоритмом догоняния
-    /// дневной нормы (SPEC 4.2).
-    Future<int?> getLastAccrualDate() {
-        return (_db.select(_db.transactions)
-              ..where(
-                  (tbl) =>
-                      tbl.deletedAt.isNull() & tbl.type.equals('accrual'),
-              )
-              ..orderBy([(tbl) => OrderingTerm.desc(tbl.accrualDate)])
-              ..limit(1))
-            .get()
-            .then((rows) => rows.isEmpty ? null : rows.first.accrualDate);
-    }
-
-    /// Есть ли живое начисление за локальный день (epoch ms полуночи).
-    Future<bool> hasLiveAccrualForDay(int dayMs) async {
-        final rows = await (_db.select(_db.transactions)
-              ..where(
-                  (tbl) =>
-                      tbl.deletedAt.isNull() &
-                      tbl.type.equals('accrual') &
-                      tbl.accrualDate.equals(dayMs),
-              )
-              ..limit(1))
-            .get();
-        return rows.isNotEmpty;
-    }
-
     /// Есть ли ЛЮБЫЕ операции по счёту (включая мягко удалённые) —
     /// проверка перед удалением счёта: счёт с операциями удалить нельзя
     /// (замечание владельца от 28.12).

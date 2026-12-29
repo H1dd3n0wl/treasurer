@@ -203,21 +203,11 @@ void main() {
 
             // Повторная вставка за тот же день должна пройти.
             await db.transactionsDao.insert(accrual(main.id, day));
-            expect(await db.transactionsDao.getLastAccrualDate(), day);
-        });
-
-        test('getLastAccrualDate возвращает позднейшее начисление', () async {
-            final main =
-                (await db.accountsDao.getAllLive()).firstWhere((a) => a.kind == 'main');
-            final day1 = DateTime(2026, 12, 1).millisecondsSinceEpoch;
-            final day2 = DateTime(2026, 12, 2).millisecondsSinceEpoch;
-
-            expect(await db.transactionsDao.getLastAccrualDate(), isNull);
-
-            await db.transactionsDao.insert(accrual(main.id, day1));
-            await db.transactionsDao.insert(accrual(main.id, day2));
-
-            expect(await db.transactionsDao.getLastAccrualDate(), day2);
+            expect(
+                (await db.transactionsDao.getAllLive())
+                    .where((t) => t.type == 'accrual'),
+                hasLength(1),
+            );
         });
     });
 }

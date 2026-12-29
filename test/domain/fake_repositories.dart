@@ -155,28 +155,6 @@ class FakeTransactionsRepository implements TransactionsRepository {
     }
 
     @override
-    Future<int?> getLastAccrualDateMs() async {
-        int? best;
-        for (final operation in operations) {
-            final day = operation.accrualDateMs;
-            if (operation.type == OperationType.accrual &&
-                day != null &&
-                (best == null || day > best)) {
-                best = day;
-            }
-        }
-        return best;
-    }
-
-    @override
-    Future<bool> hasAccrualForDay(DateTime localDay) async {
-        final dayMs = localMidnightMs(localDay);
-        return operations.any((operation) =>
-            operation.type == OperationType.accrual &&
-            operation.accrualDateMs == dayMs);
-    }
-
-    @override
     Future<bool> hasAnyForAccount(String accountId) async => operations.any(
         (operation) =>
             operation.accountId == accountId ||

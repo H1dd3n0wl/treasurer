@@ -279,7 +279,7 @@ void main() {
             expect(await transactions.hasAnyForAccount('dead'), isFalse);
         });
 
-        test('начисления: lastAccrual, hasAccrualForDay и освобождение дня', () async {
+        test('день освобождается после мягкого удаления начисления', () async {
             final main = await accounts.getMain();
             final day = DateTime(2026, 12, 5);
             final dayMs = localMidnightMs(day);
@@ -293,13 +293,10 @@ void main() {
                 accrualDateMs: dayMs,
             );
             await transactions.add(accrual);
-
-            expect(await transactions.getLastAccrualDateMs(), dayMs);
-            expect(await transactions.hasAccrualForDay(day), isTrue);
+            expect((await transactions.getAllLive()), hasLength(1));
 
             await transactions.softDelete('acc-1', at: DateTime(2026, 12, 6));
-            expect(await transactions.hasAccrualForDay(day), isFalse);
-            expect(await transactions.getLastAccrualDateMs(), isNull);
+            expect((await transactions.getAllLive()), isEmpty);
 
             // День освободился: алгоритм создаёт начисление с НОВЫМ id
             // (мягко удалённая строка остаётся в БД с тем же id навсегда).
@@ -311,7 +308,7 @@ void main() {
                 dateMs: dayMs,
                 accrualDateMs: dayMs,
             ));
-            expect(await transactions.hasAccrualForDay(day), isTrue);
+            expect((await transactions.getAllLive()), hasLength(1));
         });
     });
 
