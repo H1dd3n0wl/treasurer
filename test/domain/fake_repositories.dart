@@ -147,6 +147,24 @@ class FakeTransactionsRepository implements TransactionsRepository {
     Future<List<TxOperation>> getAllLive() async => List.of(operations);
 
     @override
+    Future<List<TxOperation>> getRecentLive({required int limit}) async {
+        final sorted = [...operations]
+          ..sort((a, b) => b.dateMs.compareTo(a.dateMs));
+        return sorted.take(limit).toList();
+    }
+
+    @override
+    Future<int> sumExpenses({
+        required int fromMsInclusive,
+        required int toMsExclusive,
+    }) async => operations.fold<int>(0, (sum, operation) {
+        if (operation.type != OperationType.expense) return sum;
+        if (operation.dateMs < fromMsInclusive) return sum;
+        if (operation.dateMs >= toMsExclusive) return sum;
+        return sum + operation.amountMinor;
+    });
+
+    @override
     Future<TxOperation?> getById(String id) async {
         for (final operation in operations) {
             if (operation.id == id) return operation;

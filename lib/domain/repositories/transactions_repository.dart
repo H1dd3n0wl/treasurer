@@ -5,6 +5,17 @@ abstract interface class TransactionsRepository {
     /// Все живые операции, от новых к старым.
     Future<List<TxOperation>> getAllLive();
 
+    /// Последние [limit] живых операций — SQL LIMIT, без полной выгрузки
+    /// (SPEC 13: дашборд — «последние 5 SQL-ом»).
+    Future<List<TxOperation>> getRecentLive({required int limit});
+
+    /// Сумма расходов за полуинтервал [fromMsInclusive, toMsExclusive) —
+    /// SQL SUM (SPEC 13: расходы за сегодня/месяц на дашборде).
+    Future<int> sumExpenses({
+        required int fromMsInclusive,
+        required int toMsExclusive,
+    });
+
     /// Операция по id, включая «мягко удалённую».
     Future<TxOperation?> getById(String id);
 

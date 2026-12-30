@@ -232,6 +232,92 @@ void main() {
             expect(await transactions.hasAnyForAccount(main.id), isFalse);
         });
 
+        group('SQL-лимиты дашборда (SPEC 13)', () {
+            test('getRecentLive: последние N, от новых к старым', () async {
+                final main = await accounts.getMain();
+                final cat =
+                    (await categories.getByKind(CategoryKind.expense)).first;
+                final base = DateTime(2026, 12, 30);
+                for (final entry in <String, DateTime>{
+                    'op-1': base.add(const Duration(hours: 10)),
+                    'op-2': base.add(const Duration(hours: 11)),
+                    'op-3': base.add(const Duration(hours: 12)),
+                }.entries) {
+                    await transactions.add(TxOperation(
+                        id: entry.key,
+                        type: OperationType.expense,
+                        amountMinor: 100,
+                        accountId: main.id,
+                        categoryId: cat.id,
+                        dateMs: entry.value.millisecondsSinceEpoch,
+                    ));
+                }
+
+                final recent = await transactions.getRecentLive(limit: 2);
+                expect(recent.map((op) => op.id), ['op-3', 'op-2']);
+            });
+
+            test('sumExpenses: только расходы интервала, удалённые не считаются',
+                () async {
+                final main = await accounts.getMain();
+                final expenseCat =
+                    (await categories.getByKind(CategoryKind.expense)).first;
+                final incomeCat =
+                    (await categories.getByKind(CategoryKind.income)).first;
+
+                Future<void> add(
+                    String id,
+                    OperationType type,
+                    int amountMinor,
+                    DateTime date,
+                ) =>
+                    transactions.add(TxOperation(
+                        id: id,
+                        type: type,
+                        amountMinor: amountMinor,
+                        accountId: main.id,
+                        categoryId: type == OperationType.income
+                            ? incomeCat.id
+                            : expenseCat.id,
+                        dateMs: date.millisecondsSinceEpoch,
+                    ));
+
+                final dayStart = DateTime(2026, 12, 30);
+                final nextDayStart = DateTime(2026, 12, 31);
+                await add('old', OperationType.expense, 100,
+                    DateTime(2026, 12, 29));
+                // Ровно fromMsInclusive — считается.
+                await add('in-day', OperationType.expense, 200, dayStart);
+                await add('mid-day', OperationType.expense, 300,
+                    DateTime(2026, 12, 30, 18));
+                await add(
+                    'income',
+                    OperationType.income,
+                    500,
+                    DateTime(2026, 12, 30, 12),
+                );
+                // Ровно toMsExclusive — НЕ считается.
+                await add('boundary', OperationType.expense, 999, nextDayStart);
+
+                final sum = await transactions.sumExpenses(
+                    fromMsInclusive: dayStart.millisecondsSinceEpoch,
+                    toMsExclusive: nextDayStart.millisecondsSinceEpoch,
+                );
+                expect(sum, 500);
+
+                // Мягко удалённая операция исключается из суммы.
+                await transactions.softDelete(
+                    'mid-day',
+                    at: DateTime(2026, 12, 30, 20),
+                );
+                final afterDelete = await transactions.sumExpenses(
+                    fromMsInclusive: dayStart.millisecondsSinceEpoch,
+                    toMsExclusive: nextDayStart.millisecondsSinceEpoch,
+                );
+                expect(afterDelete, 200);
+            });
+        });
+
         test('hasAnyForCategory учитывает мягко удалённые операции (PRD 6.3)', () async {
             final main = await accounts.getMain();
             final category =

@@ -17,6 +17,22 @@ class DriftTransactionsRepository implements TransactionsRepository {
         (await _db.transactionsDao.getAllLive()).map((row) => row.toDomain()).toList();
 
     @override
+    Future<List<TxOperation>> getRecentLive({required int limit}) async =>
+        (await _db.transactionsDao.getRecentLive(limit: limit))
+            .map((row) => row.toDomain())
+            .toList();
+
+    @override
+    Future<int> sumExpenses({
+        required int fromMsInclusive,
+        required int toMsExclusive,
+    }) =>
+        _db.transactionsDao.sumExpensesBetween(
+            fromMsInclusive: fromMsInclusive,
+            toMsExclusive: toMsExclusive,
+        );
+
+    @override
     Future<TxOperation?> getById(String id) async =>
         (await _db.transactionsDao.getById(id))?.toDomain();
 

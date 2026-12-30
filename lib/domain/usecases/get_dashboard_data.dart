@@ -68,21 +68,26 @@ class GetDashboardData {
         final snapshot = await _balance.snapshot();
         final currentRate = await _rates.getEffectiveAt(now);
         final threshold = await _settings.getNegativeThresholdMinor();
-        final operations = await _transactions.getAllLive();
 
-        var todayExpense = 0;
-        var monthExpense = 0;
-        for (final operation in operations) {
-            if (operation.type != OperationType.expense) continue;
-            final date =
-                DateTime.fromMillisecondsSinceEpoch(operation.dateMs);
-            if (isSameLocalDay(date, now)) {
-                todayExpense += operation.amountMinor;
-            }
-            if (date.year == now.year && date.month == now.month) {
-                monthExpense += operation.amountMinor;
-            }
-        }
+        // Границы «сегодня» и «текущий месяц» — локальная полночь.
+        final todayStart = localMidnight(now).millisecondsSinceEpoch;
+        final tomorrowStart = nextDay(localMidnight(now)).millisecondsSinceEpoch;
+        final monthStart =
+            DateTime(now.year, now.month, 1).millisecondsSinceEpoch;
+        final nextMonthStart =
+            DateTime(now.year, now.month + 1, 1).millisecondsSinceEpoch;
+
+        // SQL-агрегаты вместо полной выгрузки журнала (SPEC 13):
+        // дашборду не нужны все операции — только последние 5 и суммы.
+        final lastOperations = await _transactions.getRecentLive(limit: 5);
+        final todayExpense = await _transactions.sumExpenses(
+            fromMsInclusive: todayStart,
+            toMsExclusive: tomorrowStart,
+        );
+        final monthExpense = await _transactions.sumExpenses(
+            fromMsInclusive: monthStart,
+            toMsExclusive: nextMonthStart,
+        );
 
         return DashboardData(
             snapshot: snapshot,
@@ -90,7 +95,7 @@ class GetDashboardData {
             thresholdMinor: threshold,
             todayExpenseMinor: todayExpense,
             monthExpenseMinor: monthExpense,
-            lastOperations: operations.take(5).toList(),
+            lastOperations: lastOperations,
         );
     }
 }

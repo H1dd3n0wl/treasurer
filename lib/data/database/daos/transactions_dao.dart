@@ -16,6 +16,35 @@ class TransactionsDao {
             .get();
     }
 
+    /// Последние [limit] живых операций, от новых к старым — SQL LIMIT
+    /// вместо полной выгрузки (SPEC 13, дашборд: «последние 5 SQL-ом»).
+    Future<List<TransactionRow>> getRecentLive({required int limit}) {
+        return (_db.select(_db.transactions)
+              ..where((tbl) => tbl.deletedAt.isNull())
+              ..orderBy([(tbl) => OrderingTerm.desc(tbl.date)])
+              ..limit(limit))
+            .get();
+    }
+
+    /// Сумма расходов за полуинтервал [fromMsInclusive, toMsExclusive) —
+    /// SQL SUM вместо полной выгрузки (SPEC 13; расходы за сегодня
+    /// и за текущий месяц на дашборде).
+    Future<int> sumExpensesBetween({
+        required int fromMsInclusive,
+        required int toMsExclusive,
+    }) async {
+        final query = _db.selectOnly(_db.transactions)
+          ..addColumns([_db.transactions.amount.sum()])
+          ..where(
+              _db.transactions.deletedAt.isNull() &
+                  _db.transactions.type.equals('expense') &
+                  _db.transactions.date.isBiggerOrEqualValue(fromMsInclusive) &
+                  _db.transactions.date.isSmallerThanValue(toMsExclusive),
+          );
+        final row = await query.getSingle();
+        return row.read(_db.transactions.amount.sum()) ?? 0;
+    }
+
     /// Операция по id (в том числе «удалённая»).
     Future<TransactionRow?> getById(String id) {
         return (_db.select(_db.transactions)..where((tbl) => tbl.id.equals(id)))
