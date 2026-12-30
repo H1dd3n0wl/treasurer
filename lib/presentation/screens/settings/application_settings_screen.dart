@@ -138,9 +138,8 @@ class ApplicationSettingsScreen extends ConsumerWidget {
                                                 ),
                                             ],
                                             selected: {
-                                                ref.watch(themeModeProvider) == AppThemeMode.light
-                                                        ? AppThemeMode.light
-                                                        : AppThemeMode.dark,
+                                                ref.watch(themeModeProvider).value ??
+                                                        AppThemeMode.dark,
                                             },
                                             onSelectionChanged: (selection) async {
                                                 await ref

@@ -18,7 +18,8 @@ class TreasurerApp extends ConsumerWidget {
     @override
     Widget build(BuildContext context, WidgetRef ref) {
         // Режим темы из настроек; пока настройки не загрузились — тёмная.
-        final themeMode = ref.watch(themeModeProvider) == AppThemeMode.light
+        final savedMode = ref.watch(themeModeProvider).value;
+        final themeMode = savedMode == AppThemeMode.light
             ? ThemeMode.light
             : ThemeMode.dark;
 
