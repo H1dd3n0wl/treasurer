@@ -309,9 +309,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get copyPath => 'Скопировать путь';
 
   @override
-  String get shareFile => 'Поделиться';
-
-  @override
   String get pathCopied => 'Путь скопирован';
 
   @override
