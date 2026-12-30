@@ -1,82 +1,20 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:treasurer/domain/entities/account.dart';
 import 'package:treasurer/l10n/generated/app_localizations.dart';
 
 import 'package:treasurer/presentation/providers/catalog_providers.dart';
-import 'package:treasurer/presentation/providers/repositories_providers.dart';
-import 'package:treasurer/presentation/providers/settings_provider.dart';
 import 'package:treasurer/presentation/settings/settings_dialogs.dart';
 
 /// Подэкран «Счета»: список с перетаскиванием (порядок сохраняется),
 /// добавление, переименование/цвет, удаление (PRD 6.2).
 /// Основной и буферный счёт удалить нельзя.
 ///
-/// Весь контент — в прокрутке: overflow невозможен ни с клавиатурой,
-/// ни с длинным списком (замечание владельца от 28.12).
-class AccountsScreen extends ConsumerStatefulWidget {
+/// Состояние списка — accountsOrderProvider; экран только отображает
+/// и вызывает методы нотификатора.
+class AccountsScreen extends ConsumerWidget {
     const AccountsScreen({super.key});
-
-    @override
-    ConsumerState<AccountsScreen> createState() => _AccountsScreenState();
-}
-
-class _AccountsScreenState extends ConsumerState<AccountsScreen> {
-    /// Локальный порядок — мгновенно отражает перетаскивание.
-    /// Persist (запись sortOrder в БД) происходит ПОСЛЕ завершения
-    /// перетаскивания — чтобы не грузить UI (замечание владельца
-    /// о подтормаживаниях от 28.12).
-    List<Account>? _order;
-
-    @override
-    void initState() {
-        super.initState();
-        WidgetsBinding.instance.addPostFrameCallback((_) => _reload());
-    }
-
-    Future<void> _reload() async {
-        final accounts =
-            await ref.read(accountsRepositoryProvider).getAllLive();
-        if (mounted) setState(() => _order = accounts);
-    }
-
-    Future<void> _reorder(int oldIndex, int newIndex) async {
-        final order = _order;
-        if (order == null) return;
-        // onReorderItem (новый API) отдаёт УЖЕ скорректированный newIndex —
-        // классическая поправка newIndex -= 1 здесь НЕ нужна (и вызывала
-        // «перескок» при перетаскивании вниз).
-        if (oldIndex == newIndex) return;
-
-        final reordered = [...order];
-        final moved = reordered.removeAt(oldIndex);
-        reordered.insert(newIndex, moved);
-
-        setState(() => _order = reordered);
-        await _persistOrder(reordered);
-    }
-
-    Future<void> _persistOrder(List<Account> accounts) async {
-        final repository = ref.read(accountsRepositoryProvider);
-        for (var i = 0; i < accounts.length; i++) {
-            final account = accounts[i];
-            if (account.sortOrder != i) {
-                await repository.update(Account(
-                    id: account.id,
-                    name: account.name,
-                    kind: account.kind,
-                    icon: account.icon,
-                    color: account.color,
-                    initialBalanceMinor: account.initialBalanceMinor,
-                    sortOrder: i,
-                    createdAtMs: account.createdAtMs,
-                ));
-            }
-        }
-        ref.invalidate(liveAccountsProvider);
-        refreshAfterSettingsChange(ref);
-    }
 
     String _kindLabel(AppLocalizations l10n, AccountKind kind) => switch (kind) {
         AccountKind.main => l10n.accountKindMain,
@@ -85,10 +23,10 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
     };
 
     @override
-    Widget build(BuildContext context) {
+    Widget build(BuildContext context, WidgetRef ref) {
         final l10n = AppLocalizations.of(context)!;
         final theme = Theme.of(context);
-        final order = _order;
+        final orderAsync = ref.watch(accountsOrderProvider);
 
         return Scaffold(
             // Клавиатура не сжимает подэкран: диалог с вводом всегда
@@ -96,9 +34,23 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
             // (замечание владельца от 28.12).
             resizeToAvoidBottomInset: false,
             appBar: AppBar(title: Text(l10n.settingsAccountsSection)),
-            body: order == null
-                ? const Center(child: CircularProgressIndicator())
-                : SingleChildScrollView(
+            body: orderAsync.when(
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (error, _) => Center(
+                    child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                            Text(l10n.dashboardLoadError),
+                            const SizedBox(height: 8),
+                            FilledButton(
+                                onPressed: () =>
+                                    ref.invalidate(accountsOrderProvider),
+                                child: Text(l10n.retry),
+                            ),
+                        ],
+                    ),
+                ),
+                data: (order) => SingleChildScrollView(
                     // Весь контент в прокрутке: overflow невозможен
                     // ни с клавиатурой, ни с длинным списком (28.12).
                     padding: const EdgeInsets.only(bottom: 16),
@@ -108,8 +60,7 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                             // под системную панель (замечание владельца
                             // от 28.12).
                             Padding(
-                                padding:
-                                    const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                                padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                                 child: Align(
                                     alignment: Alignment.centerLeft,
                                     child: Text(
@@ -128,10 +79,8 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                             ReorderableListView(
                                 shrinkWrap: true,
                                 buildDefaultDragHandles: true,
-                                physics:
-                                    const NeverScrollableScrollPhysics(),
-                                padding: const EdgeInsets
-                                    .fromLTRB(16, 0, 16, 8),
+                                physics: const NeverScrollableScrollPhysics(),
+                                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                                 children: [
                                     for (final account in order)
                                         ListTile(
@@ -158,13 +107,16 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                                                 // сразу после удаления/правки
                                                 // (замечание владельца
                                                 // от 28.12).
-                                                await _reload();
+                                                await ref
+                                                    .read(accountsOrderProvider
+                                                        .notifier)
+                                                    .reload();
                                             },
                                         ),
                                 ],
-                                onReorderItem: (oldIndex, newIndex) async {
-                                    await _reorder(oldIndex, newIndex);
-                                },
+                                onReorderItem: (oldIndex, newIndex) => ref
+                                    .read(accountsOrderProvider.notifier)
+                                    .reorder(oldIndex, newIndex),
                             ),
                             // Кнопка сразу под счетами
                             // (замечание владельца от 29.12).
@@ -173,12 +125,15 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                                 title: Text(l10n.settingsAddAccount),
                                 onTap: () async {
                                     await showAccountDialog(context, ref);
-                                    await _reload();
+                                    await ref
+                                        .read(accountsOrderProvider.notifier)
+                                        .reload();
                                 },
                             ),
                         ],
                     ),
                 ),
+            ),
         );
     }
 }
