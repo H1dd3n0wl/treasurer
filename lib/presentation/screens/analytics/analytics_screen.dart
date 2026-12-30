@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:treasurer/core/utils/dates.dart';
 import 'package:treasurer/core/utils/money.dart';
 import 'package:treasurer/domain/entities/category.dart';
+import 'package:treasurer/domain/usecases/get_analytics.dart';
 import 'package:treasurer/l10n/generated/app_localizations.dart';
 
 import 'package:treasurer/presentation/providers/analytics_provider.dart';
@@ -34,7 +35,7 @@ class AnalyticsScreen extends ConsumerWidget {
                         children: [
                             ChoiceChip(
                                 label: Text(l10n.analyticsPeriodCurrentMonth),
-                                selected: filters.period == null,
+                                selected: filters.periodStart == null,
                                 onSelected: (_) =>
                                         ref.read(analyticsFiltersProvider.notifier).state =
                                                 const AnalyticsFilters(),
@@ -42,9 +43,9 @@ class AnalyticsScreen extends ConsumerWidget {
                             const SizedBox(width: 8),
                             ActionChip(
                                 label: Text(
-                                    filters.period == null
+                                    filters.periodStart == null
                                             ? l10n.analyticsPeriodCustom
-                                            : '${formatDate(filters.period!.start)} – ${formatDate(filters.period!.end)}',
+                                            : '${formatDate(filters.periodStart!)} – ${formatDate(filters.periodEnd!)}',
                                 ),
                                 onPressed: () async {
                                     final picked = await showDateRangePicker(
@@ -54,7 +55,10 @@ class AnalyticsScreen extends ConsumerWidget {
                                     );
                                     if (picked != null) {
                                         ref.read(analyticsFiltersProvider.notifier).state =
-                                                AnalyticsFilters(period: picked);
+                                                AnalyticsFilters(
+                                                    periodStart: picked.start,
+                                                    periodEnd: picked.end,
+                                                );
                                     }
                                 },
                             ),

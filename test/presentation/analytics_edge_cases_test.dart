@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:treasurer/domain/entities/account.dart';
 import 'package:treasurer/domain/entities/category.dart';
 import 'package:treasurer/domain/entities/operation.dart';
-import 'package:treasurer/presentation/providers/analytics_provider.dart';
+import 'package:treasurer/domain/usecases/get_analytics.dart';
 
 /// Пограничные сценарии круговой диаграммы — по вопросам владельца
 /// от 28.12:
@@ -75,7 +75,7 @@ void main() {
             ),
         ];
 
-        final data = buildAnalytics(
+        final data = const GetAnalytics()(
             operations: operations,
             categories: categories, // включая удалённую
             accounts: analyticsAccounts,
@@ -114,7 +114,7 @@ void main() {
             ),
         ];
 
-        final data = buildAnalytics(
+        final data = const GetAnalytics()(
             operations: operations,
             categories: categories,
             accounts: analyticsAccounts,
@@ -148,7 +148,7 @@ void main() {
             ),
         ];
 
-        final data = buildAnalytics(
+        final data = const GetAnalytics()(
             operations: operations,
             categories: categories,
             accounts: analyticsAccounts,

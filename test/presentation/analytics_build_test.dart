@@ -1,9 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:treasurer/domain/entities/account.dart';
 import 'package:treasurer/domain/entities/category.dart';
 import 'package:treasurer/domain/entities/operation.dart';
-import 'package:treasurer/presentation/providers/analytics_provider.dart';
+import 'package:treasurer/domain/usecases/get_analytics.dart';
 
 /// Тесты чистой функции аналитики (PRD 7.5).
 void main() {
@@ -89,7 +88,7 @@ void main() {
             ),
         ];
 
-        final data = buildAnalytics(
+        final data = const GetAnalytics()(
             operations: operations,
             categories: [foodCategory, cafeCategory],
             accounts: analyticsAccounts,
@@ -132,15 +131,13 @@ void main() {
             expense(amountMinor: 50000, date: DateTime(2026, 12, 1)),
         ];
 
-        final data = buildAnalytics(
+        final data = const GetAnalytics()(
             operations: operations,
             categories: [foodCategory, cafeCategory],
             accounts: analyticsAccounts,
             filters: AnalyticsFilters(
-                period: DateTimeRange(
-                    start: DateTime(2026, 3, 1),
-                    end: DateTime(2026, 3, 31),
-                ),
+                periodStart: DateTime(2026, 3, 1),
+                periodEnd: DateTime(2026, 3, 31),
             ),
             now: now,
         );
@@ -152,7 +149,7 @@ void main() {
     });
 
     test('нет прошлого месяца — сравнение невозможно', () {
-        final data = buildAnalytics(
+        final data = const GetAnalytics()(
             operations: [expense(amountMinor: 30000, date: DateTime(2026, 12, 5))],
             categories: [foodCategory],
             accounts: analyticsAccounts,
