@@ -9,10 +9,13 @@ import 'package:treasurer/l10n/generated/app_localizations.dart';
 
 import 'package:treasurer/presentation/providers/settings_provider.dart';
 import 'package:treasurer/presentation/providers/usecases_providers.dart';
+import 'package:treasurer/presentation/widgets/app_form_dialog.dart';
 import 'package:treasurer/presentation/widgets/toast.dart';
 
 /// Диалог установки дневной нормы (PRD 7.4, 7.6).
 /// Новая норма действует с сегодняшнего дня, история сохраняется.
+/// Вид и поведение — общие с остальными диалогами ввода
+/// (`showFormDialog`, решение владельца от 30.12).
 Future<void> showSetRateDialog(
     BuildContext context,
     WidgetRef ref, {
@@ -29,32 +32,29 @@ Future<void> showSetRateDialog(
         context: context,
         builder: (dialogContext) {
             final dialogL10n = AppLocalizations.of(dialogContext)!;
-            return AlertDialog(
-                title: Text(dialogL10n.setRateTitle),
-                content: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                        Text(dialogL10n.setRateHint),
-                        const SizedBox(height: 12),
-                        TextField(
-                            key: const Key('set-rate-field'),
-                            controller: controller,
-                            autofocus: true,
-                            keyboardType: const TextInputType.numberWithOptions(
-                                decimal: true,
-                            ),
-                            inputFormatters: [
-                                FilteringTextInputFormatter.allow(
-                                    RegExp(r'[0-9.,]'),
-                                ),
-                            ],
-                            decoration: const InputDecoration(
-                                border: OutlineInputBorder(),
-                            ),
+            return buildFormDialog(
+                dialogContext: dialogContext,
+                title: dialogL10n.setRateTitle,
+                children: [
+                    Text(dialogL10n.setRateHint),
+                    const SizedBox(height: 12),
+                    TextField(
+                        key: const Key('set-rate-field'),
+                        controller: controller,
+                        autofocus: true,
+                        keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
                         ),
-                    ],
-                ),
+                        inputFormatters: [
+                            FilteringTextInputFormatter.allow(
+                                RegExp(r'[0-9.,]'),
+                            ),
+                        ],
+                        decoration: const InputDecoration(
+                            border: OutlineInputBorder(),
+                        ),
+                    ),
+                ],
                 actions: [
                     TextButton(
                         onPressed: () => Navigator.of(dialogContext).pop(false),

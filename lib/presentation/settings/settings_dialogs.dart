@@ -13,60 +13,12 @@ import 'package:treasurer/l10n/generated/app_localizations.dart';
 import 'package:treasurer/presentation/providers/repositories_providers.dart';
 import 'package:treasurer/presentation/providers/settings_provider.dart';
 import 'package:treasurer/presentation/providers/usecases_providers.dart';
+import 'package:treasurer/presentation/widgets/app_form_dialog.dart';
 import 'package:treasurer/presentation/widgets/color_palette.dart';
 import 'package:treasurer/presentation/widgets/toast.dart';
 
 const _uuid = Uuid();
 
-/// Диалоги приложения (порог, счёт, категория) — «листочки», прижатые
-/// к верху экрана с прокручиваемым содержимым: клавиатура физически
-/// не может их накрыть (решение владельца от 28.12 после неудачи
-/// с viewInsets-подходом).
-Widget _dialogCard({
-    required BuildContext dialogContext,
-    required String title,
-    required List<Widget> children,
-    required List<Widget> actions,
-}) {
-    final dialogTheme = Theme.of(dialogContext);
-    return Align(
-        alignment: Alignment.topCenter,
-        child: Padding(
-            padding: EdgeInsets.fromLTRB(
-                16,
-                MediaQuery.paddingOf(dialogContext).top + 8,
-                16,
-                16,
-            ),
-            child: Material(
-                type: MaterialType.card,
-                borderRadius: BorderRadius.circular(16),
-                elevation: 6,
-                color: dialogTheme.colorScheme.surface,
-                child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(20),
-                    child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                            Text(
-                                title,
-                                style: dialogTheme.textTheme.titleLarge,
-                            ),
-                            const SizedBox(height: 16),
-                            ...children,
-                            const SizedBox(height: 20),
-                            Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: actions,
-                            ),
-                        ],
-                    ),
-                ),
-            ),
-        ),
-    );
-}
 
 /// Диалог допустимого минуса (PRD 5.5): 0 — минус недопустим.
 Future<void> showThresholdDialog(BuildContext context, WidgetRef ref) async {
@@ -82,7 +34,7 @@ Future<void> showThresholdDialog(BuildContext context, WidgetRef ref) async {
         context: context,
         builder: (dialogContext) {
             final dialogL10n = AppLocalizations.of(dialogContext)!;
-            return _dialogCard(
+            return buildFormDialog(
                 dialogContext: dialogContext,
                 title: dialogL10n.thresholdDialogTitle,
                 children: [
@@ -109,7 +61,6 @@ Future<void> showThresholdDialog(BuildContext context, WidgetRef ref) async {
                         onPressed: () => Navigator.of(dialogContext).pop(false),
                         child: Text(dialogL10n.cancel),
                     ),
-                    const SizedBox(width: 8),
                     FilledButton(
                         onPressed: () => Navigator.of(dialogContext).pop(true),
                         child: Text(dialogL10n.save),
@@ -171,12 +122,13 @@ Future<void> showAccountDialog(
             final dialogL10n = AppLocalizations.of(dialogContext)!;
             return StatefulBuilder(
                 builder: (dialogContext, setDialogState) {
-                    return _dialogCard(
+                    return buildFormDialog(
                         dialogContext: dialogContext,
                         title: dialogL10n.accountTitle,
                         children: [
                             TextField(
                                 controller: controller,
+                                autofocus: true,
                                 decoration: InputDecoration(
                                     labelText: dialogL10n.accountNameLabel,
                                     border: const OutlineInputBorder(),
@@ -317,12 +269,13 @@ Future<void> showCategoryDialog(
             final dialogL10n = AppLocalizations.of(dialogContext)!;
             return StatefulBuilder(
                 builder: (dialogContext, setDialogState) {
-                    return _dialogCard(
+                    return buildFormDialog(
                         dialogContext: dialogContext,
                         title: dialogL10n.categoryTitle,
                         children: [
                             TextField(
                                 controller: controller,
+                                autofocus: true,
                                 decoration: InputDecoration(
                                     labelText: dialogL10n.categoryNameLabel,
                                     border: const OutlineInputBorder(),
