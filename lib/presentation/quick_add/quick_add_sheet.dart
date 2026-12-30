@@ -162,8 +162,10 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                     type: _type,
                     amountMinor: amountMinor,
                     accountId: fromId,
+                    // Как и при создании — эффективный счёт-получатель
+                    // (валидация выше гарантирует его наличие).
                     accountToId:
-                        _type == OperationType.transfer ? _toAccountId : null,
+                        _type == OperationType.transfer ? toId : null,
                     amountToMinor: _type == OperationType.transfer
                         ? initial.amountToMinor
                         : null,
