@@ -15,7 +15,6 @@ void main() {
         kind: AccountKind.main,
         icon: 'i',
         color: 0xFF000000,
-        isArchived: false,
         sortOrder: 0,
         createdAtMs: 0,
     );
@@ -25,7 +24,6 @@ void main() {
         kind: AccountKind.buffer,
         icon: 'i',
         color: 0xFF000000,
-        isArchived: false,
         sortOrder: 1,
         createdAtMs: 0,
     );

@@ -28,8 +28,10 @@ class AppDatabase extends _$AppDatabase {
     AppDatabase({QueryExecutor? executor})
         : super(executor ?? driftDatabase(name: 'treasurer'));
 
+    // v2 (решение владельца от 30.12): удалена колонка accounts.isArchived
+    // — «архивация» счетов не вошла в MVP, поле не использовалось.
     @override
-    int get schemaVersion => 1;
+    int get schemaVersion => 2;
 
     @override
     MigrationStrategy get migration => MigrationStrategy(
@@ -43,6 +45,16 @@ class AppDatabase extends _$AppDatabase {
                 'ON transactions (accrual_date) '
                 'WHERE accrual_date IS NOT NULL AND deleted_at IS NULL',
             );
+        },
+        onUpgrade: (m, from, to) async {
+            if (from < 2) {
+                // v1 → v2: колонка is_archived не использовалась ни кодом,
+                // ни UI — удаляем. DROP COLUMN требует SQLite 3.35+
+                // (поставляется с sqlite3_flutter_libs).
+                await customStatement(
+                    'ALTER TABLE accounts DROP COLUMN is_archived',
+                );
+            }
         },
         beforeOpen: (details) async {
             await customStatement('PRAGMA foreign_keys = ON');

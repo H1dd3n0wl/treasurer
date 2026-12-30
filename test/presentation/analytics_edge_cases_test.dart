@@ -170,7 +170,6 @@ const analyticsAccounts = [
         kind: AccountKind.main,
         icon: 'i',
         color: 0xFF000000,
-        isArchived: false,
         sortOrder: 0,
         createdAtMs: 0,
     ),

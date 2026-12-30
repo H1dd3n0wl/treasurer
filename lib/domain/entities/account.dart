@@ -10,7 +10,6 @@ class Account {
         required this.icon,
         required this.color,
         this.initialBalanceMinor = 0,
-        required this.isArchived,
         required this.sortOrder,
         required this.createdAtMs,
         this.deletedAt,
@@ -25,7 +24,6 @@ class Account {
     /// Начальный баланс (копейки) — только для regular; в локальный баланс
     /// не входит (PRD 6.2).
     final int initialBalanceMinor;
-    final bool isArchived;
     final int sortOrder;
 
     /// Момент создания (epoch ms). Для основного счёта это точка старта

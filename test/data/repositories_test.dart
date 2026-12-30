@@ -53,7 +53,6 @@ void main() {
             icon: 'payments',
             color: 0xFF90A4AE,
             initialBalanceMinor: initialMinor,
-            isArchived: false,
             sortOrder: 10,
             createdAtMs: DateTime(2026, 1, 1).millisecondsSinceEpoch,
         );

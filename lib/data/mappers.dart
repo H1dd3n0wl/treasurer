@@ -16,7 +16,6 @@ extension AccountRowMapping on AccountRow {
         icon: icon,
         color: color,
         initialBalanceMinor: initialBalance,
-        isArchived: isArchived,
         sortOrder: sortOrder,
         createdAtMs: createdAt,
         deletedAt: deletedAt,

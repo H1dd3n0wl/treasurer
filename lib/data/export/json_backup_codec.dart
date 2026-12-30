@@ -46,7 +46,6 @@ class JsonBackupCodec {
         'initialBalance': a.initialBalance,
         'currencyCode': a.currencyCode,
         'sortOrder': a.sortOrder,
-        'isArchived': a.isArchived,
         'createdAt': a.createdAt,
         'updatedAt': a.updatedAt,
         'deletedAt': a.deletedAt,

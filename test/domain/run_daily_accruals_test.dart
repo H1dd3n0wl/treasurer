@@ -17,7 +17,6 @@ void main() {
         kind: AccountKind.main,
         icon: 'account_balance_wallet',
         color: 0xFF3FA98E,
-        isArchived: false,
         sortOrder: 0,
         createdAtMs: createdAt.millisecondsSinceEpoch,
     );
@@ -28,7 +27,6 @@ void main() {
         kind: AccountKind.buffer,
         icon: 'savings',
         color: 0xFF7E57C2,
-        isArchived: false,
         sortOrder: 1,
         createdAtMs: 0,
     );

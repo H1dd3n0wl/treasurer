@@ -207,7 +207,6 @@ class DriftBackupRepository implements BackupRepository {
         initialBalance: _toInt(j['initialBalance']),
         currencyCode: j['currencyCode'] as String? ?? 'BYN',
         sortOrder: _toInt(j['sortOrder']),
-        isArchived: _toBool(j['isArchived']),
         createdAt: _toInt(j['createdAt']),
         updatedAt: _toInt(j['updatedAt']),
         deletedAt: j['deletedAt'] as int?,

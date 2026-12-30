@@ -90,21 +90,6 @@ class $AccountsTable extends Accounts
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _isArchivedMeta = const VerificationMeta(
-    'isArchived',
-  );
-  @override
-  late final GeneratedColumn<bool> isArchived = GeneratedColumn<bool>(
-    'is_archived',
-    aliasedName,
-    false,
-    type: DriftSqlType.bool,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("is_archived" IN (0, 1))',
-    ),
-    defaultValue: const Constant(false),
-  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -148,7 +133,6 @@ class $AccountsTable extends Accounts
     initialBalance,
     currencyCode,
     sortOrder,
-    isArchived,
     createdAt,
     updatedAt,
     deletedAt,
@@ -226,12 +210,6 @@ class $AccountsTable extends Accounts
         sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
       );
     }
-    if (data.containsKey('is_archived')) {
-      context.handle(
-        _isArchivedMeta,
-        isArchived.isAcceptableOrUnknown(data['is_archived']!, _isArchivedMeta),
-      );
-    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -295,10 +273,6 @@ class $AccountsTable extends Accounts
         DriftSqlType.int,
         data['${effectivePrefix}sort_order'],
       )!,
-      isArchived: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}is_archived'],
-      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}created_at'],
@@ -329,7 +303,6 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
   final int initialBalance;
   final String currencyCode;
   final int sortOrder;
-  final bool isArchived;
   final int createdAt;
   final int updatedAt;
   final int? deletedAt;
@@ -342,7 +315,6 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
     required this.initialBalance,
     required this.currencyCode,
     required this.sortOrder,
-    required this.isArchived,
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
@@ -358,7 +330,6 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
     map['initial_balance'] = Variable<int>(initialBalance);
     map['currency_code'] = Variable<String>(currencyCode);
     map['sort_order'] = Variable<int>(sortOrder);
-    map['is_archived'] = Variable<bool>(isArchived);
     map['created_at'] = Variable<int>(createdAt);
     map['updated_at'] = Variable<int>(updatedAt);
     if (!nullToAbsent || deletedAt != null) {
@@ -377,7 +348,6 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
       initialBalance: Value(initialBalance),
       currencyCode: Value(currencyCode),
       sortOrder: Value(sortOrder),
-      isArchived: Value(isArchived),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       deletedAt: deletedAt == null && nullToAbsent
@@ -400,7 +370,6 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
       initialBalance: serializer.fromJson<int>(json['initialBalance']),
       currencyCode: serializer.fromJson<String>(json['currencyCode']),
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
-      isArchived: serializer.fromJson<bool>(json['isArchived']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
       updatedAt: serializer.fromJson<int>(json['updatedAt']),
       deletedAt: serializer.fromJson<int?>(json['deletedAt']),
@@ -418,7 +387,6 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
       'initialBalance': serializer.toJson<int>(initialBalance),
       'currencyCode': serializer.toJson<String>(currencyCode),
       'sortOrder': serializer.toJson<int>(sortOrder),
-      'isArchived': serializer.toJson<bool>(isArchived),
       'createdAt': serializer.toJson<int>(createdAt),
       'updatedAt': serializer.toJson<int>(updatedAt),
       'deletedAt': serializer.toJson<int?>(deletedAt),
@@ -434,7 +402,6 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
     int? initialBalance,
     String? currencyCode,
     int? sortOrder,
-    bool? isArchived,
     int? createdAt,
     int? updatedAt,
     Value<int?> deletedAt = const Value.absent(),
@@ -447,7 +414,6 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
     initialBalance: initialBalance ?? this.initialBalance,
     currencyCode: currencyCode ?? this.currencyCode,
     sortOrder: sortOrder ?? this.sortOrder,
-    isArchived: isArchived ?? this.isArchived,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
@@ -466,9 +432,6 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
           ? data.currencyCode.value
           : this.currencyCode,
       sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
-      isArchived: data.isArchived.present
-          ? data.isArchived.value
-          : this.isArchived,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
@@ -486,7 +449,6 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
           ..write('initialBalance: $initialBalance, ')
           ..write('currencyCode: $currencyCode, ')
           ..write('sortOrder: $sortOrder, ')
-          ..write('isArchived: $isArchived, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt')
@@ -504,7 +466,6 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
     initialBalance,
     currencyCode,
     sortOrder,
-    isArchived,
     createdAt,
     updatedAt,
     deletedAt,
@@ -521,7 +482,6 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
           other.initialBalance == this.initialBalance &&
           other.currencyCode == this.currencyCode &&
           other.sortOrder == this.sortOrder &&
-          other.isArchived == this.isArchived &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.deletedAt == this.deletedAt);
@@ -536,7 +496,6 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
   final Value<int> initialBalance;
   final Value<String> currencyCode;
   final Value<int> sortOrder;
-  final Value<bool> isArchived;
   final Value<int> createdAt;
   final Value<int> updatedAt;
   final Value<int?> deletedAt;
@@ -550,7 +509,6 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
     this.initialBalance = const Value.absent(),
     this.currencyCode = const Value.absent(),
     this.sortOrder = const Value.absent(),
-    this.isArchived = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -565,7 +523,6 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
     this.initialBalance = const Value.absent(),
     this.currencyCode = const Value.absent(),
     this.sortOrder = const Value.absent(),
-    this.isArchived = const Value.absent(),
     required int createdAt,
     required int updatedAt,
     this.deletedAt = const Value.absent(),
@@ -586,7 +543,6 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
     Expression<int>? initialBalance,
     Expression<String>? currencyCode,
     Expression<int>? sortOrder,
-    Expression<bool>? isArchived,
     Expression<int>? createdAt,
     Expression<int>? updatedAt,
     Expression<int>? deletedAt,
@@ -601,7 +557,6 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
       if (initialBalance != null) 'initial_balance': initialBalance,
       if (currencyCode != null) 'currency_code': currencyCode,
       if (sortOrder != null) 'sort_order': sortOrder,
-      if (isArchived != null) 'is_archived': isArchived,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
@@ -618,7 +573,6 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
     Value<int>? initialBalance,
     Value<String>? currencyCode,
     Value<int>? sortOrder,
-    Value<bool>? isArchived,
     Value<int>? createdAt,
     Value<int>? updatedAt,
     Value<int?>? deletedAt,
@@ -633,7 +587,6 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
       initialBalance: initialBalance ?? this.initialBalance,
       currencyCode: currencyCode ?? this.currencyCode,
       sortOrder: sortOrder ?? this.sortOrder,
-      isArchived: isArchived ?? this.isArchived,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
@@ -668,9 +621,6 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
     if (sortOrder.present) {
       map['sort_order'] = Variable<int>(sortOrder.value);
     }
-    if (isArchived.present) {
-      map['is_archived'] = Variable<bool>(isArchived.value);
-    }
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
     }
@@ -697,7 +647,6 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
           ..write('initialBalance: $initialBalance, ')
           ..write('currencyCode: $currencyCode, ')
           ..write('sortOrder: $sortOrder, ')
-          ..write('isArchived: $isArchived, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
@@ -2766,7 +2715,6 @@ typedef $$AccountsTableCreateCompanionBuilder = AccountsCompanion Function({
   Value<int> initialBalance,
   Value<String> currencyCode,
   Value<int> sortOrder,
-  Value<bool> isArchived,
   required int createdAt,
   required int updatedAt,
   Value<int?> deletedAt,
@@ -2781,7 +2729,6 @@ typedef $$AccountsTableUpdateCompanionBuilder = AccountsCompanion Function({
   Value<int> initialBalance,
   Value<String> currencyCode,
   Value<int> sortOrder,
-  Value<bool> isArchived,
   Value<int> createdAt,
   Value<int> updatedAt,
   Value<int?> deletedAt,
@@ -2875,11 +2822,6 @@ class $$AccountsTableFilterComposer
 
   ColumnFilters<int> get sortOrder => $composableBuilder(
     column: $table.sortOrder,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<bool> get isArchived => $composableBuilder(
-    column: $table.isArchived,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2998,11 +2940,6 @@ class $$AccountsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<bool> get isArchived => $composableBuilder(
-    column: $table.isArchived,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<int> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -3055,11 +2992,6 @@ class $$AccountsTableAnnotationComposer
 
   GeneratedColumn<int> get sortOrder =>
       $composableBuilder(column: $table.sortOrder, builder: (column) => column);
-
-  GeneratedColumn<bool> get isArchived => $composableBuilder(
-    column: $table.isArchived,
-    builder: (column) => column,
-  );
 
   GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -3157,7 +3089,6 @@ class $$AccountsTableTableManager
                 Value<int> initialBalance = const Value.absent(),
                 Value<String> currencyCode = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
-                Value<bool> isArchived = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
                 Value<int> updatedAt = const Value.absent(),
                 Value<int?> deletedAt = const Value.absent(),
@@ -3171,7 +3102,6 @@ class $$AccountsTableTableManager
                 initialBalance: initialBalance,
                 currencyCode: currencyCode,
                 sortOrder: sortOrder,
-                isArchived: isArchived,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
@@ -3187,7 +3117,6 @@ class $$AccountsTableTableManager
                 Value<int> initialBalance = const Value.absent(),
                 Value<String> currencyCode = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
-                Value<bool> isArchived = const Value.absent(),
                 required int createdAt,
                 required int updatedAt,
                 Value<int?> deletedAt = const Value.absent(),
@@ -3201,7 +3130,6 @@ class $$AccountsTableTableManager
                 initialBalance: initialBalance,
                 currencyCode: currencyCode,
                 sortOrder: sortOrder,
-                isArchived: isArchived,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,

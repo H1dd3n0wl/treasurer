@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,6 +20,41 @@ void main() {
 
     tearDown(() async {
         await db.close();
+    });
+
+    group('миграция v1 → v2 (удаление is_archived)', () {
+        test('колонка удаляется, данные счетов сохраняются', () async {
+            // Готовим «v1»-базу: v2-схема + колонка из v1 + user_version = 1.
+            final dir =
+                await Directory.systemTemp.createTemp('treasurer_migration');
+            final dbFile = File('${dir.path}/test.db');
+            final v1 = AppDatabase(executor: NativeDatabase(dbFile));
+            final main = (await v1.accountsDao.getAllLive())
+                .firstWhere((a) => a.kind == 'main');
+            await v1.customStatement(
+                'ALTER TABLE accounts ADD COLUMN is_archived '
+                'INTEGER NOT NULL DEFAULT 0',
+            );
+            await v1.customStatement('PRAGMA user_version = 1');
+            await v1.close();
+
+            // Открытие запускает миграцию: onUpgrade 1 → 2.
+            final db = AppDatabase(executor: NativeDatabase(dbFile));
+            final accounts = await db.accountsDao.getAllLive();
+
+            expect(accounts, hasLength(3));
+            expect(accounts.where((a) => a.kind == 'main'), hasLength(1));
+            expect(main.name, 'Основной');
+            final columns = await db.customSelect(
+                "SELECT name FROM pragma_table_info('accounts')",
+            ).get();
+            expect(
+                columns.map((row) => row.read<String>('name')),
+                isNot(contains('is_archived')),
+            );
+            await db.close();
+            await dir.delete(recursive: true);
+        });
     });
 
     group('сид-данные при первом запуске', () {

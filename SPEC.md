@@ -80,7 +80,8 @@ ARB — перегенерация и коммит.
 - **Деньги — INTEGER в копейках** (minor units). Никаких double для сумм.
 - Времена — epoch ms; границы суток считаются в **локальной** таймзоне устройства
   (см. 4.2), для синхронизации в v2 это будет зафиксировано отдельно.
-- `schemaVersion` начинается с 1; все изменения схемы — только через миграции.
+- `schemaVersion` = 2; все изменения схемы — только через миграции
+  (v2 от 30.12: удалена неиспользуемая колонка `accounts.isArchived`).
 
 ### 3.2 Таблицы
 
@@ -95,7 +96,6 @@ ARB — перегенерация и коммит.
 | initialBalance | INT NOT NULL DEFAULT 0 | только для `regular`; в локальный баланс не входит |
 | currencyCode | TEXT NOT NULL DEFAULT 'BYN' | базовая валюта — белорусский рубль; в UI скрыт (задел v2) |
 | sortOrder | INT NOT NULL DEFAULT 0 | |
-| isArchived | INT (bool) NOT NULL DEFAULT 0 | |
 | createdAt / updatedAt / deletedAt | INT NULL | epoch ms |
 
 **categories**
@@ -216,7 +216,7 @@ accounts:     (kind)
 ## 5. Domain: репозитории и usecases
 
 **Интерфейсы репозиториев** (абстрактные классы в `domain/repositories`):
-- `AccountsRepository` — CRUD, архивация, гарантия ровно одного main/buffer;
+- `AccountsRepository` — CRUD, гарантия ровно одного main/buffer;
 - `CategoriesRepository` — CRUD, скрытие;
 - `TransactionsRepository` — создание/правка/мягкое удаление, запросы по фильтрам,
   агрегаты для аналитики (возвращают доменные модели, не drift-строки);

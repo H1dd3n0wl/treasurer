@@ -63,7 +63,6 @@ class DriftAccountsRepository implements AccountsRepository {
             color: Value(account.color),
             initialBalance: Value(account.initialBalanceMinor),
             sortOrder: Value(account.sortOrder),
-            isArchived: Value(account.isArchived),
             updatedAt: Value(DateTime.now().millisecondsSinceEpoch),
         ));
     }

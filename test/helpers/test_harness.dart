@@ -91,7 +91,6 @@ TestHarness buildTestHarness({
         kind: AccountKind.main,
         icon: 'account_balance_wallet',
         color: 0xFF3FA98E,
-        isArchived: false,
         sortOrder: 0,
         // Счёт создан 1-го числа текущего месяца — точка старта начислений.
         createdAtMs: localMidnightMs(DateTime(today.year, today.month, 1)),
@@ -103,7 +102,6 @@ TestHarness buildTestHarness({
         icon: 'savings',
         color: 0xFF7E57C2,
         initialBalanceMinor: 50000,
-        isArchived: false,
         sortOrder: 1,
         createdAtMs: 0,
     );
@@ -114,7 +112,6 @@ TestHarness buildTestHarness({
         icon: 'payments',
         color: 0xFF90A4AE,
         initialBalanceMinor: 50000,
-        isArchived: false,
         sortOrder: 2,
         createdAtMs: 0,
     );
@@ -124,7 +121,6 @@ TestHarness buildTestHarness({
         kind: AccountKind.regular,
         icon: 'payments',
         color: 0xFF90A4AE,
-        isArchived: false,
         sortOrder: 3,
         createdAtMs: 0,
     );

@@ -24,7 +24,6 @@ class Accounts extends Table {
     TextColumn get currencyCode =>
         text().withDefault(const Constant('BYN'))(); // базовая валюта; скрыто в UI (PRD 6.2)
     IntColumn get sortOrder => integer().withDefault(const Constant(0))();
-    BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
     IntColumn get createdAt => integer()();
     IntColumn get updatedAt => integer()();
     IntColumn get deletedAt => integer().nullable()();

@@ -69,7 +69,6 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                     icon: account.icon,
                     color: account.color,
                     initialBalanceMinor: account.initialBalanceMinor,
-                    isArchived: account.isArchived,
                     sortOrder: i,
                     createdAtMs: account.createdAtMs,
                 ));

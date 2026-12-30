@@ -253,7 +253,6 @@ Future<void> showAccountDialog(
                 kind: AccountKind.regular,
                 icon: 'payments',
                 color: color,
-                isArchived: false,
                 sortOrder: 100,
                 createdAtMs: DateTime.now().millisecondsSinceEpoch,
             ));
@@ -265,7 +264,6 @@ Future<void> showAccountDialog(
                 icon: account.icon,
                 color: color,
                 initialBalanceMinor: account.initialBalanceMinor,
-                isArchived: account.isArchived,
                 sortOrder: account.sortOrder,
                 createdAtMs: account.createdAtMs,
             ));
