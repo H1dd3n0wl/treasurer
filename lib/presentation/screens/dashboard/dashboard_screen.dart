@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:treasurer/core/errors/domain_exception.dart';
 import 'package:treasurer/core/utils/money.dart';
 import 'package:treasurer/domain/entities/account.dart';
+import 'package:treasurer/domain/usecases/get_dashboard_data.dart';
 import 'package:treasurer/l10n/generated/app_localizations.dart';
 
 import 'package:treasurer/presentation/providers/catalog_providers.dart';
