@@ -93,6 +93,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get errorAmountInvalid => 'Введите корректную сумму';
 
   @override
+  String get errorUnexpected => 'Что-то пошло не так';
+
+  @override
   String get quickAddTypeExpense => 'Расход';
 
   @override

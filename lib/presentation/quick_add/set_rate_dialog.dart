@@ -84,5 +84,8 @@ Future<void> showSetRateDialog(
         AppToast.show(amountErrorMessage, error: true);
     } on DomainException catch (error) {
         AppToast.show(error.message, error: true);
+    } on Exception {
+        // Последний рубеж: неожиданные ошибки БД и окружения.
+        AppToast.show(l10n.errorUnexpected, error: true);
     }
 }

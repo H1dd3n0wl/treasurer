@@ -267,9 +267,9 @@ class ApplicationSettingsScreen extends ConsumerWidget {
             final path = await ref.read(exportCsvProvider)();
             if (!context.mounted) return;
             await _showPathDialog(context, readyTitle, path);
-        } on Exception catch (error) {
+        } on Exception {
             if (context.mounted) {
-                AppToast.show('$readyTitle: $error', error: true);
+                AppToast.show(l10n.errorUnexpected, error: true);
             }
         }
     }
@@ -281,9 +281,9 @@ class ApplicationSettingsScreen extends ConsumerWidget {
             final path = await ref.read(backupJsonProvider)();
             if (!context.mounted) return;
             await _showPathDialog(context, readyTitle, path);
-        } on Exception catch (error) {
+        } on Exception {
             if (context.mounted) {
-                AppToast.show('$readyTitle: $error', error: true);
+                AppToast.show(l10n.errorUnexpected, error: true);
             }
         }
     }
@@ -330,8 +330,8 @@ class ApplicationSettingsScreen extends ConsumerWidget {
             if (context.mounted) {
                 AppToast.show(doneMessage);
             }
-        } on Exception catch (error) {
-            AppToast.show(error.toString(), error: true);
+        } on Exception {
+            AppToast.show(l10n.errorUnexpected, error: true);
         }
     }
 
@@ -379,6 +379,8 @@ class ApplicationSettingsScreen extends ConsumerWidget {
             AppToast.show(error.message, error: true);
         } on FileSystemException {
             AppToast.show(restoreErrorMessage, error: true);
+        } on Exception {
+            AppToast.show(l10n.errorUnexpected, error: true);
         }
     }
 }

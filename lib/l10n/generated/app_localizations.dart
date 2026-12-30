@@ -253,6 +253,12 @@ abstract class AppLocalizations {
   /// **'Введите корректную сумму'**
   String get errorAmountInvalid;
 
+  /// No description provided for @errorUnexpected.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что-то пошло не так'**
+  String get errorUnexpected;
+
   /// No description provided for @quickAddTypeExpense.
   ///
   /// In ru, this message translates to:

@@ -38,6 +38,7 @@
 
     "snackbarSaved": "Сохранено",
     "errorAmountInvalid": "Введите корректную сумму",
+    "errorUnexpected": "Что-то пошло не так",
 
     "quickAddTypeExpense": "Расход",
     "quickAddTypeIncome": "Доход",
