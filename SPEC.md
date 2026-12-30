@@ -19,6 +19,7 @@
 | UUID | `uuid` | генерация ключей записей |
 | Уведомления | `flutter_local_notifications`, `timezone`, `flutter_timezone` | локальные уведомления |
 | Файлы/пути | `path_provider`, `file_picker` | каталоги экспорта; выбор файла бэкапа при восстановлении |
+| UI-обёртки | `material_ui`, `cupertino_ui` | пере-экспорт Flutter material/cupertino без deprecated-типов локализаций (`GlobalMaterialLocalizations` и пр.); весь presentation импортирует material через `material_ui` |
 | Codegen (dev) | `drift_dev`, `build_runner`, `flutter_lints` | генерация кода drift, линты |
 
 Запрещено: тяжёлые библиотеки (BLoC, GetX,/firebase, dio и пр.), если задача решается
@@ -61,7 +62,11 @@ lib/
   (`data/remote/`) без изменения домена и UI.
 
 **Локализация**: `flutter gen-l10n`, файлы `lib/l10n/app_ru.arb` (базовый) — все строки
-экранов только из сгенерированных классов.
+экранов только из сгенерированных классов. Сгенерированные файлы в
+`lib/l10n/generated/` коммитятся; `flutter gen-l10n` воспроизводит их
+детерминированно (включая импорт `material_ui` для
+`GlobalMaterialLocalizations`) — ручных правок там нет. После изменения
+ARB — перегенерация и коммит.
 
 **Навигация**: `Navigator` 2.0 не нужен; `NavigationBar` + именованные роуты через
 `go_router` НЕ подключаем — используем штатный `Navigator.push` (минимум зависимостей).
@@ -219,11 +224,16 @@ accounts:     (kind)
 - `SettingsRepository` — типизированный доступ к `app_settings`;
 - `BalanceRepository` — локальный баланс, балансы счетов, `BalanceSnapshot`.
 
-**UseCases** (по одному классу на действие, один публичный метод `call`):
-`RunDailyAccruals`, `SaveExpense`, `SaveIncome`, `SaveTransfer`, `UpdateOperation`,
-`DeleteOperation`, `CloseMinusFromBuffer`, `GetDashboardData`, `GetHistoryPage`,
-`GetAnalytics`, `ExportCsv`, `BackupJson`, `RestoreJson`, `SetDailyRate`,
-`SetNegativeThreshold`.
+**UseCases** (по одному классу на действие, один публичный метод `call`,
+один файл на класс; файл = `lib/domain/usecases/<имя_класса>.dart`):
+`RunDailyAccruals`, `SaveExpense`, `SaveIncome`, `SaveTransfer`,
+`UpdateOperation`, `DeleteOperation`, `CloseMinusFromBuffer`,
+`GetDashboardData`, `GetHistoryPage`, `GetAnalytics`, `ExportCsv`,
+`BackupJson`, `RestoreJson`, `SetDailyRate`, `SetNegativeThreshold`,
+а также добавленные по ходу разработки: `SaveCategory`, `DeleteCategory`,
+`CheckThresholdAlert` (порог уведомлений, SPEC 4.3), `ResetAllData`
+(полный сброс, SPEC 8.3). Чистые расчёты (GetHistoryPage, GetAnalytics)
+не обращаются к репозиториям и принимают данные параметрами.
 
 ## 6. Presentation (Riverpod)
 
