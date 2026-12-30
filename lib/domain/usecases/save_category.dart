@@ -3,7 +3,6 @@ import 'package:uuid/uuid.dart';
 import 'package:treasurer/core/errors/domain_exception.dart';
 import 'package:treasurer/domain/entities/category.dart';
 import 'package:treasurer/domain/repositories/categories_repository.dart';
-import 'package:treasurer/domain/repositories/transactions_repository.dart';
 
 /// Сохранение категории: создание с проверкой уникальности имени,
 /// «воскрешение» удалённой категории с тем же именем и правка
@@ -95,28 +94,5 @@ class SaveCategory {
             isHidden: false,
             sortOrder: 100,
         ));
-    }
-}
-
-/// Удаление категории (PRD 6.3): если по ней нет живых операций —
-/// физическое удаление строки; если есть — мягкое (имя остаётся
-/// в старых операциях).
-class DeleteCategory {
-    DeleteCategory({
-        required CategoriesRepository categoriesRepository,
-        required TransactionsRepository transactionsRepository,
-    })  : _categories = categoriesRepository,
-          _transactions = transactionsRepository;
-
-    final CategoriesRepository _categories;
-    final TransactionsRepository _transactions;
-
-    Future<void> call(String id) async {
-        final hasOperations = await _transactions.hasAnyForCategory(id);
-        if (hasOperations) {
-            await _categories.softDelete(id, at: DateTime.now());
-        } else {
-            await _categories.hardDelete(id);
-        }
     }
 }

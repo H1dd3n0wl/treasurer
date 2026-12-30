@@ -1,9 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:treasurer/domain/usecases/backup_usecases.dart';
+import 'package:treasurer/domain/usecases/backup_json.dart';
 import 'package:treasurer/domain/usecases/check_threshold_alert.dart';
-import 'package:treasurer/domain/usecases/modify_operations.dart';
+import 'package:treasurer/domain/usecases/delete_category.dart';
+import 'package:treasurer/domain/usecases/delete_operation.dart';
+import 'package:treasurer/domain/usecases/export_csv.dart';
 import 'package:treasurer/domain/usecases/reset_all_data.dart';
+import 'package:treasurer/domain/usecases/restore_json.dart';
 import 'package:treasurer/domain/usecases/run_daily_accruals.dart';
 import 'package:treasurer/domain/usecases/save_category.dart';
 import 'package:treasurer/domain/usecases/save_expense.dart';
@@ -11,6 +14,7 @@ import 'package:treasurer/domain/usecases/save_income.dart';
 import 'package:treasurer/domain/usecases/save_transfer.dart';
 import 'package:treasurer/domain/usecases/set_daily_rate.dart';
 import 'package:treasurer/domain/usecases/set_negative_threshold.dart';
+import 'package:treasurer/domain/usecases/update_operation.dart';
 
 import 'package:treasurer/presentation/providers/notifications_providers.dart';
 import 'package:treasurer/presentation/providers/repositories_providers.dart';

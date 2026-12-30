@@ -1,3 +1,5 @@
+import 'package:treasurer/core/errors/domain_exception.dart';
+import 'package:treasurer/core/utils/money.dart';
 import 'package:treasurer/domain/entities/account.dart';
 import 'package:treasurer/domain/entities/operation.dart';
 import 'package:treasurer/domain/services/balance_calculator.dart';
@@ -44,4 +46,20 @@ List<LedgerViolation> ledgerBalanceViolations({
         }
     }
     return violations;
+}
+
+/// Бросает DomainException, если после изменения журнала какое-то
+/// не-основное сальдо отрицательно. Сообщение называет счёт и итог
+/// и подсказывает удалить/уменьшить зависимые операции.
+void ensureLedgerIntegrity({
+    required List<LedgerViolation> violations,
+    required String action,
+}) {
+    if (violations.isEmpty) return;
+    final violation = violations.first;
+    throw DomainException(
+        'Нельзя $action операцию: счёт «${violation.accountName}» станет '
+        '${formatMinor(violation.balanceMinor)}. Сначала удалите или '
+        'уменьшите зависимые операции (переводы, расходы) с этого счёта.',
+    );
 }

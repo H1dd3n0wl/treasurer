@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:treasurer/core/errors/domain_exception.dart';
 import 'package:treasurer/domain/entities/category.dart';
 import 'package:treasurer/domain/entities/operation.dart';
+import 'package:treasurer/domain/usecases/delete_category.dart';
 import 'package:treasurer/domain/usecases/save_category.dart';
 
 import 'fake_repositories.dart';

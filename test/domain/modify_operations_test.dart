@@ -3,7 +3,8 @@ import 'package:treasurer/core/errors/domain_exception.dart';
 import 'package:treasurer/domain/entities/account.dart';
 import 'package:treasurer/domain/entities/category.dart';
 import 'package:treasurer/domain/entities/operation.dart';
-import 'package:treasurer/domain/usecases/modify_operations.dart';
+import 'package:treasurer/domain/usecases/delete_operation.dart';
+import 'package:treasurer/domain/usecases/update_operation.dart';
 
 import 'fake_repositories.dart';
 

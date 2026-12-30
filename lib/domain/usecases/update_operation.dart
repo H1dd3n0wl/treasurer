@@ -1,6 +1,5 @@
 import 'package:treasurer/core/errors/domain_exception.dart';
 import 'package:treasurer/core/utils/dates.dart';
-import 'package:treasurer/core/utils/money.dart';
 import 'package:treasurer/domain/entities/category.dart';
 import 'package:treasurer/domain/entities/operation.dart';
 import 'package:treasurer/domain/repositories/accounts_repository.dart';
@@ -18,9 +17,9 @@ class UpdateOperation {
         required TransactionsRepository transactionsRepository,
         required CategoriesRepository categoriesRepository,
         required AccountsRepository accountsRepository,
-    }) : _transactions = transactionsRepository,
-              _categories = categoriesRepository,
-              _accounts = accountsRepository;
+    })  : _transactions = transactionsRepository,
+          _categories = categoriesRepository,
+          _accounts = accountsRepository;
 
     final TransactionsRepository _transactions;
     final CategoriesRepository _categories;
@@ -42,6 +41,9 @@ class UpdateOperation {
         if (existing == null) {
             throw const DomainException('Операция не найдена');
         }
+        if (existing.type != operation.type) {
+            throw const DomainException('Тип операции изменить нельзя');
+        }
         final account = await _accounts.getById(operation.accountId);
         if (account == null) {
             throw const DomainException('Счёт не найден');
@@ -55,8 +57,8 @@ class UpdateOperation {
             case OperationType.income:
                 final category = await _categories.getById(operation.categoryId ?? '');
                 final expectedKind = operation.type == OperationType.expense
-                        ? CategoryKind.expense
-                        : CategoryKind.income;
+                    ? CategoryKind.expense
+                    : CategoryKind.income;
                 if (category == null || category.kind != expectedKind) {
                     throw const DomainException(
                         'Категория не соответствует типу операции',
@@ -87,7 +89,7 @@ class UpdateOperation {
         // Остаток: при редактировании исключаем эффект старой версии
         // операции и проверяем новую (замечание владельца от 28.12).
         if (operation.type == OperationType.expense ||
-                operation.type == OperationType.transfer) {
+            operation.type == OperationType.transfer) {
             await ensureSufficientFunds(
                 accountsRepository: _accounts,
                 transactionsRepository: _transactions,
@@ -107,7 +109,7 @@ class UpdateOperation {
             ...liveOperations.where((op) => op.id != operation.id),
             operation,
         ];
-        _ensureLedgerIntegrity(
+        ensureLedgerIntegrity(
             violations: ledgerBalanceViolations(
                 accounts: await _accounts.getAllLive(),
                 operations: ledger,
@@ -117,63 +119,4 @@ class UpdateOperation {
 
         await _transactions.update(operation);
     }
-}
-
-/// Мягкое удаление операции (PRD 6.1). Начисления удалять нельзя —
-/// корректируется сама норма.
-///
-/// Удаление блокируется, если без операции какое-то не-основное сальдо
-/// уйдёт в минус (решение владельца от 29.12): нельзя удалять операции,
-/// от которых зависят последующие — например, доход, на который уже
-/// сделан перевод с того же счёта. Сначала удаляются зависимые
-/// операции.
-class DeleteOperation {
-    DeleteOperation({
-        required TransactionsRepository transactionsRepository,
-        required AccountsRepository accountsRepository,
-    }) : _transactions = transactionsRepository,
-              _accounts = accountsRepository;
-
-    final TransactionsRepository _transactions;
-    final AccountsRepository _accounts;
-
-    Future<void> call(String id, {DateTime? at}) async {
-        final existing = await _transactions.getById(id);
-        if (existing == null) {
-            throw const DomainException('Операция не найдена');
-        }
-        if (existing.type == OperationType.accrual) {
-            throw const DomainException('Начисления нельзя удалять');
-        }
-
-        // Журнал без удаляемой операции: итоговые сальдо всех
-        // не-основных счетов должны остаться неотрицательными.
-        final operations = await _transactions.getAllLive();
-        final without = operations.where((op) => op.id != id).toList();
-        _ensureLedgerIntegrity(
-            violations: ledgerBalanceViolations(
-                accounts: await _accounts.getAllLive(),
-                operations: without,
-            ),
-            action: 'удалить',
-        );
-
-        await _transactions.softDelete(id, at: at ?? DateTime.now());
-    }
-}
-
-/// Бросает DomainException, если после изменения журнала какое-то
-/// не-основное сальдо отрицательно. Сообщение называет счёт и итог
-/// и подсказывает удалить/уменьшить зависимые операции.
-void _ensureLedgerIntegrity({
-    required List<LedgerViolation> violations,
-    required String action,
-}) {
-    if (violations.isEmpty) return;
-    final violation = violations.first;
-    throw DomainException(
-        'Нельзя $action операцию: счёт «${violation.accountName}» станет '
-        '${formatMinor(violation.balanceMinor)}. Сначала удалите или '
-        'уменьшите зависимые операции (переводы, расходы) с этого счёта.',
-    );
 }
