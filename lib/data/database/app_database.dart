@@ -68,4 +68,11 @@ class AppDatabase extends _$AppDatabase {
     late final TransactionsDao transactionsDao = TransactionsDao(this);
     late final DailyRateDao dailyRateDao = DailyRateDao(this);
     late final SettingsDao settingsDao = SettingsDao(this);
+
+    /// Сжатие файла БД после массовых удалений (SPEC 13): восстановление
+    /// из бэкапа и полный сброс заменяют содержимое всех таблиц —
+    /// освободившиеся страницы возвращаются файлу/системе. Частые точки
+    /// (регенерация начислений при каждом запуске) сознательно НЕ
+    /// вызывают VACUUM: объём удалённого там мал, а операция тяжёлая.
+    Future<void> vacuum() => customStatement('VACUUM');
 }

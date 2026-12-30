@@ -132,6 +132,8 @@ class DriftBackupRepository implements BackupRepository {
                 batch.insertAll(_db.appSettings, settingRows);
             });
         });
+        // Массовая замена таблиц — сжимаем файл БД (SPEC 13).
+        await _db.vacuum();
 
         return RestoreSummary(
             schemaVersion: version,
@@ -180,6 +182,8 @@ class DriftBackupRepository implements BackupRepository {
                 ]);
             });
         });
+        // Массовое удаление всех таблиц — сжимаем файл БД (SPEC 13).
+        await _db.vacuum();
 
         return RestoreSummary(
             schemaVersion: _db.schemaVersion,
