@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/legacy.dart' show StateProvider;
 
 import 'package:treasurer/domain/entities/account.dart';
 import 'package:treasurer/domain/entities/category.dart';
@@ -10,9 +9,17 @@ import 'catalog_providers.dart';
 import 'history_provider.dart';
 
 /// Фильтры аналитики (PRD 7.5): период null — текущий месяц.
-final analyticsFiltersProvider = StateProvider<AnalyticsFilters>(
-    (ref) => const AnalyticsFilters(),
-);
+final analyticsFiltersProvider =
+    NotifierProvider<AnalyticsFiltersNotifier, AnalyticsFilters>(
+        AnalyticsFiltersNotifier.new,
+    );
+
+class AnalyticsFiltersNotifier extends Notifier<AnalyticsFilters> {
+    @override
+    AnalyticsFilters build() => const AnalyticsFilters();
+
+    void set(AnalyticsFilters filters) => state = filters;
+}
 
 /// Готовая аналитика с учётом выбранного периода: тонкая обёртка
 /// над usecase'ом GetAnalytics (SPEC 5), логика — в домене.

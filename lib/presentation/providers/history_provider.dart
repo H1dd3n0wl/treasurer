@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/legacy.dart' show StateProvider;
 
 import 'package:treasurer/domain/entities/operation.dart';
 import 'package:treasurer/domain/usecases/get_history_page.dart';
@@ -13,9 +12,17 @@ final operationsProvider = FutureProvider<List<TxOperation>>(
 );
 
 /// Активные фильтры истории.
-final historyFiltersProvider = StateProvider<HistoryFilters>(
-    (ref) => const HistoryFilters(),
-);
+final historyFiltersProvider =
+    NotifierProvider<HistoryFiltersNotifier, HistoryFilters>(
+        HistoryFiltersNotifier.new,
+    );
+
+class HistoryFiltersNotifier extends Notifier<HistoryFilters> {
+    @override
+    HistoryFilters build() => const HistoryFilters();
+
+    void set(HistoryFilters filters) => state = filters;
+}
 
 /// Готовое представление истории с учётом фильтров: тонкая обёртка
 /// над usecase'ом GetHistoryPage (SPEC 5), логика — в домене.

@@ -36,9 +36,9 @@ class AnalyticsScreen extends ConsumerWidget {
                             ChoiceChip(
                                 label: Text(l10n.analyticsPeriodCurrentMonth),
                                 selected: filters.periodStart == null,
-                                onSelected: (_) =>
-                                        ref.read(analyticsFiltersProvider.notifier).state =
-                                                const AnalyticsFilters(),
+                                onSelected: (_) => ref
+                                        .read(analyticsFiltersProvider.notifier)
+                                        .set(const AnalyticsFilters()),
                             ),
                             const SizedBox(width: 8),
                             ActionChip(
@@ -54,11 +54,12 @@ class AnalyticsScreen extends ConsumerWidget {
                                         lastDate: DateTime.now(),
                                     );
                                     if (picked != null) {
-                                        ref.read(analyticsFiltersProvider.notifier).state =
-                                                AnalyticsFilters(
+                                        ref
+                                                .read(analyticsFiltersProvider.notifier)
+                                                .set(AnalyticsFilters(
                                                     periodStart: picked.start,
                                                     periodEnd: picked.end,
-                                                );
+                                                ));
                                     }
                                 },
                             ),

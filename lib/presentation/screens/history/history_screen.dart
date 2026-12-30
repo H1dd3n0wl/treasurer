@@ -61,9 +61,9 @@ class HistoryScreen extends ConsumerWidget {
                                                 border: const OutlineInputBorder(),
                                                 isDense: true,
                                             ),
-                                            onChanged: (value) =>
-                                                    ref.read(historyFiltersProvider.notifier).state =
-                                                            filters.copyWith(query: value),
+                                            onChanged: (value) => ref
+                                                    .read(historyFiltersProvider.notifier)
+                                                    .set(filters.copyWith(query: value)),
                                         ),
                                         const SizedBox(height: 12),
                                         Wrap(
@@ -126,13 +126,12 @@ class HistoryScreen extends ConsumerWidget {
                                                         child: Text(account.name),
                                                     ),
                                             ],
-                                            onChanged: (value) =>
-                                                    ref
-                                                            .read(historyFiltersProvider.notifier)
-                                                            .state = filters.copyWith(
+                                            onChanged: (value) => ref
+                                                    .read(historyFiltersProvider.notifier)
+                                                    .set(filters.copyWith(
                                                         accountId: value,
                                                         clearAccount: value == null,
-                                                    ),
+                                                    )),
                                         ),
                                         const SizedBox(height: 12),
                                         // У переводов категорий нет (решение владельца
@@ -177,13 +176,12 @@ class HistoryScreen extends ConsumerWidget {
                                                         ))
                                                             _categoryItem(category),
                                                 ],
-                                                onChanged: (value) =>
-                                                        ref
-                                                                .read(historyFiltersProvider.notifier)
-                                                                .state = filters.copyWith(
+                                                onChanged: (value) => ref
+                                                        .read(historyFiltersProvider.notifier)
+                                                        .set(filters.copyWith(
                                                             categoryId: value,
                                                             clearCategory: value == null,
-                                                        ),
+                                                        )),
                                             ),
                                         if (filters.type != OperationType.transfer)
                                             const SizedBox(height: 12),
@@ -203,22 +201,22 @@ class HistoryScreen extends ConsumerWidget {
                                                             lastDate: DateTime.now(),
                                                         );
                                                         if (picked != null) {
-                                                            ref.read(historyFiltersProvider.notifier).state =
-                                                                    filters.copyWith(
+                                                            ref
+                                                                    .read(historyFiltersProvider.notifier)
+                                                                    .set(filters.copyWith(
                                                                         periodStart: picked.start,
                                                                         periodEnd: picked.end,
-                                                                    );
+                                                                    ));
                                                         }
                                                     },
                                                 ),
                                                 if (filters.periodStart != null)
                                                     IconButton(
-                                                        onPressed: () =>
-                                                                ref
-                                                                        .read(historyFiltersProvider.notifier)
-                                                                        .state = filters.copyWith(
+                                                        onPressed: () => ref
+                                                                .read(historyFiltersProvider.notifier)
+                                                                .set(filters.copyWith(
                                                                     clearPeriod: true,
-                                                                ),
+                                                                )),
                                                         icon: const Icon(Icons.close),
                                                     ),
                                             ],
@@ -273,12 +271,14 @@ class HistoryScreen extends ConsumerWidget {
                             ));
             if (!allowed) categoryId = null;
         }
-        ref.read(historyFiltersProvider.notifier).state = filters.copyWith(
+        ref
+                .read(historyFiltersProvider.notifier)
+                .set(filters.copyWith(
             type: newType,
             clearType: newType == null,
             categoryId: categoryId,
             clearCategory: categoryId == null,
-        );
+        ));
     }
 
     /// Заголовок секции в выпадающем списке категорий (не выбирается).
