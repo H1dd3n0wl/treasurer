@@ -210,7 +210,7 @@ void main() {
             expect(loaded!.note, isNull);
         });
 
-        test('hasAnyForAccount учитывает даже удалённые операции', () async {
+        test('hasAnyForAccount считает только живые операции (решение 30.12)', () async {
             final main = await accounts.getMain();
             final category =
                 (await categories.getByKind(CategoryKind.expense)).first;
@@ -226,9 +226,10 @@ void main() {
             ));
             expect(await transactions.hasAnyForAccount(main.id), isTrue);
 
-            // Мягко удалённая операция всё равно «привязана» к счёту.
+            // Мягко удалённая операция счёт больше не «занимает»:
+            // удаление счёта само мягкое, FK не нарушаются.
             await transactions.softDelete('op-x', at: DateTime.now());
-            expect(await transactions.hasAnyForAccount(main.id), isTrue);
+            expect(await transactions.hasAnyForAccount(main.id), isFalse);
         });
 
         test('hasAnyForCategory учитывает мягко удалённые операции (PRD 6.3)', () async {

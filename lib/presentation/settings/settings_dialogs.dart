@@ -103,7 +103,8 @@ Future<void> showAccountDialog(
     final hasOperationsErrorMessage = l10n.errorAccountHasOperations;
     final isCreating = account == null;
 
-    // Счёт с операциями (даже удалёнными) не показывает кнопку удаления:
+    // Счёт с ЖИВЫМИ операциями не показывает кнопку удаления
+    // (мягко удалённые не мешают — решение владельца от 30.12):
     // удаление сломало бы внешние ключи и историю.
     var hasOperations = false;
     if (!isCreating) {

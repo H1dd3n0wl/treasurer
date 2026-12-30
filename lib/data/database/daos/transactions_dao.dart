@@ -26,15 +26,18 @@ class TransactionsDao {
     Future<List<TransactionRow>> getAllIncludingDeleted() =>
         _db.select(_db.transactions).get();
 
-    /// Есть ли ЛЮБЫЕ операции по счёту (включая мягко удалённые) —
-    /// проверка перед удалением счёта: счёт с операциями удалить нельзя
-    /// (замечание владельца от 28.12).
+    /// Есть ли ЖИВЫЕ операции по счёту — проверка перед удалением счёта:
+    /// счёт с живыми операциями удалить нельзя (PRD 6.2). Решение
+    /// владельца от 30.12: мягко удалённые операции НЕ мешают — удаление
+    /// счёта само мягкое (строка счёта остаётся), внешние ключи
+    /// удалённых операций не нарушаются.
     Future<bool> hasAnyForAccount(String accountId) async {
         final rows = await (_db.select(_db.transactions)
               ..where(
                   (tbl) =>
-                      tbl.accountId.equals(accountId) |
-                      tbl.accountToId.equals(accountId),
+                      tbl.deletedAt.isNull() &
+                      (tbl.accountId.equals(accountId) |
+                          tbl.accountToId.equals(accountId)),
               )
               ..limit(1))
             .get();
