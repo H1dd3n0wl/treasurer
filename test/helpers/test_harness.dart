@@ -165,14 +165,15 @@ TestHarness buildTestHarness({
     );
 
     final backup = FakeBackupRepository();
+    // Один экземпляр фейка категорий: и в overrides, и в harness.categories —
+    // иначе мутации через harness были бы невидимы приложению.
+    final categories = FakeCategoriesRepository(_testCategories);
 
     return TestHarness._(
         (child) => ProviderScope(
             overrides: [
                 accountsRepositoryProvider.overrideWithValue(accounts),
-                categoriesRepositoryProvider.overrideWithValue(
-                    FakeCategoriesRepository(_testCategories),
-                ),
+                categoriesRepositoryProvider.overrideWithValue(categories),
                 transactionsRepositoryProvider.overrideWithValue(transactions),
                 dailyRateRepositoryProvider.overrideWithValue(rates),
                 settingsRepositoryProvider.overrideWithValue(settings),
@@ -185,7 +186,7 @@ TestHarness buildTestHarness({
         ),
         accounts: accounts,
         transactions: transactions,
-        categories: FakeCategoriesRepository(_testCategories),
+        categories: categories,
         settings: settings,
         backup: backup,
     );
