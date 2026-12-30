@@ -88,7 +88,7 @@ class ApplicationSettingsScreen extends ConsumerWidget {
                                             final picked = await showDatePicker(
                                                 context: context,
                                                 initialDate: data.accrualStartDate ?? DateTime.now(),
-                                                firstDate: DateTime(2020),
+                                                firstDate: kFirstSelectableDate,
                                                 lastDate: DateTime.now(),
                                             );
                                             if (picked == null) return;

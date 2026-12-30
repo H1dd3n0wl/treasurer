@@ -13,11 +13,14 @@ import 'package:treasurer/presentation/widgets/toast.dart';
 /// Прозрачные системные панели (замечание владельца от 28.12: панель
 /// навигации стала серой). Android 15+ рисует серую подложку под
 /// 3-кнопочной навигацией, если приложение не запросило прозрачность.
-const _systemOverlayStyle = SystemUiOverlayStyle(
-    statusBarColor: Colors.transparent,
-    systemNavigationBarColor: Colors.transparent,
-    systemNavigationBarContrastEnforced: false,
-    systemNavigationBarIconBrightness: Brightness.light,
+/// Единый источник: применяется в main() при старте и в RootShell
+/// (AnnotatedRegion на всех вкладках).
+const SystemUiOverlayStyle kTransparentSystemOverlayStyle =
+    SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        systemNavigationBarColor: Colors.transparent,
+        systemNavigationBarContrastEnforced: false,
+        systemNavigationBarIconBrightness: Brightness.light,
 );
 
 /// Корневой «каркас» приложения (PRD раздел 7): экраны переключаются
@@ -49,7 +52,7 @@ class _RootShellState extends State<RootShell> {
         // AnnotatedRegion: держим панели прозрачными на всех вкладках
         // (иначе AppBar/переключение вкладок сбрасывает стиль).
         return AnnotatedRegion<SystemUiOverlayStyle>(
-            value: _systemOverlayStyle,
+            value: kTransparentSystemOverlayStyle,
             child: Scaffold(
             // SafeArea: контент не заходит под строку состояния (замечание
             // с тестового запуска на телефоне). Нижний отступ не нужен —

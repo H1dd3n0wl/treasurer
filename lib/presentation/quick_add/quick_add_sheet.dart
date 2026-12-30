@@ -112,7 +112,7 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
             context: context,
             initialDate: _date,
             // Даты в будущем запрещены (PRD 6.1).
-            firstDate: DateTime(2020),
+            firstDate: kFirstSelectableDate,
             lastDate: DateTime.now(),
         );
         if (picked != null) {

@@ -43,3 +43,8 @@ String formatDate(DateTime date) =>
 
 /// Двузначное число с ведущим нулём («07»).
 String twoDigits(int value) => value.toString().padLeft(2, '0');
+
+/// Нижняя граница выбора дат во всех пикерах: данных раньше 2020 года
+/// в приложении не бывает. Единая константа вместо размноженного
+/// DateTime(2020) по экранам.
+final DateTime kFirstSelectableDate = DateTime(2020);

@@ -198,7 +198,7 @@ class HistoryScreen extends ConsumerWidget {
                                                     onPressed: () async {
                                                         final picked = await showDateRangePicker(
                                                             context: context,
-                                                            firstDate: DateTime(2020),
+                                                            firstDate: kFirstSelectableDate,
                                                             lastDate: DateTime.now(),
                                                         );
                                                         if (picked != null) {
