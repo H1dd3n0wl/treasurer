@@ -9,7 +9,7 @@ import 'package:treasurer/l10n/generated/app_localizations.dart';
 
 import 'package:treasurer/presentation/providers/catalog_providers.dart';
 import 'package:treasurer/presentation/providers/dashboard_provider.dart';
-import 'package:treasurer/presentation/providers/history_provider.dart';
+import 'package:treasurer/presentation/providers/settings_provider.dart';
 import 'package:treasurer/presentation/providers/usecases_providers.dart';
 import 'package:treasurer/presentation/quick_add/set_rate_dialog.dart';
 import 'package:treasurer/presentation/widgets/operation_tile.dart';
@@ -314,9 +314,9 @@ class _BufferCard extends ConsumerWidget {
             // Usecase берёт свежий остаток буфера на момент вызова.
             await ref.read(closeMinusFromBufferProvider)();
             // Инвалидация ЖУРНАЛА тоже — иначе история показывает старое
-            // (корень бага из замечания владельца от 28.12).
-            ref.invalidate(dashboardProvider);
-            ref.invalidate(operationsProvider);
+            // (корень бага из замечания владельца от 28.12); проверка
+            // порога — явно (SPEC 4.3).
+            await refreshAfterJournalChange(ref);
         } on DomainException catch (error) {
             AppToast.show(error.message, error: true);
         }

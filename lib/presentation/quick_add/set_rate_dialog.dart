@@ -7,8 +7,6 @@ import 'package:treasurer/core/errors/domain_exception.dart';
 import 'package:treasurer/core/utils/money.dart';
 import 'package:treasurer/l10n/generated/app_localizations.dart';
 
-import 'package:treasurer/presentation/providers/dashboard_provider.dart';
-import 'package:treasurer/presentation/providers/history_provider.dart';
 import 'package:treasurer/presentation/providers/settings_provider.dart';
 import 'package:treasurer/presentation/providers/usecases_providers.dart';
 import 'package:treasurer/presentation/widgets/toast.dart';
@@ -77,10 +75,9 @@ Future<void> showSetRateDialog(
         await ref.read(setDailyRateProvider)(rateMinor: rateMinor);
         // Норма влияет на всю историю начислений с даты начала —
         // пересобираем сразу и обновляем журнал (решение владельца
-        // от 29.12).
+        // от 29.12); проверка порога — явно (SPEC 4.3).
         await ref.read(runDailyAccrualsProvider)();
-        ref.invalidate(dashboardProvider);
-        ref.invalidate(operationsProvider);
+        await refreshAfterJournalChange(ref);
         ref.invalidate(settingsDataProvider);
         AppToast.show(savedMessage);
     } on FormatException {

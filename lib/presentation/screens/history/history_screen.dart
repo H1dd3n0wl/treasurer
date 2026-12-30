@@ -11,8 +11,8 @@ import 'package:treasurer/domain/usecases/get_history_page.dart';
 import 'package:treasurer/l10n/generated/app_localizations.dart';
 
 import 'package:treasurer/presentation/providers/catalog_providers.dart';
-import 'package:treasurer/presentation/providers/dashboard_provider.dart';
 import 'package:treasurer/presentation/providers/history_provider.dart';
+import 'package:treasurer/presentation/providers/settings_provider.dart';
 import 'package:treasurer/presentation/providers/usecases_providers.dart';
 import 'package:treasurer/presentation/widgets/accrual_label.dart';
 import 'package:treasurer/presentation/quick_add/quick_add_sheet.dart';
@@ -517,8 +517,9 @@ class _HistoryList extends ConsumerWidget {
                                                         await ref.read(deleteOperationProvider)(
                                                             operation.id,
                                                         );
-                                                        ref.invalidate(operationsProvider);
-                                                        ref.invalidate(dashboardProvider);
+                                                        // Явная проверка порога
+                                                        // после удаления (SPEC 4.3).
+                                                        await refreshAfterJournalChange(ref);
                                                         AppToast.show(deletedMessage);
                                                         if (sheetContext.mounted) {
                                                             Navigator.of(sheetContext).pop();

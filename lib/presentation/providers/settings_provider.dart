@@ -9,6 +9,7 @@ import 'package:treasurer/presentation/providers/catalog_providers.dart';
 import 'package:treasurer/presentation/providers/dashboard_provider.dart';
 import 'package:treasurer/presentation/providers/history_provider.dart';
 import 'package:treasurer/presentation/providers/repositories_providers.dart';
+import 'package:treasurer/presentation/providers/usecases_providers.dart';
 
 /// Данные экрана настроек (PRD 7.6) одной загрузкой.
 class SettingsData {
@@ -73,4 +74,23 @@ void refreshAfterSettingsChange(WidgetRef ref) {
     ref.invalidate(incomeCategoriesProvider);
     ref.invalidate(dashboardProvider);
     ref.invalidate(operationsProvider);
+}
+
+/// Инвалидация журнала-зависимых провайдеров и ЯВНАЯ проверка порога
+/// уведомлений (SPEC 4.3: после каждой операции записи в журнал —
+/// сохранение/удаление/правка, «закрыть минус»). Не полагается на
+/// пере-build дашборда.
+Future<void> refreshAfterJournalChange(WidgetRef ref) async {
+    ref.invalidate(operationsProvider);
+    ref.invalidate(dashboardProvider);
+    await ref.read(checkThresholdAlertProvider)();
+}
+
+/// Полная замена данных (восстановление из бэкапа, полный сброс):
+/// пересборка начислений (SPEC 8.2: «затем повторный RunDailyAccruals»),
+/// проверка порога и инвалидация журнала и настроек.
+Future<void> refreshAfterDataReplace(WidgetRef ref) async {
+    await ref.read(runDailyAccrualsProvider)();
+    await refreshAfterJournalChange(ref);
+    refreshAfterSettingsChange(ref);
 }

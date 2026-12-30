@@ -99,7 +99,9 @@ class ApplicationSettingsScreen extends ConsumerWidget {
                                             // история и дашборд отражают
                                             // новую дату без ожидания.
                                             await ref.read(runDailyAccrualsProvider)();
-                                            refreshAfterSettingsChange(ref);
+                                            // Проверка порога — явно (SPEC 4.3).
+                                            await refreshAfterJournalChange(ref);
+                                            ref.invalidate(settingsDataProvider);
                                             if (context.mounted) {
                                                 AppToast.show(l10n.snackbarSaved);
                                             }
@@ -322,7 +324,9 @@ class ApplicationSettingsScreen extends ConsumerWidget {
 
         try {
             await ref.read(resetAllDataProvider)();
-            refreshAfterSettingsChange(ref);
+            // Сброс = полная замена данных: пересборка начислений (SPEC 8.2)
+            // и проверка порога — явно.
+            await refreshAfterDataReplace(ref);
             if (context.mounted) {
                 AppToast.show(doneMessage);
             }
@@ -367,7 +371,9 @@ class ApplicationSettingsScreen extends ConsumerWidget {
 
         try {
             await ref.read(restoreJsonProvider)(path);
-            refreshAfterSettingsChange(ref);
+            // Восстановление = полная замена данных: пересборка начислений
+            // (SPEC 8.2) и проверка порога — явно.
+            await refreshAfterDataReplace(ref);
             AppToast.show(restoreMessage);
         } on DomainException catch (error) {
             AppToast.show(error.message, error: true);

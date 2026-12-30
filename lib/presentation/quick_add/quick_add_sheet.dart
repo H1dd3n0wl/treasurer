@@ -12,8 +12,7 @@ import 'package:treasurer/domain/entities/operation.dart';
 import 'package:treasurer/l10n/generated/app_localizations.dart';
 
 import 'package:treasurer/presentation/providers/catalog_providers.dart';
-import 'package:treasurer/presentation/providers/dashboard_provider.dart';
-import 'package:treasurer/presentation/providers/history_provider.dart';
+import 'package:treasurer/presentation/providers/settings_provider.dart';
 import 'package:treasurer/presentation/providers/usecases_providers.dart';
 import 'package:treasurer/presentation/widgets/toast.dart';
 
@@ -203,10 +202,7 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                         throw StateError('Начисление нельзя создать вручную');
                 }
             }
-            ref.invalidate(dashboardProvider);
-            ref.invalidate(operationsProvider);
-            // Проверка порога сразу после операции (SPEC 4.3).
-            await ref.read(checkThresholdAlertProvider)();
+            await refreshAfterJournalChange(ref);
             AppToast.show(l10n.snackbarSaved);
             navigator.pop();
         } on DomainException catch (error) {
