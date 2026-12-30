@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:treasurer/domain/usecases/backup_json.dart';
 import 'package:treasurer/domain/usecases/check_threshold_alert.dart';
+import 'package:treasurer/domain/usecases/close_minus_from_buffer.dart';
 import 'package:treasurer/domain/usecases/delete_category.dart';
 import 'package:treasurer/domain/usecases/delete_operation.dart';
 import 'package:treasurer/domain/usecases/export_csv.dart';
@@ -57,6 +58,13 @@ final saveTransferProvider = Provider<SaveTransfer>(
     (ref) => SaveTransfer(
         transactionsRepository: ref.watch(transactionsRepositoryProvider),
         accountsRepository: ref.watch(accountsRepositoryProvider),
+    ),
+);
+
+final closeMinusFromBufferProvider = Provider<CloseMinusFromBuffer>(
+    (ref) => CloseMinusFromBuffer(
+        balanceRepository: ref.watch(balanceRepositoryProvider),
+        saveTransfer: ref.watch(saveTransferProvider),
     ),
 );
 

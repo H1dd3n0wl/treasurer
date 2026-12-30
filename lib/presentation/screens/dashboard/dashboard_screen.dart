@@ -310,11 +310,8 @@ class _BufferCard extends ConsumerWidget {
         if (confirmed != true || !context.mounted) return;
 
         try {
-            await ref.read(saveTransferProvider)(
-                amountMinor: bufferBalance,
-                fromAccountId: data.snapshot.bufferAccountId,
-                toAccountId: data.snapshot.mainAccountId,
-            );
+            // Usecase берёт свежий остаток буфера на момент вызова.
+            await ref.read(closeMinusFromBufferProvider)();
             // Инвалидация ЖУРНАЛА тоже — иначе история показывает старое
             // (корень бага из замечания владельца от 28.12).
             ref.invalidate(dashboardProvider);
