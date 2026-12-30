@@ -7,6 +7,7 @@ import 'package:treasurer/core/utils/money.dart';
 import 'package:treasurer/domain/entities/account.dart';
 import 'package:treasurer/domain/entities/category.dart';
 import 'package:treasurer/domain/entities/operation.dart';
+import 'package:treasurer/domain/usecases/get_history_page.dart';
 import 'package:treasurer/l10n/generated/app_localizations.dart';
 
 import 'package:treasurer/presentation/providers/catalog_providers.dart';
@@ -191,9 +192,9 @@ class HistoryScreen extends ConsumerWidget {
                                                 ActionChip(
                                                     avatar: const Icon(Icons.date_range, size: 18),
                                                     label: Text(
-                                                        filters.period == null
+                                                        filters.periodStart == null
                                                                 ? l10n.historyPeriodAll
-                                                                : '${formatDate(filters.period!.start)} – ${formatDate(filters.period!.end)}',
+                                                                : '${formatDate(filters.periodStart!)} – ${formatDate(filters.periodEnd!)}',
                                                     ),
                                                     onPressed: () async {
                                                         final picked = await showDateRangePicker(
@@ -203,11 +204,14 @@ class HistoryScreen extends ConsumerWidget {
                                                         );
                                                         if (picked != null) {
                                                             ref.read(historyFiltersProvider.notifier).state =
-                                                                    filters.copyWith(period: picked);
+                                                                    filters.copyWith(
+                                                                        periodStart: picked.start,
+                                                                        periodEnd: picked.end,
+                                                                    );
                                                         }
                                                     },
                                                 ),
-                                                if (filters.period != null)
+                                                if (filters.periodStart != null)
                                                     IconButton(
                                                         onPressed: () =>
                                                                 ref
